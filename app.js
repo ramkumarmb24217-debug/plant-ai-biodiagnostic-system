@@ -1,0 +1,3785 @@
+// PlantAI BioDiagnostic — Complete Frontend JavaScript
+// FastAPI + Keras CNN + JWT Authentication
+
+const API_BASE = window.location.origin;
+
+// =============================================
+// SAMPLE SPECIMENS
+// =============================================
+
+const SAMPLES = [
+    { label: 'Tomato Late Blight', crop: 'Solanaceae', url: 'https://images.unsplash.com/photo-1592150621744-aca64f48394a?auto=format&fit=crop&q=80&w=600' },
+    { label: 'Citrus Greening HLB', crop: 'Rutaceae', url: 'https://images.unsplash.com/photo-1611080626919-7cf5a9dbab5b?auto=format&fit=crop&q=80&w=600' },
+    { label: 'Mango Anthracnose', crop: 'Anacardiaceae', url: 'https://images.unsplash.com/photo-1596755094514-f87e34085b2c?auto=format&fit=crop&q=80&w=600' },
+    { label: 'Banana Sigatoka Spot', crop: 'Musaceae', url: 'https://images.unsplash.com/photo-1530836369250-ef72a3f5cda8?auto=format&fit=crop&q=80&w=600' },
+    { label: 'Apple Scab Foliage', crop: 'Rosaceae', url: 'https://images.unsplash.com/photo-1560806887-1e4cd0b6cbd6?auto=format&fit=crop&q=80&w=600' },
+    { label: 'Grape Black Rot', crop: 'Vitaceae', url: 'https://images.unsplash.com/photo-1518531933037-91b2f5f229cc?auto=format&fit=crop&q=80&w=600' }
+];
+
+// =============================================
+// APPLICATION STATE
+// =============================================
+
+let scanState = 'idle';
+let selectedFile = null;
+let previewSrc = null;
+let mediaStream = null;
+let isAnalyzing = false;
+let authToken = sessionStorage.getItem('plantai_token');
+
+// =============================================
+// DOM HELPERS
+// =============================================
+
+const $ = (id) => document.getElementById(id);
+
+const show = (element) => {
+    if (element) element.classList.remove('hidden');
+};
+
+const hide = (element) => {
+    if (element) element.classList.add('hidden');
+};
+
+const toggle = (element, condition) => {
+    if (condition) show(element);
+    else hide(element);
+};
+
+const el = {
+    backendStatus: $('backendStatus'),
+    errorBanner: $('errorBanner'),
+    errorText: $('errorText'),
+
+    btnReset: $('btnReset'),
+    btnUpload: $('btnUpload'),
+    fileInput: $('fileInput'),
+    btnCamera: $('btnCamera'),
+    btnCapture: $('btnCapture'),
+
+    viewport: $('viewport'),
+    dropzone: $('dropzone'),
+    cameraView: $('cameraView'),
+    previewView: $('previewView'),
+    previewImg: $('previewImg'),
+    videoEl: $('videoEl'),
+    scanOverlay: $('scanOverlay'),
+
+    samplesGrid: $('samplesGrid'),
+    analyzeWrap: $('analyzeWrap'),
+    btnAnalyze: $('btnAnalyze'),
+    analyzeIcon: $('analyzeIcon'),
+    analyzeText: $('analyzeText'),
+
+    resultPlaceholder: $('resultPlaceholder'),
+    resultScanning: $('resultScanning'),
+    resultContainer: $('resultContainer'),
+    lowConfCard: $('lowConfCard'),
+    highConfCard: $('highConfCard'),
+
+    lowConfMsg: $('lowConfMsg'),
+    lowConfScore: $('lowConfScore'),
+    tagPlant: $('tagPlant'),
+    tagLatency: $('tagLatency'),
+    diseaseName: $('diseaseName'),
+    sciName: $('sciName'),
+    statusChip: $('statusChip'),
+    severityChip: $('severityChip'),
+    confVal: $('confVal'),
+    confBar: $('confBar'),
+    top3Block: $('top3Block'),
+    top3List: $('top3List'),
+    gradcamBlock: $('gradcamBlock'),
+    gradcamOriginal: $('gradcamOriginal'),
+    gradcamHeatmap: $('gradcamHeatmap'),
+    descBlock: $('descBlock'),
+    descText: $('descText'),
+    symptomsBlock: $('symptomsBlock'),
+    symptomsList: $('symptomsList'),
+    causesBlock: $('causesBlock'),
+    causesList: $('causesList'),
+    organicBlock: $('organicBlock'),
+    organicText: $('organicText'),
+    chemicalBlock: $('chemicalBlock'),
+    chemicalText: $('chemicalText')
+};
+
+function showError(message) {
+    if (el.errorText) {
+        el.errorText.textContent = message;
+    }
+    show(el.errorBanner);
+}
+
+function clearError() {
+    hide(el.errorBanner);
+}
+
+function valueOr(value, fallback) {
+    return value === undefined || value === null ?
+        fallback :
+        value;
+}
+
+// =============================================
+// AUTHENTICATION ELEMENTS
+// =============================================
+
+const authSection = $('authSection');
+const loginForm = $('loginForm');
+const registerForm = $('registerForm');
+const authMessage = $('authMessage');
+
+const showRegisterBtn = $('showRegister');
+const showLoginBtn = $('showLogin');
+
+const heroBanner = document.querySelector('.hero-banner');
+const workspace = document.querySelector('.workspace');
+const siteFooter = document.querySelector('.site-footer');
+
+function showScanner() {
+    hide(authSection);
+    show(heroBanner);
+    show(workspace);
+    show(siteFooter);
+}
+
+function showAuthentication() {
+    show(authSection);
+    hide(heroBanner);
+    hide(workspace);
+    hide(siteFooter);
+}
+
+function setAuthMessage(message, isError) {
+    if (!authMessage) return;
+
+    authMessage.textContent = message;
+    authMessage.style.color = isError ?
+        '#f87171' :
+        '#10b981';
+}
+
+// =============================================
+// SWITCH LOGIN / REGISTER
+// =============================================
+
+if (showRegisterBtn) {
+    showRegisterBtn.addEventListener('click', function() {
+        hide(loginForm);
+        show(registerForm);
+        setAuthMessage('', false);
+    });
+}
+
+if (showLoginBtn) {
+    showLoginBtn.addEventListener('click', function() {
+        hide(registerForm);
+        show(loginForm);
+        setAuthMessage('', false);
+    });
+}
+
+// =============================================
+// USER REGISTRATION
+// =============================================
+
+if (registerForm) {
+    registerForm.addEventListener('submit', async function(event) {
+        event.preventDefault();
+
+        setAuthMessage('Creating your account...', false);
+
+        try {
+            const response = await fetch(
+                API_BASE + '/auth/register', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        name: $('registerName').value.trim(),
+                        email: $('registerEmail').value.trim(),
+                        password: $('registerPassword').value
+                    })
+                }
+            );
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(
+                    data.detail || 'Registration failed.'
+                );
+            }
+
+            registerForm.reset();
+
+            hide(registerForm);
+            show(loginForm);
+
+            setAuthMessage(
+                'Account created successfully. Please log in.',
+                false
+            );
+
+        } catch (error) {
+            setAuthMessage(
+                error.message || 'Could not create account.',
+                true
+            );
+        }
+    });
+}
+
+// =============================================
+// USER LOGIN
+// =============================================
+
+if (loginForm) {
+    loginForm.addEventListener('submit', async function(event) {
+        event.preventDefault();
+
+        setAuthMessage('Signing in...', false);
+
+        try {
+            const response = await fetch(
+                API_BASE + '/auth/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        email: $('loginEmail').value.trim(),
+                        password: $('loginPassword').value
+                    })
+                }
+            );
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(
+                    data.detail || 'Login failed.'
+                );
+            }
+
+            authToken = data.access_token;
+
+            sessionStorage.setItem(
+                'plantai_token',
+                authToken
+            );
+
+            loginForm.reset();
+
+            setAuthMessage('', false);
+            clearError();
+
+            showScanner();
+
+            console.log('PlantAI login successful.');
+
+        } catch (error) {
+            setAuthMessage(
+                error.message || 'Login failed.',
+                true
+            );
+        }
+    });
+}
+
+// =============================================
+// VERIFY EXISTING LOGIN SESSION
+// =============================================
+
+async function verifySession() {
+    if (!authToken) {
+        showAuthentication();
+        return;
+    }
+
+    try {
+        const response = await fetch(
+            API_BASE + '/auth/me', {
+                headers: {
+                    'Authorization': 'Bearer ' + authToken
+                }
+            }
+        );
+
+        if (!response.ok) {
+            throw new Error('Session expired.');
+        }
+
+        showScanner();
+
+    } catch (error) {
+        sessionStorage.removeItem('plantai_token');
+
+        authToken = null;
+
+        showAuthentication();
+    }
+}
+
+// =============================================
+// BACKEND HEALTH CHECK
+// =============================================
+
+async function checkBackendHealth() {
+    try {
+        const response = await fetch(
+            API_BASE + '/health'
+        );
+        console.log("Health API response:", response.status);
+
+        if (!response.ok) {
+            throw new Error('Health check failed.');
+        }
+
+        const data = await response.json();
+        console.log("Health API data:", data);
+
+        if (el.backendStatus) {
+            el.backendStatus.classList.add('online');
+
+            const statusText =
+                el.backendStatus.querySelector('.status-text');
+
+            if (statusText) {
+                statusText.textContent = 'Keras CNN Engine Active';
+            }
+        }
+
+        return data;
+
+    } catch (error) {
+        if (el.backendStatus) {
+            el.backendStatus.classList.remove('online');
+
+            const statusText =
+                el.backendStatus.querySelector('.status-text');
+
+            if (statusText) {
+                statusText.textContent = 'Backend Offline';
+            }
+        }
+
+        return null;
+    }
+}
+
+// =============================================
+// BUILD SAMPLE IMAGE GRID
+// =============================================
+
+function buildSamples() {
+    if (!el.samplesGrid) return;
+
+    el.samplesGrid.innerHTML = '';
+
+    SAMPLES.forEach(function(sample) {
+        const button = document.createElement('button');
+
+        button.className = 'sample-btn';
+        button.type = 'button';
+
+        const image = document.createElement('img');
+
+        image.src = sample.url;
+        image.alt = sample.label;
+        image.loading = 'lazy';
+
+        const overlay = document.createElement('div');
+        overlay.className = 'sample-overlay';
+
+        const name = document.createElement('span');
+
+        name.className = 's-name';
+        name.textContent = sample.label;
+
+        const crop = document.createElement('span');
+
+        crop.className = 's-crop';
+        crop.textContent = sample.crop;
+
+        overlay.appendChild(name);
+        overlay.appendChild(crop);
+
+        button.appendChild(image);
+        button.appendChild(overlay);
+
+        button.addEventListener('click', function() {
+            handleSelectSample(sample);
+        });
+
+        el.samplesGrid.appendChild(button);
+    });
+}
+
+// =============================================
+// FILE UPLOAD
+// =============================================
+
+if (el.fileInput) {
+    el.fileInput.addEventListener('change', function(event) {
+
+        const files = event.target.files;
+
+        const file = files && files.length ?
+            files[0] :
+            null;
+
+        if (file) {
+            if (
+                file.type &&
+                file.type.indexOf('image/') === 0
+            ) {
+                handleFileSelected(file);
+            } else {
+                showError(
+                    'Please select a valid image file (JPG, PNG or WebP).'
+                );
+            }
+        }
+
+        event.target.value = '';
+    });
+}
+
+// =============================================
+// DRAG AND DROP
+// =============================================
+
+if (el.viewport) {
+
+    ['dragenter', 'dragover'].forEach(function(eventName) {
+
+        el.viewport.addEventListener(eventName, function(event) {
+
+            event.preventDefault();
+            event.stopPropagation();
+
+            if (el.dropzone) {
+                el.dropzone.classList.add('dragover');
+            }
+        });
+    });
+
+    ['dragleave', 'drop'].forEach(function(eventName) {
+
+        el.viewport.addEventListener(eventName, function(event) {
+
+            event.preventDefault();
+            event.stopPropagation();
+
+            if (el.dropzone) {
+                el.dropzone.classList.remove('dragover');
+            }
+        });
+    });
+
+    el.viewport.addEventListener('drop', function(event) {
+
+        const transfer = event.dataTransfer;
+
+        const files = transfer && transfer.files;
+
+        if (files && files.length) {
+
+            const file = files[0];
+
+            if (
+                file.type &&
+                file.type.indexOf('image/') === 0
+            ) {
+                handleFileSelected(file);
+            } else {
+                showError(
+                    'Please upload a valid image file (JPG, PNG, WebP).'
+                );
+            }
+        }
+    });
+}
+
+// =============================================
+// HANDLE SELECTED FILE
+// =============================================
+
+function handleFileSelected(file) {
+
+    stopCamera();
+
+    selectedFile = file;
+
+    previewSrc = URL.createObjectURL(file);
+
+    setPreviewImage(previewSrc);
+
+    setScanState('ready');
+
+    clearError();
+
+    runDiagnosis();
+}
+
+// =============================================
+// SAMPLE IMAGE SELECTION
+// =============================================
+
+async function handleSelectSample(sample) {
+
+    stopCamera();
+
+    clearError();
+
+    previewSrc = sample.url;
+
+    setPreviewImage(sample.url);
+
+    setScanState('scanning');
+
+    try {
+
+        selectedFile = await urlToFile(
+            sample.url,
+            sample.label.toLowerCase().replace(/\s+/g, '_') + '_leaf.jpg'
+        );
+
+        setScanState('ready');
+
+        runDiagnosis();
+
+    } catch (error) {
+
+        console.error('Sample image error:', error);
+
+        showError(
+            'Unable to load this sample image. Please upload a leaf image instead.'
+        );
+
+        setScanState('idle');
+    }
+}
+
+// =============================================
+// CONVERT IMAGE URL TO FILE
+// =============================================
+
+async function urlToFile(source, filename) {
+
+    const response = await fetch(source);
+
+    if (!response.ok) {
+        throw new Error(
+            'Sample image download failed: HTTP ' + response.status
+        );
+    }
+
+    const blob = await response.blob();
+
+    if (!blob ||
+        blob.size === 0 ||
+        blob.type.indexOf('image/') !== 0
+    ) {
+        throw new Error(
+            'The sample URL did not return a valid image.'
+        );
+    }
+
+    return new File(
+        [blob],
+        filename || 'leaf_specimen.jpg', { type: blob.type }
+    );
+}
+
+// =============================================
+// CAMERA
+// =============================================
+
+if (el.btnCamera) {
+    el.btnCamera.addEventListener('click', startCamera);
+}
+
+if (el.btnCapture) {
+    el.btnCapture.addEventListener('click', capturePhoto);
+}
+
+async function startCamera() {
+
+    try {
+
+        clearError();
+
+        if (!navigator.mediaDevices ||
+            !navigator.mediaDevices.getUserMedia
+        ) {
+            throw new Error(
+                'Camera is not available in this browser.'
+            );
+        }
+
+        mediaStream = await navigator.mediaDevices.getUserMedia({
+
+            video: {
+                facingMode: 'environment',
+                width: 640,
+                height: 480
+            }
+
+        });
+
+        el.videoEl.srcObject = mediaStream;
+
+        hide(el.dropzone);
+        hide(el.previewView);
+        show(el.cameraView);
+
+    } catch (error) {
+
+        showError(
+            'Camera access unavailable. Please select an image file from your device.'
+        );
+    }
+}
+
+function stopCamera() {
+
+    if (mediaStream) {
+
+        mediaStream.getTracks().forEach(function(track) {
+            track.stop();
+        });
+
+        mediaStream = null;
+    }
+
+    if (el.videoEl) {
+        el.videoEl.srcObject = null;
+    }
+
+    hide(el.cameraView);
+}
+
+function capturePhoto() {
+
+    if (!mediaStream || !el.videoEl) return;
+
+    const video = el.videoEl;
+
+    const canvas = document.createElement('canvas');
+
+    canvas.width = video.videoWidth || 640;
+    canvas.height = video.videoHeight || 480;
+
+    const context = canvas.getContext('2d');
+
+    context.drawImage(
+        video,
+        0,
+        0,
+        canvas.width,
+        canvas.height
+    );
+
+    canvas.toBlob(function(blob) {
+
+        if (!blob) {
+
+            showError(
+                'Could not capture the image. Please try again.'
+            );
+
+            return;
+        }
+
+        selectedFile = new File(
+            [blob],
+            'camera_capture.jpg', { type: 'image/jpeg' }
+        );
+
+        previewSrc = URL.createObjectURL(selectedFile);
+
+        stopCamera();
+
+        setPreviewImage(previewSrc);
+
+        setScanState('ready');
+
+    }, 'image/jpeg', 0.9);
+}
+
+// =============================================
+// RESET SCANNER
+// =============================================
+
+if (el.btnReset) {
+    el.btnReset.addEventListener('click', resetAll);
+}
+
+function resetAll() {
+
+    stopCamera();
+
+    selectedFile = null;
+
+    if (
+        previewSrc &&
+        previewSrc.indexOf('blob:') === 0
+    ) {
+        URL.revokeObjectURL(previewSrc);
+    }
+
+    previewSrc = null;
+
+    isAnalyzing = false;
+
+    setScanState('idle');
+
+    clearError();
+}
+
+// =============================================
+// SCAN STATE MACHINE
+// =============================================
+
+function setScanState(state) {
+
+    scanState = state;
+
+    if (state === 'idle') {
+
+        hide(el.cameraView);
+        hide(el.previewView);
+
+        show(el.dropzone);
+
+        hide(el.analyzeWrap);
+        hide(el.btnReset);
+
+        setResultPanel('idle');
+
+    } else if (state === 'ready') {
+
+        show(el.previewView);
+
+        hide(el.dropzone);
+        hide(el.cameraView);
+        hide(el.scanOverlay);
+
+        show(el.analyzeWrap);
+        show(el.btnReset);
+
+        if (el.analyzeIcon) {
+            el.analyzeIcon.textContent = '✨';
+        }
+
+        if (el.analyzeText) {
+            el.analyzeText.textContent =
+                'Analyze Leaf Specimen with AI';
+        }
+
+        if (el.btnAnalyze) {
+            el.btnAnalyze.disabled = false;
+        }
+
+        setResultPanel('idle');
+
+    } else if (state === 'scanning') {
+
+        show(el.previewView);
+
+        hide(el.dropzone);
+
+        show(el.scanOverlay);
+
+        if (el.analyzeIcon) {
+            el.analyzeIcon.textContent = '⏳';
+        }
+
+        if (el.analyzeText) {
+            el.analyzeText.textContent =
+                'Analyzing Specimen with AI...';
+        }
+
+        if (el.btnAnalyze) {
+            el.btnAnalyze.disabled = true;
+        }
+
+        setResultPanel('scanning');
+
+    } else if (state === 'done') {
+
+        hide(el.scanOverlay);
+
+        if (el.analyzeIcon) {
+            el.analyzeIcon.textContent = '✓';
+        }
+
+        if (el.analyzeText) {
+            el.analyzeText.textContent =
+                'Re-Analyze Specimen';
+        }
+
+        if (el.btnAnalyze) {
+            el.btnAnalyze.disabled = false;
+        }
+
+        show(el.btnReset);
+    }
+}
+
+// =============================================
+// RESULT PANEL
+// =============================================
+
+function setResultPanel(mode) {
+
+    toggle(
+        el.resultPlaceholder,
+        mode === 'idle'
+    );
+
+    toggle(
+        el.resultScanning,
+        mode === 'scanning'
+    );
+
+    toggle(
+        el.resultContainer,
+        mode === 'results'
+    );
+}
+
+function setPreviewImage(source) {
+
+    if (el.previewImg) {
+        el.previewImg.src = source;
+    }
+
+    show(el.previewView);
+
+    hide(el.dropzone);
+    hide(el.cameraView);
+}
+
+// =============================================
+// ANALYZE BUTTON
+// =============================================
+
+if (el.btnAnalyze) {
+    el.btnAnalyze.addEventListener('click', runDiagnosis);
+}
+
+async function runDiagnosis() {
+
+    if (!previewSrc || isAnalyzing) return;
+
+    if (!authToken) {
+
+        showAuthentication();
+
+        showError(
+            'Please log in before scanning.'
+        );
+
+        return;
+    }
+
+    isAnalyzing = true;
+
+    setScanState('scanning');
+
+    clearError();
+
+    try {
+
+        let file = selectedFile;
+
+        if (!file && previewSrc) {
+
+            file = await urlToFile(
+                previewSrc,
+                'leaf_specimen.jpg'
+            );
+        }
+
+        if (!file) {
+            throw new Error('No image available.');
+        }
+
+        const result = await predictApi(file);
+
+        console.log(
+            'PLANTAI API RESPONSE:',
+            result
+        );
+
+        renderResult(result);
+
+        setScanState('done');
+
+        setResultPanel('results');
+
+    } catch (error) {
+
+        console.error(
+            'Diagnosis error:',
+            error
+        );
+
+        showError(
+            error.message ||
+            'Diagnostic analysis failed. Please try again.'
+        );
+
+        if (authToken) {
+            setScanState('ready');
+        }
+
+    } finally {
+
+        isAnalyzing = false;
+    }
+}
+
+// =============================================
+// PREDICTION API WITH JWT AUTHENTICATION
+// =============================================
+
+async function predictApi(file) {
+
+    const form = new FormData();
+
+    form.append(
+        'file',
+        file,
+        file.name || 'leaf_specimen.jpg'
+    );
+
+    const response = await fetch(
+        API_BASE + '/predict', {
+            method: 'POST',
+
+            headers: {
+                'Authorization': 'Bearer ' + authToken
+            },
+
+            body: form
+        }
+    );
+
+    if (response.status === 401) {
+
+        sessionStorage.removeItem('plantai_token');
+
+        authToken = null;
+
+        showAuthentication();
+
+        throw new Error(
+            'Your session expired. Please log in again.'
+        );
+    }
+
+    const data = await response.json().catch(function() {
+
+        return {
+            detail: response.statusText || 'Server error.'
+        };
+    });
+
+    if (!response.ok) {
+
+        throw new Error(
+            data.detail || 'Server error.'
+        );
+    }
+
+    return data;
+}
+
+// =============================================
+// RENDER DIAGNOSIS RESULTS
+// =============================================
+
+function renderResult(data) {
+
+    if (!data) {
+
+        showError(
+            'The server returned an empty diagnosis.'
+        );
+
+        return;
+    }
+
+    const confidence = valueOr(
+        data.confidence_score,
+        0
+    );
+
+    // LOW CONFIDENCE OR INVALID IMAGE
+
+    if (
+        data.status_code === 'INVALID_IMAGE' ||
+        data.status_code === 'UNKNOWN_IMAGE' ||
+        !data.is_confident
+    ) {
+
+        hide(el.highConfCard);
+
+        show(el.lowConfCard);
+
+        if (el.lowConfMsg) {
+
+            el.lowConfMsg.textContent =
+                data.message ||
+                'Disease could not be identified confidently. Please upload a clear plant leaf image.';
+        }
+
+        if (el.lowConfScore) {
+
+            el.lowConfScore.textContent =
+                String(confidence);
+        }
+
+        return;
+    }
+
+    // HIGH CONFIDENCE RESULT
+
+    hide(el.lowConfCard);
+
+    show(el.highConfCard);
+
+    if (el.highConfCard) {
+        el.highConfCard.classList.add('fade-in');
+    }
+
+    // PLANT TAG
+
+    if (el.tagPlant) {
+
+        el.tagPlant.textContent =
+            (data.plant_name || 'Unknown') +
+            ' PATHOGEN DETECTED';
+    }
+
+    // INFERENCE TIME
+
+    if (el.tagLatency) {
+
+        el.tagLatency.textContent =
+            'LATENCY: ' +
+            valueOr(data.inference_time_ms, '-') +
+            'ms';
+    }
+
+    // DISEASE NAME
+
+    if (el.diseaseName) {
+
+        el.diseaseName.textContent =
+            data.disease_name || 'Unknown Disease';
+    }
+
+    // SCIENTIFIC NAME
+
+    if (data.scientific_name && el.sciName) {
+
+        el.sciName.textContent =
+            data.scientific_name;
+
+        show(el.sciName);
+
+    } else {
+
+        hide(el.sciName);
+    }
+
+    // STATUS
+
+    const isHealthy =
+        String(data.status || '').toLowerCase() === 'healthy';
+
+    if (el.statusChip) {
+
+        el.statusChip.textContent =
+            data.status || 'Diseased';
+
+        el.statusChip.className =
+            'status-chip' +
+            (isHealthy ? ' healthy' : '');
+    }
+
+    // SEVERITY
+
+    if (data.severity && el.severityChip) {
+
+        el.severityChip.textContent =
+            'Severity: ' + data.severity;
+
+        show(el.severityChip);
+
+    } else {
+
+        hide(el.severityChip);
+    }
+
+    // CONFIDENCE
+
+    if (el.confVal) {
+
+        el.confVal.textContent =
+            confidence + '%';
+    }
+
+    if (el.confBar) {
+
+        setTimeout(function() {
+
+            el.confBar.style.width =
+                confidence + '%';
+
+        }, 80);
+    }
+
+    // TOP THREE PREDICTIONS
+
+    if (
+        Array.isArray(data.top3_predictions) &&
+        data.top3_predictions.length &&
+        el.top3List
+    ) {
+
+        el.top3List.innerHTML = '';
+
+        const colors = [
+            '#10b981',
+            '#f59e0b',
+            '#64748b'
+        ];
+
+        data.top3_predictions.forEach(function(
+            prediction,
+            index
+        ) {
+
+            const item =
+                document.createElement('div');
+
+            item.className = 'top3-item';
+
+            const dot =
+                document.createElement('span');
+
+            dot.className = 'top3-dot';
+
+            dot.style.background =
+                colors[index] || '#64748b';
+
+            const name =
+                document.createElement('span');
+
+            name.className = 'top3-name';
+
+            name.textContent =
+                prediction.class || 'Unknown';
+
+            const score =
+                document.createElement('span');
+
+            score.className = 'top3-conf';
+
+            score.textContent =
+                valueOr(prediction.confidence, 0) + '%';
+
+            item.appendChild(dot);
+            item.appendChild(name);
+            item.appendChild(score);
+
+            el.top3List.appendChild(item);
+        });
+
+        show(el.top3Block);
+
+    } else {
+
+        hide(el.top3Block);
+    }
+
+    // GRAD-CAM
+
+    if (
+        data.gradcam_heatmap &&
+        el.gradcamHeatmap &&
+        el.gradcamOriginal
+    ) {
+
+        el.gradcamOriginal.src =
+            previewSrc || '';
+
+        el.gradcamHeatmap.src =
+            data.gradcam_heatmap;
+
+        show(el.gradcamBlock);
+
+    } else {
+
+        hide(el.gradcamBlock);
+    }
+
+    // DESCRIPTION
+
+    if (data.description && el.descText) {
+
+        el.descText.textContent =
+            data.description;
+
+        show(el.descBlock);
+
+    } else {
+
+        hide(el.descBlock);
+    }
+
+    // SYMPTOMS
+
+    renderList(
+        data.symptoms,
+        el.symptomsList,
+        el.symptomsBlock,
+        'info-list rose-dots'
+    );
+
+    // CAUSES
+
+    renderList(
+        data.causes,
+        el.causesList,
+        el.causesBlock,
+        'info-list amber-dots'
+    );
+
+    // ORGANIC TREATMENT
+
+    if (
+        Array.isArray(data.organic_treatment) &&
+        data.organic_treatment.length &&
+        el.organicText
+    ) {
+
+        el.organicText.textContent =
+            data.organic_treatment[0];
+
+        show(el.organicBlock);
+
+    } else {
+
+        hide(el.organicBlock);
+    }
+
+    // CHEMICAL TREATMENT
+
+    if (
+        Array.isArray(data.chemical_treatment) &&
+        data.chemical_treatment.length &&
+        el.chemicalText
+    ) {
+
+        el.chemicalText.textContent =
+            data.chemical_treatment[0];
+
+        show(el.chemicalBlock);
+
+    } else {
+
+        hide(el.chemicalBlock);
+    }
+}
+
+// =============================================
+// RENDER LISTS
+// =============================================
+
+function renderList(
+    items,
+    listElement,
+    blockElement,
+    className
+) {
+
+    if (
+        Array.isArray(items) &&
+        items.length &&
+        listElement
+    ) {
+
+        listElement.innerHTML = '';
+
+        items.forEach(function(item) {
+
+            const li =
+                document.createElement('li');
+
+            li.textContent = item;
+
+            listElement.appendChild(li);
+        });
+
+        listElement.className = className;
+
+        show(blockElement);
+
+    } else {
+
+        hide(blockElement);
+    }
+}
+
+// =============================================
+// APPLICATION INITIALIZATION
+// =============================================
+
+async function initializePlantAI() {
+
+    buildSamples();
+
+    setScanState('idle');
+
+    await checkBackendHealth();
+
+    await verifySession();
+}
+
+initializePlantAI();
+// =====================================================
+// PLANTAI DASHBOARD + HISTORY + ANALYTICS INTEGRATION
+// =====================================================
+
+let currentUser = null;
+let historyRecords = [];
+let historyPage = 1;
+const HISTORY_PAGE_SIZE = 10;
+
+// DOM helper
+function dashboardElement(id) {
+    return document.getElementById(id);
+}
+
+// Authenticated API helper
+async function authenticatedFetch(path, options = {}) {
+    if (!authToken) {
+        throw new Error("Please log in again.");
+    }
+
+    const headers = {
+        ...(options.headers || {}),
+        Authorization: "Bearer " + authToken
+    };
+
+    const response = await fetch(API_BASE + path, {
+        ...options,
+        headers
+    });
+
+    if (response.status === 401) {
+        sessionStorage.removeItem("plantai_token");
+        authToken = null;
+        showAuthentication();
+        throw new Error("Your session expired. Please log in again.");
+    }
+
+    if (!response.ok) {
+        let message = "Request failed.";
+        try {
+            const data = await response.json();
+            message = data.detail || message;
+        } catch (_) {}
+        throw new Error(message);
+    }
+
+    return response;
+}
+
+// Format date and time
+function formatScanDate(value) {
+    if (!value) return "Date unavailable";
+
+    const date = new Date(value);
+
+    if (Number.isNaN(date.getTime())) {
+        return "Date unavailable";
+    }
+
+    return date.toLocaleString("en-IN", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit"
+    });
+}
+
+// Safely create text elements
+function createTextElement(tag, className, value) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    node.textContent = (value !== null && value !== undefined) ? value : "";
+    return node;
+}
+
+// =====================================================
+// PAGE NAVIGATION
+// =====================================================
+
+// Override original screen functions to support new layout.
+function showAuthentication() {
+    hide(dashboardElement("appNavigation"));
+    hide(dashboardElement("dashboardPage"));
+    hide(dashboardElement("historyPage"));
+    hide(dashboardElement("analyticsPage"));
+    hide(dashboardElement("profilePage"));
+    hide(dashboardElement("scannerPage"));
+
+    show(authSection);
+}
+
+function showScanner() {
+    hide(authSection);
+    show(dashboardElement("appNavigation"));
+
+    openPlantAIPage("dashboard");
+}
+
+function openPlantAIPage(page) {
+    const pages = {
+        dashboard: "dashboardPage",
+        scanner: "scannerPage",
+        history: "historyPage",
+        analytics: "analyticsPage",
+        tracker: "trackerPage",
+        profile: "profilePage",
+        chatbot: "chatbotPage"
+    };
+
+    Object.values(pages).forEach(id => {
+        hide(dashboardElement(id));
+    });
+
+    const target = pages[page];
+
+    if (target) {
+        const targetElement = dashboardElement(target);
+
+        if (targetElement) {
+            targetElement.classList.remove("hidden");
+            targetElement.style.display = "block";
+        }
+    }
+
+    document.querySelectorAll(".nav-item[data-page]").forEach(button => {
+        button.classList.toggle(
+            "active",
+            button.dataset.page === page
+        );
+    });
+
+    if (page === "dashboard") {
+        loadDashboard();
+    }
+
+    if (page === "history") {
+        historyPage = 1;
+        loadHistory();
+    }
+
+    if (page === "analytics") {
+        loadAnalytics();
+    }
+
+    if (page === "tracker") {
+        loadTracker();
+    }
+
+    if (page === "profile") {
+        loadProfile();
+    }
+
+    if (page === "chatbot") {
+        loadChatConversations();
+    }
+}
+
+// Navigation click handlers
+document.querySelectorAll("[data-page]").forEach(button => {
+    button.addEventListener("click", () => {
+        openPlantAIPage(button.dataset.page);
+    });
+});
+
+// Logout
+const logoutButton = dashboardElement("logoutButton");
+
+if (logoutButton) {
+    logoutButton.addEventListener("click", () => {
+        sessionStorage.removeItem("plantai_token");
+        authToken = null;
+        currentUser = null;
+        resetAll();
+        showAuthentication();
+        setAuthMessage("You have been logged out.", false);
+    });
+}
+
+// =====================================================
+// LOAD DASHBOARD STATISTICS
+// =====================================================
+
+async function loadDashboard() {
+    try {
+        const [analyticsResponse, recentResponse] = await Promise.all([
+            authenticatedFetch("/history/analytics"),
+            authenticatedFetch("/history/recent?limit=5")
+        ]);
+
+        const analytics = await analyticsResponse.json();
+        const recentData = await recentResponse.json();
+
+        setDashboardValue("dashTotal", analytics.total_diagnoses);
+        setDashboardValue("dashConfident", analytics.confident_diagnoses);
+        setDashboardValue("dashInconclusive", analytics.inconclusive_diagnoses);
+
+        const average = Number(analytics.average_confidence || 0);
+
+        setDashboardValue("dashAverage", average.toFixed(1) + "%");
+
+        renderRecentHistory(recentData.recent || []);
+        renderDiseaseBars(
+            analytics.disease_distribution || [],
+            "dashboardDiseaseChart"
+        );
+
+    } catch (error) {
+        console.error("Dashboard loading error:", error);
+        setDashboardMessage("recentHistory", error.message);
+    }
+}
+
+function setDashboardValue(id, value) {
+    const element = dashboardElement(id);
+    if (element) {
+        element.textContent = (value !== null && value !== undefined) ? value : 0
+    }
+}
+
+function setDashboardMessage(id, message) {
+    const element = dashboardElement(id);
+    if (element) {
+        element.replaceChildren(
+            createTextElement("p", "empty-state", message)
+        );
+    }
+}
+
+// =====================================================
+// RECENTLY CHECKED
+// =====================================================
+
+function renderRecentHistory(records) {
+    const container = dashboardElement("recentHistory");
+    if (!container) return;
+
+    container.replaceChildren();
+
+    if (!records.length) {
+        container.appendChild(
+            createTextElement(
+                "p",
+                "empty-state",
+                "No diagnoses recorded yet. Start by scanning a leaf."
+            )
+        );
+        return;
+    }
+
+    records.forEach(record => {
+        const row = document.createElement("div");
+        row.className = "recent-history-row";
+
+        const details = document.createElement("div");
+        details.className = "recent-history-details";
+
+        details.appendChild(
+            createTextElement("strong", "", record.disease_name)
+        );
+
+        details.appendChild(
+            createTextElement(
+                "small",
+                "",
+                (record.plant_name || "Unknown plant") +
+                " · " + formatScanDate(record.created_at)
+            )
+        );
+
+        const confidence = createTextElement(
+            "span",
+            "history-confidence",
+            Number(record.confidence_score || 0).toFixed(1) + "%");
+
+        row.append(details, confidence);
+        container.appendChild(row);
+    });
+}
+
+// =====================================================
+// DIAGNOSIS HISTORY
+// =====================================================
+
+async function loadHistory() {
+    const container = dashboardElement("historyTable");
+    if (!container) return;
+
+    container.textContent = "Loading diagnosis history...";
+
+    try {
+        const response = await authenticatedFetch(
+            "/history/?limit=200&offset=0"
+        );
+
+        const data = await response.json();
+        historyRecords = data.history || [];
+
+        renderHistoryTable();
+
+    } catch (error) {
+        container.textContent = error.message;
+    }
+}
+
+function renderHistoryTable() {
+    const container = dashboardElement("historyTable");
+    if (!container) return;
+
+    const searchInput = dashboardElement("historySearch");
+    const fromInput = dashboardElement("historyFrom");
+    const toInput = dashboardElement("historyTo");
+
+    const search = searchInput ?
+        searchInput.value.toLowerCase().trim() :
+        "";
+
+    const from = fromInput ? fromInput.value : "";
+    const to = toInput ? toInput.value : "";
+
+    const filtered = historyRecords.filter(record => {
+        const text = (
+            (record.plant_name || "") + " " +
+            (record.disease_name || "") + " " +
+            (record.filename || "")
+        ).toLowerCase();
+
+        const date = new Date(record.created_at);
+        const dateKey = Number.isNaN(date.getTime()) ?
+            "" : [
+                date.getFullYear(),
+                String(date.getMonth() + 1).padStart(2, "0"),
+                String(date.getDate()).padStart(2, "0")
+            ].join("-");
+
+        return (
+            text.includes(search) &&
+            (!from || dateKey >= from) &&
+            (!to || dateKey <= to)
+        );
+    });
+
+    container.replaceChildren();
+
+    if (!filtered.length) {
+        container.appendChild(
+            createTextElement(
+                "p",
+                "empty-state",
+                "No matching diagnosis records found."
+            )
+        );
+
+        updateHistoryPagination(0);
+        return;
+    }
+
+    const totalPages = Math.ceil(
+        filtered.length / HISTORY_PAGE_SIZE
+    );
+
+    historyPage = Math.min(historyPage, totalPages);
+
+    const start = (historyPage - 1) * HISTORY_PAGE_SIZE;
+
+    const pageRecords = filtered.slice(
+        start,
+        start + HISTORY_PAGE_SIZE
+    );
+
+    const table = document.createElement("table");
+    table.className = "history-data-table";
+
+    const thead = document.createElement("thead");
+    const headerRow = document.createElement("tr");
+
+    [
+        "Plant",
+        "Diagnosis",
+        "Confidence",
+        "Date & Time",
+        "Status",
+        "Actions"
+    ].forEach(label => {
+        headerRow.appendChild(createTextElement("th", "", label));
+    });
+
+    thead.appendChild(headerRow);
+    table.appendChild(thead);
+
+    const tbody = document.createElement("tbody");
+
+    pageRecords.forEach(record => {
+        const tr = document.createElement("tr");
+
+        const confidence =
+            Number(record.confidence_score || 0).toFixed(1) + "%";
+
+        const status = record.is_confident ?
+            "Confident" :
+            "Inconclusive";
+
+        [
+            record.plant_name || "Unknown",
+            record.disease_name || "Unknown",
+            confidence,
+            formatScanDate(record.created_at),
+            status
+        ].forEach(value => {
+            tr.appendChild(createTextElement("td", "", value));
+        });
+
+        const actions = document.createElement("td");
+        actions.className = "history-actions";
+
+        const pdfButton = createTextElement(
+            "button",
+            "history-action-btn",
+            "PDF"
+        );
+
+        pdfButton.type = "button";
+        pdfButton.addEventListener("click", () => {
+            downloadDiagnosisPDF(record.id);
+        });
+
+        const deleteButton = createTextElement(
+            "button",
+            "history-action-btn delete-action",
+            "Delete"
+        );
+
+        deleteButton.type = "button";
+        deleteButton.addEventListener("click", () => {
+            deleteDiagnosis(record.id);
+        });
+
+        actions.append(pdfButton, deleteButton);
+        tr.appendChild(actions);
+        tbody.appendChild(tr);
+    });
+
+    table.appendChild(tbody);
+    container.appendChild(table);
+
+    updateHistoryPagination(filtered.length);
+}
+
+function updateHistoryPagination(total) {
+    const totalPages = Math.max(
+        1,
+        Math.ceil(total / HISTORY_PAGE_SIZE)
+    );
+
+    const info = dashboardElement("historyPageInfo");
+
+    if (info) {
+        info.textContent =
+            `Page ${historyPage} of ${totalPages} · ${total} records`;
+    }
+
+    const previous = dashboardElement("historyPrevious");
+    const next = dashboardElement("historyNext");
+
+    if (previous) previous.disabled = historyPage <= 1;
+    if (next) next.disabled = historyPage >= totalPages;
+}
+
+// History filters
+["historySearch", "historyFrom", "historyTo"].forEach(id => {
+    const input = dashboardElement(id);
+
+    if (input) {
+        input.addEventListener("input", () => {
+            historyPage = 1;
+            renderHistoryTable();
+        });
+    }
+});
+
+const clearFilters = dashboardElement("clearHistoryFilters");
+
+if (clearFilters) {
+    clearFilters.addEventListener("click", () => {
+        ["historySearch", "historyFrom", "historyTo"].forEach(id => {
+            const input = dashboardElement(id);
+            if (input) input.value = "";
+        });
+
+        historyPage = 1;
+        renderHistoryTable();
+    });
+}
+
+const previousButton = dashboardElement("historyPrevious");
+
+if (previousButton) {
+    previousButton.addEventListener("click", () => {
+        if (historyPage > 1) {
+            historyPage--;
+            renderHistoryTable();
+        }
+    });
+}
+
+const nextButton = dashboardElement("historyNext");
+
+if (nextButton) {
+    nextButton.addEventListener("click", () => {
+        historyPage++;
+        renderHistoryTable();
+    });
+}
+
+// =====================================================
+// DELETE HISTORY RECORD
+// =====================================================
+
+async function deleteDiagnosis(recordId) {
+    if (!confirm("Delete this diagnosis record permanently?")) {
+        return;
+    }
+
+    try {
+        await authenticatedFetch(
+            "/history/" + encodeURIComponent(recordId), { method: "DELETE" }
+        );
+
+        await loadHistory();
+        await loadDashboard();
+
+    } catch (error) {
+        alert("Unable to delete record: " + error.message);
+    }
+}
+
+// =====================================================
+// PDF REPORT DOWNLOAD
+// =====================================================
+
+async function downloadDiagnosisPDF(recordId) {
+    try {
+        const response = await authenticatedFetch(
+            "/reports/" + encodeURIComponent(recordId) + "/pdf"
+        );
+
+        const blob = await response.blob();
+
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+
+        link.href = url;
+        link.download = "PlantAI_Report_" + recordId + ".pdf";
+
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+
+        URL.revokeObjectURL(url);
+
+    } catch (error) {
+        alert("PDF download failed: " + error.message);
+    }
+}
+
+// =====================================================
+// ANALYTICS
+// =====================================================
+
+async function loadAnalytics() {
+    try {
+        const response = await authenticatedFetch(
+            "/history/analytics"
+        );
+
+        const data = await response.json();
+
+        setDashboardValue("analyticsTotal", data.total_diagnoses);
+        setDashboardValue("analyticsConfident", data.confident_diagnoses);
+        setDashboardValue("analyticsInconclusive", data.inconclusive_diagnoses);
+
+        setDashboardValue(
+            "analyticsAverage",
+            Number(data.average_confidence || 0).toFixed(1) + "%");
+
+        renderDiseaseBars(
+            data.disease_distribution || [],
+            "analyticsDiseaseChart"
+        );
+
+    } catch (error) {
+        setDashboardMessage("analyticsDiseaseChart", error.message);
+    }
+}
+
+function renderDiseaseBars(records, containerId) {
+    const container = dashboardElement(containerId);
+    if (!container) return;
+
+    container.replaceChildren();
+
+    if (!records.length) {
+        container.appendChild(
+            createTextElement(
+                "p",
+                "empty-state",
+                "No disease statistics available yet."
+            )
+        );
+        return;
+    }
+
+    const maximum = Math.max(
+        ...records.map(item => Number(item.count || 0)),
+        1
+    );
+
+    records.forEach(item => {
+        const row = document.createElement("div");
+        row.className = "disease-bar-row";
+
+        const label = createTextElement(
+            "span",
+            "disease-bar-label",
+            item.disease_name
+        );
+
+        const track = document.createElement("div");
+        track.className = "disease-bar-track";
+
+        const bar = document.createElement("div");
+        bar.className = "disease-bar-fill";
+
+        bar.style.width =
+            (Number(item.count || 0) / maximum * 100) + "%";
+
+        track.appendChild(bar);
+
+        const count = createTextElement(
+            "strong",
+            "disease-bar-count",
+            item.count
+        );
+
+        row.append(label, track, count);
+        container.appendChild(row);
+    });
+}
+
+// =====================================================
+// PROFILE
+// =====================================================
+
+
+// =====================================================
+// PROFILE
+// =====================================================
+
+function updateProfilePhotoDisplay(photo, name = "") {
+    const preview = dashboardElement("profilePhotoPreview");
+    const initials = dashboardElement("profilePhotoInitials");
+
+    if (!preview || !initials) return;
+
+    if (photo) {
+        preview.src = photo;
+        preview.hidden = false;
+        initials.hidden = true;
+    } else {
+        preview.removeAttribute("src");
+        preview.hidden = true;
+        initials.hidden = false;
+
+        const firstLetters = name
+            .trim()
+            .split(/\s+/)
+            .slice(0, 2)
+            .map(part => part[0])
+            .join("")
+            .toUpperCase();
+
+        initials.textContent = firstLetters || "?";
+    }
+}
+
+
+async function loadProfile() {
+    const container = dashboardElement("profileDetails");
+    if (!container) return;
+
+    container.textContent = "Loading profile...";
+
+    try {
+        const response = await authenticatedFetch("/auth/me");
+        const user = await response.json();
+
+        currentUser = user;
+
+        updateProfilePhotoDisplay(
+            user.profile_photo,
+            user.name
+        );
+
+        container.replaceChildren();
+
+        [
+            ["Full Name", user.name],
+            ["Email Address", user.email],
+            ["Account ID", user.id]
+        ].forEach(([label, value]) => {
+            const row = document.createElement("div");
+            row.className = "profile-detail-row";
+
+            row.append(
+                createTextElement("span", "", label),
+                createTextElement("strong", "", value)
+            );
+
+            container.appendChild(row);
+        });
+
+    } catch (error) {
+        container.textContent = error.message;
+    }
+}
+
+
+// =====================================================
+// PROFILE PHOTO UPLOAD
+// =====================================================
+
+const profilePhotoInput = dashboardElement("profilePhotoInput");
+const uploadProfilePhotoBtn = dashboardElement("uploadProfilePhotoBtn");
+const removeProfilePhotoBtn = dashboardElement("removeProfilePhotoBtn");
+const profilePhotoStatus = dashboardElement("profilePhotoStatus");
+
+
+if (uploadProfilePhotoBtn && profilePhotoInput) {
+
+    uploadProfilePhotoBtn.addEventListener("click", () => {
+        profilePhotoInput.click();
+    });
+
+    profilePhotoInput.addEventListener("change", async() => {
+
+        const file = profilePhotoInput.files[0];
+
+        if (!file) return;
+
+        const allowedTypes = [
+            "image/jpeg",
+            "image/png",
+            "image/webp"
+        ];
+
+        if (!allowedTypes.includes(file.type)) {
+            profilePhotoStatus.textContent =
+                "Please select a JPG, PNG or WEBP image.";
+
+            profilePhotoInput.value = "";
+            return;
+        }
+
+        if (file.size > 5 * 1024 * 1024) {
+            profilePhotoStatus.textContent =
+                "Image must be smaller than 5 MB.";
+
+            profilePhotoInput.value = "";
+            return;
+        }
+
+        const formData = new FormData();
+        formData.append("file", file);
+
+        uploadProfilePhotoBtn.disabled = true;
+        profilePhotoStatus.textContent = "Uploading photo...";
+
+        try {
+            const response = await authenticatedFetch(
+                "/auth/profile-photo", {
+                    method: "POST",
+                    body: formData
+                }
+            );
+
+            const data = await response.json();
+
+            updateProfilePhotoDisplay(
+                data.profile_photo,
+                currentUser && currentUser.name || ""
+            );
+
+            profilePhotoStatus.textContent =
+                "Profile photo updated successfully!";
+
+            if (currentUser) {
+                currentUser.profile_photo = data.profile_photo;
+            }
+
+        } catch (error) {
+            profilePhotoStatus.textContent = error.message;
+
+        } finally {
+            uploadProfilePhotoBtn.disabled = false;
+            profilePhotoInput.value = "";
+        }
+    });
+}
+
+
+// =====================================================
+// REMOVE PROFILE PHOTO
+// =====================================================
+
+if (removeProfilePhotoBtn) {
+
+    removeProfilePhotoBtn.addEventListener("click", async() => {
+
+        if (!currentUser && currentUser.profile_photo) {
+            profilePhotoStatus.textContent =
+                "No profile photo to remove.";
+
+            return;
+        }
+
+        removeProfilePhotoBtn.disabled = true;
+        profilePhotoStatus.textContent = "Removing photo...";
+
+        try {
+            await authenticatedFetch(
+                "/auth/profile-photo", {
+                    method: "DELETE"
+                }
+            );
+
+            currentUser.profile_photo = null;
+
+            updateProfilePhotoDisplay(
+                null,
+                currentUser.name
+            );
+
+            profilePhotoStatus.textContent =
+                "Profile photo removed successfully.";
+
+        } catch (error) {
+            profilePhotoStatus.textContent = error.message;
+
+        } finally {
+            removeProfilePhotoBtn.disabled = false;
+        }
+    });
+}
+
+// =====================================================
+// PLANT TRACKER
+// =====================================================
+
+let trackerState = {
+    plants: [],
+    selectedPlantId: null,
+    selectedPlantProgress: [],
+    view: "list"
+};
+
+function loadTracker() {
+    fetchTrackedPlants();
+}
+
+async function fetchTrackedPlants() {
+    try {
+        const response = await authenticatedFetch("/tracker/plants");
+
+        if (!response.ok) {
+            throw new Error("Failed to load tracked plants.");
+        }
+
+        const data = await response.json();
+
+        trackerState.plants = data.plants || [];
+        trackerState.view = "list";
+
+        updateTrackerStats();
+        renderTrackerPlantsList();
+
+        document.getElementById("trackerPlantsList").classList.remove("hidden");
+        document.getElementById("trackerPlantDetail").classList.add("hidden");
+
+    } catch (error) {
+        console.error("Error loading tracker:", error);
+        showError("Unable to load plant tracker. Please try again.");
+    }
+}
+
+function updateTrackerStats() {
+    const plants = trackerState.plants || [];
+    let totalRecords = 0;
+    let treatmentCount = 0;
+    let recoveringCount = 0;
+
+    plants.forEach(plant => {
+        totalRecords += plant.total_scans || 0;
+
+        if (plant.latest_progress_status === "monitoring" || plant.latest_progress_status === "treatment") {
+            treatmentCount++;
+        }
+
+        if (plant.latest_progress_status === "improving") {
+            recoveringCount++;
+        }
+    });
+
+    document.getElementById("trackerTotalPlants").textContent = plants.length;
+    document.getElementById("trackerTotalRecords").textContent = totalRecords;
+    document.getElementById("trackerTreatmentCount").textContent = treatmentCount;
+    document.getElementById("trackerRecoveringCount").textContent = recoveringCount;
+}
+
+function renderTrackerPlantsList() {
+    const container = document.getElementById("trackerPlantsList");
+    container.innerHTML = "";
+
+    if (trackerState.plants.length === 0) {
+        const emptyMsg = document.createElement("p");
+        emptyMsg.className = "empty-state";
+        emptyMsg.textContent = "No tracked plants yet. Go to Diagnosis History to start tracking a plant.";
+        container.appendChild(emptyMsg);
+        return;
+    }
+
+    const table = document.createElement("div");
+    table.className = "tracker-table";
+
+    trackerState.plants.forEach(plant => {
+        const row = document.createElement("div");
+        row.className = "tracker-table-row";
+
+        const nameCell = document.createElement("div");
+        nameCell.className = "tracker-cell";
+        nameCell.textContent = plant.plant_name || "Unknown";
+
+        const typeCell = document.createElement("div");
+        typeCell.className = "tracker-cell";
+        typeCell.textContent = plant.plant_type || "-";
+
+        const diseaseCell = document.createElement("div");
+        diseaseCell.className = "tracker-cell";
+        diseaseCell.textContent = plant.latest_disease || "None";
+
+        const statusCell = document.createElement("div");
+        statusCell.className = "tracker-cell";
+
+        const statusBadge = document.createElement("span");
+        statusBadge.className = "status-badge";
+
+        if (plant.latest_progress_status === "improving") {
+            statusBadge.classList.add("improving");
+            statusBadge.textContent = "↗ Improving";
+        } else if (plant.latest_progress_status === "worsening") {
+            statusBadge.classList.add("worsening");
+            statusBadge.textContent = "↘ Worsening";
+        } else if (plant.latest_progress_status === "recovered") {
+            statusBadge.classList.add("recovered");
+            statusBadge.textContent = "✓ Recovered";
+        } else {
+            statusBadge.classList.add("monitoring");
+            statusBadge.textContent = "● Monitoring";
+        }
+
+        statusCell.appendChild(statusBadge);
+
+        const scansCell = document.createElement("div");
+        scansCell.className = "tracker-cell";
+        scansCell.textContent = `${plant.total_scans || 0} scans`;
+
+        const actionCell = document.createElement("div");
+        actionCell.className = "tracker-cell tracker-action";
+
+        const viewBtn = document.createElement("button");
+        viewBtn.className = "btn-analyze btn-small";
+        viewBtn.textContent = "View Details";
+        viewBtn.addEventListener("click", () => showPlantDetail(plant.plant_id));
+
+        actionCell.appendChild(viewBtn);
+
+        row.appendChild(nameCell);
+        row.appendChild(typeCell);
+        row.appendChild(diseaseCell);
+        row.appendChild(statusCell);
+        row.appendChild(scansCell);
+        row.appendChild(actionCell);
+
+        table.appendChild(row);
+    });
+
+    container.appendChild(table);
+}
+
+function showPlantDetail(plantId) {
+    trackerState.selectedPlantId = plantId;
+    trackerState.view = "detail";
+
+    fetchPlantProgress(plantId);
+
+    document.getElementById("trackerPlantsList").classList.add("hidden");
+    document.getElementById("trackerPlantDetail").classList.remove("hidden");
+}
+
+async function fetchPlantProgress(plantId) {
+    try {
+        const response = await authenticatedFetch(`/tracker/plants/${plantId}/progress`);
+
+        if (!response.ok) {
+            throw new Error("Failed to load plant progress.");
+        }
+
+        const data = await response.json();
+
+        trackerState.selectedPlantProgress = data.timeline || [];
+
+        renderPlantDetail(data);
+        renderTrackerTimeline(data.timeline || []);
+
+    } catch (error) {
+        console.error("Error loading plant progress:", error);
+        showError("Unable to load plant progress. Please try again.");
+    }
+}
+
+function renderPlantDetail(data) {
+    const plant = trackerState.plants.find(p => p.plant_id === trackerState.selectedPlantId);
+
+    document.getElementById("trackerDetailPlantName").textContent = plant?.plant_name || "Plant Details";
+    document.getElementById("trackerDetailPlantNameVal").textContent = plant?.plant_name || "-";
+    document.getElementById("trackerDetailStatusVal").textContent = plant?.status || "-";
+    document.getElementById("trackerDetailInitialDiseaseVal").textContent = plant?.initial_disease || "-";
+    document.getElementById("trackerDetailLatestDiseaseVal").textContent = plant?.latest_disease || "-";
+    document.getElementById("trackerDetailSeverityVal").textContent = plant?.latest_severity_score || "-";
+
+    const severityScore = plant?.latest_severity_score;
+    if (severityScore !== null && severityScore !== undefined && severityScore !== "-") {
+        const score = Number(severityScore);
+        if (score <= 0.2) {
+            document.getElementById("trackerDetailSeverityVal").textContent = `${(score * 100).toFixed(0)}% (Low)`;
+        } else if (score <= 0.5) {
+            document.getElementById("trackerDetailSeverityVal").textContent = `${(score * 100).toFixed(0)}% (Moderate)`;
+        } else {
+            document.getElementById("trackerDetailSeverityVal").textContent = `${(score * 100).toFixed(0)}% (High)`;
+        }
+    }
+
+    document.getElementById("trackerDetailTotalUpdates").textContent = data.total_records || 0;
+}
+
+function renderTrackerTimeline(timeline) {
+    const container = document.getElementById("trackerTimelineList");
+    container.innerHTML = "";
+
+    if (!timeline || timeline.length === 0) {
+        const emptyMsg = document.createElement("p");
+        emptyMsg.className = "empty-state";
+        emptyMsg.textContent = "No progress records yet. Use 'Log Progress' to add your first update.";
+        container.appendChild(emptyMsg);
+        return;
+    }
+
+    const timelineList = document.createElement("div");
+    timelineList.className = "tracker-timeline";
+
+    timeline.forEach((record, index) => {
+        const timelineItem = document.createElement("div");
+        timelineItem.className = "tracker-timeline-item";
+
+        const timelineMarker = document.createElement("div");
+        timelineMarker.className = "tracker-timeline-marker";
+
+        if (record.progress_status === "improving") {
+            timelineMarker.classList.add("improving");
+        } else if (record.progress_status === "worsening") {
+            timelineMarker.classList.add("worsening");
+        } else if (record.progress_status === "recovered") {
+            timelineMarker.classList.add("recovered");
+        } else {
+            timelineMarker.classList.add("monitoring");
+        }
+
+        timelineItem.appendChild(timelineMarker);
+
+        const timelineContent = document.createElement("div");
+        timelineContent.className = "tracker-timeline-content";
+
+        const header = document.createElement("div");
+        header.className = "tracker-timeline-header";
+
+        const date = new Date(record.recorded_at);
+        const dateStr = date.toLocaleString();
+
+        const dateSpan = document.createElement("span");
+        dateSpan.className = "tracker-date";
+        dateSpan.textContent = dateStr;
+
+        const diseaseSpan = document.createElement("span");
+        diseaseSpan.className = "tracker-disease";
+        diseaseSpan.textContent = record.disease_name || "No disease";
+
+        header.appendChild(dateSpan);
+        header.appendChild(diseaseSpan);
+
+        const statusRow = document.createElement("div");
+        statusRow.className = "tracker-status-row";
+
+        const statusLabel = document.createElement("span");
+        statusLabel.className = "tracker-label";
+        statusLabel.textContent = "Status: ";
+
+        const statusValue = document.createElement("span");
+        statusValue.className = "tracker-value";
+        statusValue.textContent = record.progress_status || "unknown";
+
+        statusRow.appendChild(statusLabel);
+        statusRow.appendChild(statusValue);
+
+        timelineContent.appendChild(header);
+        timelineContent.appendChild(statusRow);
+
+        if (record.severity_score !== null && record.severity_score !== undefined) {
+            const severityRow = document.createElement("div");
+            severityRow.className = "tracker-status-row";
+
+            const severityLabel = document.createElement("span");
+            severityLabel.className = "tracker-label";
+            severityLabel.textContent = "Severity: ";
+
+            const severityValue = document.createElement("span");
+            severityValue.className = "tracker-value";
+            const score = Number(record.severity_score);
+            if (score <= 0.2) {
+                severityValue.textContent = `${(score * 100).toFixed(0)}% (Low)`;
+            } else if (score <= 0.5) {
+                severityValue.textContent = `${(score * 100).toFixed(0)}% (Moderate)`;
+            } else {
+                severityValue.textContent = `${(score * 100).toFixed(0)}% (High)`;
+            }
+
+            severityRow.appendChild(severityLabel);
+            severityRow.appendChild(severityValue);
+
+            timelineContent.appendChild(severityRow);
+        }
+
+        if (record.observations) {
+            const obsRow = document.createElement("div");
+            obsRow.className = "tracker-observations";
+
+            const obsLabel = document.createElement("span");
+            obsLabel.className = "tracker-label";
+            obsLabel.textContent = "Observations: ";
+
+            const obsValue = document.createElement("span");
+            obsValue.className = "tracker-value";
+            obsValue.textContent = record.observations;
+
+            obsRow.appendChild(obsLabel);
+            obsRow.appendChild(obsValue);
+
+            timelineContent.appendChild(obsRow);
+        }
+
+        if (record.treatment_applied) {
+            const treatmentRow = document.createElement("div");
+            treatmentRow.className = "tracker-status-row";
+
+            const treatmentLabel = document.createElement("span");
+            treatmentLabel.className = "tracker-label";
+            treatmentLabel.textContent = "Treatment: ";
+
+            const treatmentValue = document.createElement("span");
+            treatmentValue.className = "tracker-value";
+            treatmentValue.textContent = record.treatment_applied;
+
+            treatmentRow.appendChild(treatmentLabel);
+            treatmentRow.appendChild(treatmentValue);
+
+            timelineContent.appendChild(treatmentRow);
+        }
+
+        timelineItem.appendChild(timelineContent);
+        timelineList.appendChild(timelineItem);
+    });
+
+    container.appendChild(timelineList);
+
+    document.getElementById("trackerUpdateForm").classList.remove("hidden");
+}
+
+function showUpdateForm() {
+    document.getElementById("trackerUpdateForm").classList.add("hidden");
+    document.getElementById("trackerUpdateForm").classList.remove("hidden");
+}
+
+// Back to plants list
+const backToPlantsBtn = document.getElementById("backToPlantsBtn");
+
+if (backToPlantsBtn) {
+    backToPlantsBtn.addEventListener("click", () => {
+        fetchTrackedPlants();
+    });
+}
+
+// Start tracking button
+const startTrackingBtn = document.getElementById("startTrackingBtn");
+
+if (startTrackingBtn) {
+    startTrackingBtn.addEventListener("click", () => {
+        openPlantAIPage("history");
+    });
+}
+
+// Show/hide update form
+const logProgressBtn = document.getElementById("logProgressBtn");
+
+if (logProgressBtn) {
+    logProgressBtn.addEventListener("click", showUpdateForm);
+}
+
+// Cancel update
+const cancelUpdateBtn = document.getElementById("cancelUpdateBtn");
+
+if (cancelUpdateBtn) {
+    cancelUpdateBtn.addEventListener("click", () => {
+        document.getElementById("trackerUpdateForm").classList.add("hidden");
+    });
+}
+
+// Submit update
+const trackerUpdateFormElement = document.getElementById("trackerUpdateFormElement");
+
+if (trackerUpdateFormElement) {
+    trackerUpdateFormElement.addEventListener("submit", async(e) => {
+        e.preventDefault();
+
+        const diseaseName = document.getElementById("trackerDiseaseName").value;
+        const severityScore = parseFloat(document.getElementById("trackerSeverityScore").value) || 0.0;
+        const progressStatus = document.getElementById("trackerProgressStatus").value;
+        const treatmentApplied = document.getElementById("trackerTreatmentApplied").value;
+        const observations = document.getElementById("trackerObservations").value;
+
+        const formData = new FormData();
+        if (diseaseName) formData.append("disease_name", diseaseName);
+        if (severityScore !== 0.0) formData.append("severity_score", severityScore);
+        formData.append("progress_status", progressStatus);
+        if (treatmentApplied) formData.append("treatment_applied", treatmentApplied);
+        if (observations) formData.append("observations", observations);
+
+        try {
+            const response = await authenticatedFetch(
+                `/tracker/update/${trackerState.selectedPlantId}`, {
+                    method: "POST",
+                    body: formData
+                }
+            );
+
+            if (!response.ok) {
+                const errorData = await response.json();
+                throw new Error(errorData.detail || "Failed to update progress.");
+            }
+
+            const data = await response.json();
+            console.log("Progress updated:", data);
+
+            // Refresh the plant progress
+            fetchPlantProgress(trackerState.selectedPlantId);
+
+            // Reset form
+            trackerUpdateFormElement.reset();
+            document.getElementById("trackerUpdateForm").classList.add("hidden");
+
+            showSuccess("Progress updated successfully!");
+
+        } catch (error) {
+            console.error("Error updating progress:", error);
+            showError(error.message || "Failed to update progress. Please try again.");
+        }
+    });
+}
+
+function showError(message) {
+    const banner = document.getElementById("errorBanner");
+    const text = document.getElementById("errorText");
+
+    if (banner && text) {
+        text.textContent = message;
+        banner.classList.remove("hidden");
+        banner.classList.add("error");
+
+        setTimeout(() => {
+            banner.classList.add("hidden");
+            banner.classList.remove("error");
+        }, 5000);
+    }
+}
+
+function showSuccess(message) {
+    const banner = document.getElementById("errorBanner");
+
+    if (banner) {
+        banner.textContent = message;
+        banner.classList.remove("hidden");
+        banner.classList.remove("error");
+        banner.classList.add("success");
+
+        setTimeout(() => {
+            banner.classList.add("hidden");
+            banner.classList.remove("success");
+        }, 5000);
+    }
+}
+
+// =====================================================
+// REFRESH DASHBOARD AFTER A SUCCESSFUL DIAGNOSIS
+// =====================================================
+
+// Wrap existing prediction function without changing inference.
+const originalPredictApi = predictApi;
+
+predictApi = async function(file) {
+    const result = await originalPredictApi(file);
+
+    // Give the backend a moment to commit the history record.
+    setTimeout(function() {
+        const dashboard = dashboardElement("dashboardPage");
+
+        if (dashboard && !dashboard.classList.contains("hidden")) {
+            loadDashboard();
+        }
+    }, 300);
+
+    return result;
+};
+
+// =====================================================
+// INITIAL SESSION DISPLAY
+// =====================================================
+
+// Existing verifySession() calls showScanner() when login is valid.
+// The updated showScanner() now opens the dashboard.
+// ==========================================
+// PLANTAI AGRICULTURAL CHATBOT
+// ==========================================
+
+let currentChatConversationId = null;
+let chatIsSending = false;
+
+// =============================================
+// PLANTAI VOICE INPUT
+// =============================================
+
+let plantAIRecognition = null;
+
+const chatMicButton = $("chatMicBtn");
+
+if (chatMicButton) {
+    chatMicButton.addEventListener("click", function() {
+
+        const SpeechRecognition =
+            window.SpeechRecognition ||
+            window.webkitSpeechRecognition;
+
+        if (!SpeechRecognition) {
+            alert(
+                "Voice input is not supported in this browser. Please use Google Chrome."
+            );
+            return;
+        }
+
+        if (plantAIRecognition) {
+            plantAIRecognition.stop();
+            plantAIRecognition = null;
+            return;
+        }
+
+        plantAIRecognition = new SpeechRecognition();
+
+        const languageSelector = $("languageSelector");
+        const selectedLanguage = languageSelector ?
+            languageSelector.value :
+            "en";
+
+        const voiceLanguages = {
+            en: "en-IN",
+            kn: "kn-IN",
+            hi: "hi-IN"
+        };
+
+        plantAIRecognition.lang =
+            voiceLanguages[selectedLanguage] || "en-IN";
+
+        plantAIRecognition.continuous = false;
+        plantAIRecognition.interimResults = false;
+
+        plantAIRecognition.onstart = function() {
+            chatMicButton.textContent = "🔴";
+            chatMicButton.title = "Listening...";
+            chatMicButton.classList.add("recording");
+        };
+
+
+        plantAIRecognition.onresult = function(event) {
+
+            const result = event.results[event.resultIndex];
+
+            if (!result || !result.isFinal) return;
+
+            const transcript = result[0].transcript.trim();
+
+            const chatInput = $("chatInput");
+
+            if (chatInput && transcript) {
+                chatInput.value = transcript;
+                chatInput.focus();
+            }
+
+            plantAIRecognition.stop();
+        };
+
+
+        plantAIRecognition.onerror = function(event) {
+            console.error("Voice recognition error:", event.error);
+
+            if (event.error === "not-allowed") {
+                alert("Please allow microphone access in your browser.");
+            } else if (event.error !== "no-speech") {
+                alert("Voice recognition failed. Please try again.");
+            }
+        };
+
+        plantAIRecognition.onend = function() {
+            chatMicButton.textContent = "🎙️";
+            chatMicButton.title = "Voice input";
+            chatMicButton.classList.remove("recording");
+
+            plantAIRecognition = null;
+        };
+
+        try {
+            plantAIRecognition.start();
+        } catch (error) {
+            console.error("Unable to start voice input:", error);
+            plantAIRecognition = null;
+        }
+    });
+}
+
+// =============================================
+// PLANTAI CHAT RESPONSE FORMATTER
+// =============================================
+
+
+
+
+
+
+
+function formatChatResponse(content, container) {
+
+    const lines = String(content || "").split(/\r?\n/);
+    let currentList = null;
+    let currentListType = null;
+
+    function closeList() {
+        currentList = null;
+        currentListType = null;
+    }
+
+    function addInlineFormatting(parent, text) {
+
+        const pattern = /(\*\*.*?\*\*|__.*?__|`[^`]+`|\*[^*]+\*)/g;
+        let lastIndex = 0;
+        let match;
+
+        while ((match = pattern.exec(text)) !== null) {
+
+            if (match.index > lastIndex) {
+                parent.appendChild(document.createTextNode(
+                    text.slice(lastIndex, match.index)
+                ));
+            }
+
+            const token = match[0];
+            const element = document.createElement(
+                token.startsWith("**") || token.startsWith("__") ?
+                "strong" :
+                token.startsWith("`") ? "code" : "em"
+            );
+
+            element.textContent =
+                token.startsWith("**") || token.startsWith("__") ?
+                token.slice(2, -2) :
+                token.startsWith("`") ?
+                token.slice(1, -1) :
+                token.slice(1, -1);
+
+            parent.appendChild(element);
+            lastIndex = pattern.lastIndex;
+        }
+
+        if (lastIndex < text.length) {
+            parent.appendChild(document.createTextNode(
+                text.slice(lastIndex)
+            ));
+        }
+    }
+
+    function getTableCells(line) {
+        return line.trim()
+            .replace(/^\|/, "")
+            .replace(/\|$/, "")
+            .split("|")
+            .map(cell => cell.trim());
+    }
+
+    function isTableSeparator(line) {
+        return /^\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)+\|?$/.test(line.trim());
+    }
+
+    function renderTable(headerLine, separatorLine, bodyLines) {
+
+        closeList();
+
+        const wrapper = document.createElement("div");
+        wrapper.className = "chat-table-wrapper";
+
+        const table = document.createElement("table");
+        table.className = "chat-response-table";
+
+        const headers = getTableCells(headerLine);
+        const head = document.createElement("thead");
+        const headerRow = document.createElement("tr");
+
+        headers.forEach(function(value) {
+            const th = document.createElement("th");
+            addInlineFormatting(th, value);
+            headerRow.appendChild(th);
+        });
+
+        head.appendChild(headerRow);
+        table.appendChild(head);
+
+        const body = document.createElement("tbody");
+
+        bodyLines.forEach(function(line) {
+
+            const cells = getTableCells(line);
+            const row = document.createElement("tr");
+
+            headers.forEach(function(header, index) {
+                const td = document.createElement("td");
+                addInlineFormatting(td, cells[index] || "—");
+                row.appendChild(td);
+            });
+
+            body.appendChild(row);
+        });
+
+        table.appendChild(body);
+        wrapper.appendChild(table);
+        container.appendChild(wrapper);
+    }
+
+    for (let i = 0; i < lines.length; i++) {
+
+        const trimmed = lines[i].trim();
+
+        // Ignore standalone Markdown separator lines
+        if (/^[-=_]{3,}$/.test(trimmed)) {
+            closeList();
+            continue;
+        }
+        if (!trimmed) {
+            closeList();
+            continue;
+        }
+
+        // Markdown tables
+        if (
+            trimmed.includes("|") &&
+            i + 1 < lines.length &&
+            isTableSeparator(lines[i + 1])
+        ) {
+
+            const headerLine = trimmed;
+            i += 2;
+
+            const bodyLines = [];
+
+            while (
+                i < lines.length &&
+                lines[i].trim().includes("|") &&
+                lines[i].trim() !== ""
+            ) {
+                bodyLines.push(lines[i].trim());
+                i++;
+            }
+
+            renderTable(headerLine, lines[i - 1], bodyLines);
+            i--;
+            continue;
+        }
+
+        // Markdown headings
+        const headingMatch = trimmed.match(/^(#{1,3})\s+(.+)$/);
+
+        if (headingMatch) {
+
+            closeList();
+
+            const heading = document.createElement(
+                headingMatch[1].length === 1 ? "h3" :
+                headingMatch[1].length === 2 ? "h4" : "h5"
+            );
+
+            addInlineFormatting(heading, headingMatch[2]);
+            container.appendChild(heading);
+            continue;
+        }
+
+        // Standalone bold headings
+        const boldHeading = trimmed.match(/^\*\*(.+)\*\*:?$/);
+
+        if (boldHeading) {
+
+            closeList();
+
+            const heading = document.createElement("h4");
+            addInlineFormatting(heading, boldHeading[1]);
+            container.appendChild(heading);
+            continue;
+        }
+
+        // Bullet and numbered lists
+        const bulletMatch = trimmed.match(/^[-*•]\s+(.+)$/);
+        const numberMatch = trimmed.match(/^\d+[.)]\s+(.+)$/);
+
+        if (bulletMatch || numberMatch) {
+
+            const type = bulletMatch ? "ul" : "ol";
+
+            if (currentListType !== type) {
+                closeList();
+
+                currentList = document.createElement(type);
+                currentListType = type;
+
+                container.appendChild(currentList);
+            }
+
+            const item = document.createElement("li");
+
+            addInlineFormatting(
+                item,
+                bulletMatch ? bulletMatch[1] : numberMatch[1]
+            );
+
+            currentList.appendChild(item);
+            continue;
+        }
+
+        closeList();
+
+        const paragraph = document.createElement("p");
+        addInlineFormatting(paragraph, trimmed);
+        container.appendChild(paragraph);
+    }
+}
+
+
+
+
+// Create and display a chat message safely
+
+// Create and display a chat message safely
+function addChatMessage(role, content, imageUrl = null) {
+    const messagesContainer = $("chatMessages");
+
+    if (!messagesContainer) return;
+
+    const welcome = $("chatWelcome");
+
+    if (welcome) {
+        hide(welcome);
+    }
+
+    const messageElement = document.createElement("div");
+    messageElement.className = "chat-message " + role + " chat-message-enter";
+
+    const avatar = document.createElement("div");
+    avatar.className = "chat-message-avatar";
+    avatar.textContent = role === "user" ? "👤" : "🌿";
+
+    const bubble = document.createElement("div");
+    bubble.className = "chat-message-bubble";
+
+    // Display uploaded image when available
+    if (imageUrl) {
+        const image = document.createElement("img");
+
+        image.src = imageUrl;
+        image.alt = "Uploaded plant specimen";
+        image.className = "chat-uploaded-image";
+
+        image.onload = () => {
+            console.log("PlantAI chat image loaded successfully.");
+        };
+
+        image.onerror = () => {
+            console.error("PlantAI chat image failed to load:", image.src);
+            image.alt = "Unable to display uploaded image";
+        };
+
+        bubble.appendChild(image);
+    }
+
+    // Display message text
+    // Display formatted message text
+    if (content) {
+        const messageText = document.createElement("div");
+        messageText.className = "chat-formatted-content";
+
+        formatChatResponse(content, messageText);
+
+        bubble.appendChild(messageText);
+    }
+
+    // Voice output for PlantAI responses
+    if (role === "assistant" && content) {
+
+        const speakButton = document.createElement("button");
+
+        speakButton.type = "button";
+        speakButton.className = "chat-speak-btn";
+        speakButton.textContent = "🔊";
+        speakButton.title = "Listen to this response";
+
+
+        speakButton.addEventListener("click", function() {
+
+            if (!window.speechSynthesis) {
+                alert("Voice output is not supported in this browser.");
+                return;
+            }
+
+            // Pause currently speaking response
+            if (window.speechSynthesis.speaking &&
+                !window.speechSynthesis.paused) {
+
+                window.speechSynthesis.pause();
+                speakButton.textContent = "▶️";
+                speakButton.title = "Resume speaking";
+                return;
+            }
+
+            // Resume paused response
+            if (window.speechSynthesis.paused) {
+
+                window.speechSynthesis.resume();
+                speakButton.textContent = "⏸️";
+                speakButton.title = "Pause speaking";
+                return;
+            }
+
+            // Start a new voice response
+            window.speechSynthesis.cancel();
+
+            const utterance = new SpeechSynthesisUtterance(content);
+
+            const languageSelector = $("languageSelector");
+            const selectedLanguage = languageSelector ?
+                languageSelector.value :
+                "en";
+
+            const voiceLanguages = {
+                en: "en-IN",
+                kn: "kn-IN",
+                hi: "hi-IN"
+            };
+
+            utterance.lang = voiceLanguages[selectedLanguage] || "en-IN";
+
+            utterance.onend = function() {
+                speakButton.textContent = "🔊";
+                speakButton.title = "Listen to this response";
+            };
+
+            utterance.onerror = function() {
+                speakButton.textContent = "🔊";
+                speakButton.title = "Listen to this response";
+            };
+
+            speakButton.textContent = "⏸️";
+            speakButton.title = "Pause speaking";
+
+            window.speechSynthesis.speak(utterance);
+        });
+
+
+        bubble.appendChild(speakButton);
+    }
+
+    messageElement.appendChild(avatar);
+    messageElement.appendChild(bubble);
+
+    messagesContainer.appendChild(messageElement);
+    // Smoothly scroll to the newest message
+    requestAnimationFrame(function() {
+        messagesContainer.scrollTo({
+            top: messagesContainer.scrollHeight,
+            behavior: "smooth"
+        });
+    });
+}
+
+
+// Load all previous conversations
+async function loadChatConversations() {
+    const list = $("chatConversationList");
+
+    if (!list) return;
+
+    list.textContent = "Loading conversations...";
+
+    try {
+        const response = await authenticatedFetch("/chat/conversations");
+        const conversations = await response.json();
+
+        list.replaceChildren();
+
+        if (!conversations.length) {
+            const empty = document.createElement("p");
+            empty.className = "empty-state";
+            empty.textContent = "Your conversations will appear here.";
+            list.appendChild(empty);
+            return;
+        }
+
+        conversations.forEach(conversation => {
+            const button = document.createElement("button");
+
+            button.type = "button";
+            button.className = "chat-history-item";
+            button.textContent = conversation.title;
+
+            if (conversation.id === currentChatConversationId) {
+                button.classList.add("active");
+            }
+
+            button.addEventListener("click", () => {
+                loadChatConversation(conversation.id);
+            });
+
+            list.appendChild(button);
+        });
+
+    } catch (error) {
+        list.textContent = error.message || "Unable to load conversations.";
+    }
+}
+
+
+// Open an existing conversation
+async function loadChatConversation(conversationId) {
+    try {
+        const response = await authenticatedFetch(
+            "/chat/conversations/" + conversationId
+        );
+
+        const conversation = await response.json();
+
+        currentChatConversationId = conversationId;
+
+        const languageSelector = $("languageSelector");
+
+        if (languageSelector && conversation.language) {
+            languageSelector.value = conversation.language;
+        }
+
+        const messagesContainer = $("chatMessages");
+        messagesContainer.replaceChildren();
+
+
+        for (const message of conversation.messages) {
+            let imageUrl = null;
+
+            if (message.image_url) {
+                try {
+                    const imageResponse = await authenticatedFetch(
+                        message.image_url
+                    );
+
+                    const imageBlob = await imageResponse.blob();
+                    imageUrl = URL.createObjectURL(imageBlob);
+
+                } catch (imageError) {
+                    console.error(
+                        "Unable to load saved chat image:",
+                        imageError
+                    );
+                }
+            }
+
+            addChatMessage(
+                message.role,
+                message.content,
+                imageUrl
+            );
+        }
+
+        await loadChatConversations();
+
+    } catch (error) {
+        alert(error.message || "Unable to open conversation.");
+    }
+}
+
+
+// Send a message to the AI
+
+async function sendChatMessage() {
+    if (chatIsSending) return;
+
+    const input = $("chatInput");
+    const message = input.value.trim();
+
+    if (!message) return;
+
+    chatIsSending = true;
+
+    const sendButton = $("sendChatBtn");
+    const typing = $("chatTyping");
+
+    input.value = "";
+    input.disabled = true;
+
+    if (sendButton) {
+        sendButton.disabled = true;
+    }
+
+    addChatMessage("user", message);
+    show(typing);
+
+    try {
+        const languageSelector = $("languageSelector");
+
+        const selectedLanguage =
+            languageSelector && languageSelector.value ?
+            languageSelector.value : "en";
+
+        const response = await authenticatedFetch("/chat/message", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                message: message,
+                language: selectedLanguage,
+                conversation_id: currentChatConversationId
+            })
+        });
+
+        if (!response.ok) {
+            let errorMessage = "Unable to generate a response.";
+
+            try {
+                const errorData = await response.json();
+                errorMessage = errorData.detail || errorMessage;
+            } catch {}
+
+            throw new Error(errorMessage);
+        }
+
+        if (!response.body) {
+            throw new Error("Streaming is not supported by this response.");
+        }
+
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder();
+
+        let buffer = "";
+        let fullResponse = "";
+        let streamError = null;
+
+        // Create the assistant message container
+        addChatMessage("assistant", "");
+
+        const messagesContainer = $("chatMessages");
+        const assistantMessages =
+            messagesContainer.querySelectorAll(".chat-message.assistant");
+
+        const assistantBubble =
+            assistantMessages[assistantMessages.length - 1]
+            .querySelector(".chat-message-bubble");
+
+        const messageText = document.createElement("div");
+        messageText.className = "chat-formatted-content";
+        assistantBubble.appendChild(messageText);
+
+        hide(typing);
+
+        function processStreamLine(line) {
+            if (!line.trim()) return;
+
+            const event = JSON.parse(line);
+
+            if (event.type === "meta") {
+                currentChatConversationId = event.conversation_id;
+            } else if (event.type === "token") {
+                fullResponse += event.content;
+
+                // Display each generated chunk immediately
+                messageText.textContent = fullResponse;
+
+                messagesContainer.scrollTop =
+                    messagesContainer.scrollHeight;
+            } else if (event.type === "error") {
+                streamError = event.message;
+            }
+        }
+
+        while (true) {
+            const { value, done } = await reader.read();
+
+            if (done) break;
+
+            buffer += decoder.decode(value, { stream: true });
+
+            const lines = buffer.split("\n");
+            buffer = lines.pop();
+
+            for (const line of lines) {
+                processStreamLine(line);
+            }
+        }
+
+        buffer += decoder.decode();
+
+        if (buffer.trim()) {
+            processStreamLine(buffer);
+        }
+
+        if (streamError) {
+            throw new Error(streamError);
+        }
+
+        if (!fullResponse) {
+            throw new Error("The AI returned an empty response.");
+        }
+
+        // Apply the existing response formatting after streaming
+        messageText.textContent = "";
+        formatChatResponse(fullResponse, messageText);
+
+        // Add voice output button
+        const speakButton = document.createElement("button");
+        speakButton.type = "button";
+        speakButton.className = "chat-speak-btn";
+        speakButton.textContent = "🔊";
+        speakButton.title = "Listen to this response";
+
+        speakButton.addEventListener("click", function() {
+            if (!window.speechSynthesis) {
+                alert("Voice output is not supported in this browser.");
+                return;
+            }
+
+            if (window.speechSynthesis.speaking &&
+                !window.speechSynthesis.paused) {
+                window.speechSynthesis.pause();
+                speakButton.textContent = "▶️";
+                speakButton.title = "Resume speaking";
+                return;
+            }
+
+            if (window.speechSynthesis.paused) {
+                window.speechSynthesis.resume();
+                speakButton.textContent = "⏸️";
+                speakButton.title = "Pause speaking";
+                return;
+            }
+
+            window.speechSynthesis.cancel();
+
+            const utterance =
+                new SpeechSynthesisUtterance(fullResponse);
+
+            const voiceLanguages = {
+                en: "en-IN",
+                kn: "kn-IN",
+                hi: "hi-IN"
+            };
+
+            utterance.lang =
+                voiceLanguages[selectedLanguage] || "en-IN";
+
+            utterance.onend = function() {
+                speakButton.textContent = "🔊";
+                speakButton.title = "Listen to this response";
+            };
+
+            utterance.onerror = function() {
+                speakButton.textContent = "🔊";
+                speakButton.title = "Listen to this response";
+            };
+
+            speakButton.textContent = "⏸️";
+            speakButton.title = "Pause speaking";
+
+            window.speechSynthesis.speak(utterance);
+        });
+
+        assistantBubble.appendChild(speakButton);
+
+        await loadChatConversations();
+
+    } catch (error) {
+        addChatMessage(
+            "assistant",
+            "Sorry, I couldn't process your request. " +
+            (error.message || "Please try again.")
+        );
+
+    } finally {
+        hide(typing);
+        chatIsSending = false;
+        input.disabled = false;
+
+        if (sendButton) {
+            sendButton.disabled = false;
+        }
+
+        input.focus();
+    }
+}
+
+
+
+// Start a new conversation
+function startNewChat() {
+    currentChatConversationId = null;
+
+    const messagesContainer = $("chatMessages");
+
+    if (messagesContainer) {
+        messagesContainer.replaceChildren();
+
+        const welcome = document.createElement("div");
+        welcome.className = "chat-welcome";
+        welcome.id = "chatWelcome";
+
+        const heading = document.createElement("h2");
+        heading.textContent = "Hello! Welcome to PlantAI.";
+
+        const description = document.createElement("p");
+        description.textContent =
+            "Ask me about plant diseases, crop cultivation, soil health, irrigation, fertilizers and sustainable agriculture.";
+
+        welcome.appendChild(heading);
+        welcome.appendChild(description);
+
+        messagesContainer.appendChild(welcome);
+    }
+
+    loadChatConversations();
+
+    const input = $("chatInput");
+
+    if (input) {
+        input.value = "";
+        input.focus();
+    }
+}
+
+
+// Chatbot event listeners
+// Chatbot event listeners
+
+// =====================================================
+// PLANTAI CHATBOT EVENT LISTENERS
+// =====================================================
+
+// app.js is loaded at the bottom of index.html,
+// so chatbot elements are already available here.
+
+const sendButton = $("sendChatBtn");
+const chatInputElement = $("chatInput");
+const newChatButton = $("newChatBtn");
+
+console.log("PlantAI chatbot controls:", {
+    sendButtonFound: !!sendButton,
+    chatInputFound: !!chatInputElement,
+    newChatButtonFound: !!newChatButton
+});
+
+// Send button
+if (sendButton) {
+    sendButton.addEventListener("click", function(event) {
+
+        event.preventDefault();
+
+        console.log("PlantAI Send button clicked");
+
+        if (chatIsSending) return;
+
+        if (selectedChatImage) {
+            sendChatImage();
+        } else {
+            sendChatMessage();
+        }
+    });
+}
+
+// New conversation
+if (newChatButton) {
+    newChatButton.addEventListener("click", function() {
+        startNewChat();
+    });
+}
+
+// Enter key to send, Shift + Enter for a new line
+if (chatInputElement) {
+    chatInputElement.addEventListener("keydown", function(event) {
+
+        if (event.key === "Enter" && !event.shiftKey) {
+
+            event.preventDefault();
+
+            if (chatIsSending) return;
+
+            if (selectedChatImage) {
+                sendChatImage();
+            } else {
+                sendChatMessage();
+            }
+        }
+    });
+}
+
+// Suggested prompts
+document.querySelectorAll(".chat-suggestion").forEach(function(button) {
+
+    button.addEventListener("click", function() {
+
+        if (chatIsSending || !chatInputElement) return;
+
+        chatInputElement.value = button.textContent.trim();
+
+        sendChatMessage();
+    });
+});
+
+console.log("PlantAI chatbot event listeners initialized.");
+
+
+// =====================================================
+// PLANTAI CHATBOT - IMAGE ANALYSIS WITH QWEN VISION
+// =====================================================
+
+const chatImageButton = $("chatImageButton");
+const chatImageInput = $("chatImageInput");
+const chatCropInput = $("chatCropInput");
+const chatSymptomsInput = $("chatSymptomsInput");
+const chatImagePreview = $("chatImagePreview");
+
+let selectedChatImage = null;
+
+// Open image picker
+if (chatImageButton && chatImageInput) {
+    chatImageButton.addEventListener("click", () => {
+        chatImageInput.click();
+    });
+}
+
+// Display selected image preview
+if (chatImageInput) {
+    chatImageInput.addEventListener("change", () => {
+        const file = chatImageInput.files[0];
+
+        if (!file) return;
+
+        if (!file.type.startsWith("image/")) {
+            alert("Please select a valid image.");
+            chatImageInput.value = "";
+            return;
+        }
+
+        if (file.size > 8 * 1024 * 1024) {
+            alert("Image size must not exceed 8 MB.");
+            chatImageInput.value = "";
+            return;
+        }
+
+        selectedChatImage = file;
+
+        chatImagePreview.replaceChildren();
+
+        const image = document.createElement("img");
+        image.src = URL.createObjectURL(file);
+        image.alt = "Selected plant image";
+
+        const filename = document.createElement("span");
+        filename.textContent = file.name;
+
+        const removeButton = document.createElement("button");
+        removeButton.type = "button";
+        removeButton.textContent = "✕";
+        removeButton.title = "Remove image";
+
+        removeButton.addEventListener("click", () => {
+            selectedChatImage = null;
+            chatImageInput.value = "";
+            chatImagePreview.replaceChildren();
+            hide(chatImagePreview);
+        });
+
+        chatImagePreview.append(image, filename, removeButton);
+        show(chatImagePreview);
+    });
+}
+
+// Send image to Qwen vision model
+async function sendChatImage() {
+    if (chatIsSending || !selectedChatImage) return;
+
+    if (!authToken) {
+        showAuthentication();
+        return;
+    }
+
+    chatIsSending = true;
+
+    const sendButton = $("sendChatBtn");
+    const typing = $("chatTyping");
+    const input = $("chatInput");
+
+    const crop = chatCropInput.value.trim() || "Unknown";
+    const symptoms = chatSymptomsInput.value.trim() || "Not specified";
+
+    const formData = new FormData();
+
+    formData.append("image", selectedChatImage);
+    formData.append("crop", crop);
+    formData.append("symptoms", symptoms);
+    const languageSelector = $("languageSelector");
+
+    const selectedLanguage = languageSelector && languageSelector.value ?
+        languageSelector.value :
+        "en";
+
+    formData.append("language", selectedLanguage);
+
+    if (currentChatConversationId !== null) {
+        formData.append(
+            "conversation_id",
+            String(currentChatConversationId)
+        );
+    }
+
+    const imageToSend = selectedChatImage;
+
+    if (sendButton) sendButton.disabled = true;
+    if (input) input.disabled = true;
+    if (chatImageButton) chatImageButton.disabled = true;
+
+    const localImageUrl = URL.createObjectURL(imageToSend);
+
+    addChatMessage(
+        "user",
+        "🌿 Plant image uploaded\nCrop: " + crop +
+        "\nReported symptoms: " + symptoms,
+        localImageUrl
+    );
+
+    show(typing);
+
+    try {
+        const response = await authenticatedFetch(
+            "/chat/analyze-image", {
+                method: "POST",
+                body: formData
+            }
+        );
+
+        const data = await response.json();
+
+        currentChatConversationId = data.conversation_id;
+
+        addChatMessage(
+            "assistant",
+            data.assistant_response
+        );
+
+        selectedChatImage = null;
+        chatImageInput.value = "";
+        chatImagePreview.replaceChildren();
+        hide(chatImagePreview);
+
+        chatCropInput.value = "";
+        chatSymptomsInput.value = "";
+
+        await loadChatConversations();
+
+    } catch (error) {
+        addChatMessage(
+            "assistant",
+            "Image analysis failed: " + error.message
+        );
+
+    } finally {
+        hide(typing);
+        chatIsSending = false;
+
+        if (sendButton) sendButton.disabled = false;
+        if (input) input.disabled = false;
+        if (chatImageButton) chatImageButton.disabled = false;
+
+        if (input) input.focus();
+    }
+}
+if (chatImageButton) chatImageButton.disabled = false;

@@ -1,0 +1,986 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>PlantAI BioDiagnostic | Plant Disease Detection</title>
+
+    <meta name="description" content="AI-powered plant disease detection and diagnostic platform." />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+
+    <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+
+    <!-- HEADER -->
+
+    <!-- HEADER -->
+    <header class="site-header">
+        <div class="header-inner">
+
+            <div class="brand">
+                <div class="brand-icon">🌿</div>
+                <div>
+                    <span class="brand-name">
+                    PlantAI <span class="accent">BioDiagnostic</span>
+                    </span>
+                    <span class="brand-sub">
+                    by Ram PlantAI Technologies
+                </span>
+                </div>
+            </div>
+
+            <div class="header-actions">
+
+                <!-- LANGUAGE SELECTOR -->
+                <div class="language-selector">
+                    <span>🌐</span>
+                    <select id="languageSelector" aria-label="Select language">
+                    <option value="en">English</option>
+                    <option value="kn">ಕನ್ನಡ (Kannada)</option>
+                    <option value="hi">हिन्दी (Hindi)</option>
+                </select>
+                </div>
+
+                <!-- BACKEND STATUS -->
+                <div class="status-pill" id="backendStatus">
+                    <span class="status-dot"></span>
+                    <span class="status-text">Connecting...</span>
+                </div>
+
+            </div>
+        </div>
+    </header>
+
+
+    <!-- AUTHENTICATION -->
+    <section class="auth-section" id="authSection">
+        <div class="glass-card auth-card">
+
+            <div class="auth-heading">
+                <div class="placeholder-icon">🌿</div>
+                <h2 id="authTitle">Welcome to PlantAI</h2>
+                <p id="authSubtitle">Sign in to access your plant disease scanner.</p>
+            </div>
+
+            <form id="loginForm">
+                <label for="loginEmail">Email Address</label>
+                <input type="email" id="loginEmail" placeholder="Enter your email" required />
+
+                <label for="loginPassword">Password</label>
+                <input type="password" id="loginPassword" placeholder="Enter your password" required />
+
+                <button type="submit" class="btn-analyze">Login</button>
+
+                <p class="auth-switch">
+                    Don't have an account?
+                    <button type="button" id="showRegister">Register</button>
+                </p>
+            </form>
+
+            <form id="registerForm" class="hidden">
+                <label for="registerName">Full Name</label>
+                <input type="text" id="registerName" placeholder="Enter your name" minlength="2" required />
+
+                <label for="registerEmail">Email Address</label>
+                <input type="email" id="registerEmail" placeholder="Enter your email" required />
+
+                <label for="registerPassword">Password</label>
+                <input type="password" id="registerPassword" placeholder="Minimum 8 characters" minlength="8" required />
+
+                <button type="submit" class="btn-analyze">Create Account</button>
+
+                <p class="auth-switch">
+                    Already have an account?
+                    <button type="button" id="showLogin">Login</button>
+                </p>
+            </form>
+
+            <p id="authMessage" role="status"></p>
+        </div>
+    </section>
+
+    <!-- APPLICATION NAVIGATION -->
+    <nav class="app-navigation hidden" id="appNavigation">
+        <button class="nav-item active" data-page="dashboard">▦ Dashboard</button>
+        <button class="nav-item" data-page="scanner">🔬 Plant Scanner</button>
+        <button class="nav-item" data-page="history">📋 Diagnosis History</button>
+        <button class="nav-item" data-page="analytics">📊 Analytics</button>
+        <button class="nav-item" data-page="tracker">🌿 Plant Tracker</button>
+        <button class="nav-item" data-page="profile">👤 My Profile</button>
+        <button class="nav-logout" id="logoutButton">Logout ↗</button>
+        <button class="nav-item" data-page="chatbot">🤖 AI Agricultural Assistant</button>
+    </nav>
+
+    <!-- DASHBOARD -->
+    <main class="dashboard-page hidden" id="dashboardPage">
+
+        <div class="dashboard-heading">
+            <div>
+                <span class="hero-badge">🌿 PLANTAI BIODIAGNOSTIC</span>
+                <h1>Dashboard</h1>
+                <p>Your plant diagnosis activity at a glance.</p>
+            </div>
+
+            <button class="btn-analyze dashboard-scan-btn" data-page="scanner">
+                + New Diagnosis
+            </button>
+        </div>
+
+        <div class="dashboard-stats">
+
+            <div class="glass-card metric-card">
+                <span>Total Diagnoses</span>
+                <strong id="dashTotal">0</strong>
+                <small>All recorded scans</small>
+            </div>
+
+            <div class="glass-card metric-card">
+                <span>Confident Diagnoses</span>
+                <strong id="dashConfident">0</strong>
+                <small>Successfully classified</small>
+            </div>
+
+            <div class="glass-card metric-card">
+                <span>Inconclusive</span>
+                <strong id="dashInconclusive">0</strong>
+                <small>Require another scan</small>
+            </div>
+
+            <div class="glass-card metric-card">
+                <span>Average Confidence</span>
+                <strong id="dashAverage">0%</strong>
+                <small>Across recorded scans</small>
+            </div>
+
+        </div>
+
+        <section class="glass-card dashboard-panel">
+            <div class="card-header">
+                <h2>🕒 Recently Checked</h2>
+                <button class="text-action" data-page="history">View all →</button>
+            </div>
+
+            <div id="recentHistory">
+                <p class="empty-state">Loading recent diagnoses...</p>
+            </div>
+        </section>
+
+        <section class="glass-card dashboard-panel">
+            <div class="card-header">
+                <h2>🦠 Frequently Detected Diseases</h2>
+                <button class="text-action" data-page="analytics">View analytics →</button>
+            </div>
+
+            <div id="dashboardDiseaseChart">
+                <p class="empty-state">Loading disease statistics...</p>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- PLANT SCANNER PAGE -->
+    <section class="scanner-page hidden" id="scannerPage">
+
+        <!-- HERO BANNER -->
+        <section class="hero-banner">
+            <div class="hero-glow"></div>
+
+            <div class="hero-content">
+
+                <div class="hero-badge">
+                    <span>🔬</span>
+                    <span>AI BIO-DIAGNOSTIC SCANNER v3.8</span>
+                </div>
+
+                <h1>
+                    Real-World Plant Pathogen<br />
+                    <span class="gradient-text">Detection &amp; Guidance</span>
+                </h1>
+
+                <p>
+                    Analyze foliage specimens using the PlantAI Keras CNN classification engine with Grad-CAM explainable AI.
+                </p>
+
+                <div class="hero-stats">
+                    <div class="stat">
+                        <span class="stat-val">50,000+</span>
+                        <span class="stat-lbl">Plant Species</span>
+                    </div>
+
+                    <div class="stat-divider"></div>
+
+                    <div class="stat">
+                        <span class="stat-val">100+</span>
+                        <span class="stat-lbl">Diseases Covered</span>
+                    </div>
+
+                    <div class="stat-divider"></div>
+
+                    <div class="stat">
+                        <span class="stat-val">&lt;2s</span>
+                        <span class="stat-lbl">Inference Time</span>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- MAIN WORKSPACE -->
+        <main class="workspace">
+
+            <div class="error-banner hidden" id="errorBanner">
+                <span>⚠️</span>
+                <span id="errorText"></span>
+            </div>
+
+            <div class="workspace-grid">
+
+                <!-- LEFT: IMAGE UPLOAD -->
+                <div class="left-col">
+
+                    <div class="glass-card">
+
+                        <div class="card-header">
+                            <h2><span>📷</span> Leaf Specimen Ingestion</h2>
+                            <button class="btn-reset hidden" id="btnReset">↺ New Scan</button>
+                        </div>
+
+                        <div class="viewport" id="viewport">
+
+                            <!-- CAMERA -->
+                            <div class="camera-view hidden" id="cameraView">
+                                <video id="videoEl" autoplay playsinline></video>
+
+                                <div class="cam-badge">LIVE CAMERA FEED</div>
+
+                                <button class="btn-capture" id="btnCapture">
+                                    📷 Capture Specimen
+                                </button>
+                            </div>
+
+                            <!-- IMAGE PREVIEW -->
+                            <div class="preview-view hidden" id="previewView">
+
+                                <img id="previewImg" src="" alt="Leaf Specimen" />
+
+                                <div class="hud-badge">⚙ SPECIMEN INGESTED</div>
+
+                                <div class="scan-overlay hidden" id="scanOverlay">
+                                    <div class="scan-line"></div>
+
+                                    <div class="scan-center">
+                                        <div class="spinner"></div>
+                                        <span>EXECUTING DEEP LEARNING INFERENCE...</span>
+                                    </div>
+                                </div>
+
+                            </div>
+
+                            <!-- DROPZONE -->
+                            <div class="dropzone" id="dropzone">
+
+                                <div class="dropzone-icon">⬆</div>
+
+                                <p class="dropzone-title">
+                                    Upload Leaf Specimen Image
+                                </p>
+
+                                <p class="dropzone-sub">
+                                    Supports JPG, PNG, WebP. Upload a clear plant leaf image for analysis.
+                                </p>
+
+                                <div class="upload-actions">
+
+                                    <label class="btn-upload" id="btnUpload" for="fileInput">
+                                        &#x2B06; Select Image File
+                                    </label>
+
+                                    <input type="file" id="fileInput" accept="image/*" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0;" />
+
+                                    <button class="btn-camera" id="btnCamera">
+                                        📷 Live Camera
+                                    </button>
+
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <!-- SAMPLE SPECIMENS -->
+                        <div class="samples-section">
+
+                            <span class="samples-label">
+                                OR TEST WITH SAMPLE LEAF SPECIMENS:
+                            </span>
+
+                            <div class="samples-grid" id="samplesGrid"></div>
+
+                        </div>
+
+                        <!-- ANALYZE BUTTON -->
+                        <div id="analyzeWrap" class="hidden">
+
+                            <button class="btn-analyze" id="btnAnalyze">
+                                <span id="analyzeIcon">✨</span>
+                                <span id="analyzeText">Analyze Leaf Specimen with AI</span>
+                            </button>
+
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- RIGHT: RESULTS -->
+                <div class="right-col">
+
+                    <!-- IDLE PLACEHOLDER -->
+                    <div class="glass-card result-placeholder" id="resultPlaceholder">
+
+                        <div class="placeholder-icon">🔬</div>
+
+                        <h3>Awaiting Specimen Analysis</h3>
+
+                        <p>
+                            Upload or select a leaf specimen image on the left, then click Analyze Leaf Specimen with AI. Results will be displayed here.
+                        </p>
+
+                    </div>
+
+                    <!-- SCANNING STATE -->
+                    <div class="glass-card result-scanning hidden" id="resultScanning">
+
+                        <div class="big-spinner"></div>
+
+                        <h3>Processing Neural Network Inference</h3>
+
+                        <p>
+                            Running image validation, Keras CNN classification, and Grad-CAM heatmap extraction.
+                        </p>
+
+                    </div>
+
+                    <!-- RESULTS -->
+                    <div id="resultContainer" class="hidden">
+
+                        <!-- LOW CONFIDENCE -->
+                        <div class="glass-card warning-card hidden" id="lowConfCard">
+
+                            <div class="warn-icon">⚠</div>
+
+                            <div>
+                                <h3>Inconclusive Diagnostic Confidence</h3>
+
+                                <p id="lowConfMsg">
+                                    Disease could not be identified confidently. Please upload a clearer image.
+                                </p>
+
+                                <div class="conf-meta">
+                                    <span>
+                                        Confidence:
+                                        <strong id="lowConfScore">-</strong>%
+                                    </span>
+
+                                    <span>
+                                        Required Threshold:
+                                        <strong>70%</strong>
+                                    </span>
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <!-- HIGH CONFIDENCE RESULT -->
+                        <div class="glass-card result-card hidden" id="highConfCard">
+
+                            <div class="result-banner">
+
+                                <div>
+                                    <div class="result-tags">
+                                        <span class="tag-plant" id="tagPlant">-</span>
+                                        <span class="tag-latency" id="tagLatency">-</span>
+                                    </div>
+
+                                    <h2 class="disease-name" id="diseaseName">-</h2>
+
+                                    <p class="sci-name hidden" id="sciName"></p>
+                                </div>
+
+                                <div class="severity-stack">
+                                    <span class="status-chip" id="statusChip">-</span>
+                                    <span class="severity-chip hidden" id="severityChip"></span>
+                                </div>
+
+                            </div>
+
+                            <!-- CONFIDENCE -->
+                            <div class="conf-block">
+
+                                <div class="conf-header">
+                                    <span>⚙ Primary Diagnostic Confidence</span>
+                                    <span class="conf-val" id="confVal">-</span>
+                                </div>
+
+                                <div class="conf-bar-bg">
+                                    <div class="conf-bar" id="confBar"></div>
+                                </div>
+
+                                <div class="top3-block hidden" id="top3Block">
+
+                                    <span class="top3-label">
+                                        TOP NEURAL NETWORK PATHOGEN PROBABILITIES:
+                                    </span>
+
+                                    <div id="top3List"></div>
+
+                                </div>
+                            </div>
+
+                            <!-- GRAD-CAM -->
+                            <div class="gradcam-block hidden" id="gradcamBlock">
+
+                                <div class="gradcam-header">
+                                    <span>👁 Grad-CAM Explainable AI Heatmap Focus</span>
+                                    <span class="gradcam-sub">JET COLORMAP INFECTION MAP</span>
+                                </div>
+
+                                <div class="gradcam-grid">
+
+                                    <div>
+                                        <span class="img-label">ORIGINAL FOLIAGE SPECIMEN</span>
+
+                                        <div class="img-frame">
+                                            <img id="gradcamOriginal" src="" alt="Original" />
+                                        </div>
+                                    </div>
+
+                                    <div>
+                                        <span class="img-label green">GRAD-CAM ACTIVATION MAP</span>
+
+                                        <div class="img-frame green-border">
+                                            <img id="gradcamHeatmap" src="" alt="Grad-CAM" />
+                                        </div>
+                                    </div>
+
+                                </div>
+                            </div>
+
+                            <!-- PATHOLOGY DESCRIPTION -->
+                            <div class="desc-block hidden" id="descBlock">
+                                <h4>📄 Pathology Overview</h4>
+                                <p id="descText"></p>
+                            </div>
+
+                            <!-- SYMPTOMS AND CAUSES -->
+                            <div class="info-grid">
+
+                                <div class="info-col hidden" id="symptomsBlock">
+                                    <h4 class="rose">⚠ Morphological Symptoms</h4>
+                                    <ul id="symptomsList" class="info-list"></ul>
+                                </div>
+
+                                <div class="info-col hidden" id="causesBlock">
+                                    <h4 class="amber">ℹ Environmental Triggers</h4>
+                                    <ul id="causesList" class="info-list"></ul>
+                                </div>
+
+                            </div>
+
+                            <!-- TREATMENTS -->
+                            <div class="treatment-grid">
+
+                                <div class="treatment-card organic hidden" id="organicBlock">
+                                    <h4>🌿 Organic Remediation (NOP Compliant)</h4>
+                                    <p id="organicText"></p>
+                                </div>
+
+                                <div class="treatment-card chemical hidden" id="chemicalBlock">
+                                    <h4>🧪 Chemical Control / Fungicide</h4>
+                                    <p id="chemicalText"></p>
+                                </div>
+
+                            </div>
+
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </main>
+    </section>
+
+    <!-- DIAGNOSIS HISTORY -->
+    <main class="dashboard-page hidden" id="historyPage">
+
+        <div class="dashboard-heading">
+            <div>
+                <span class="hero-badge">📋 SCAN RECORDS</span>
+                <h1>Diagnosis History</h1>
+                <p>Review your previously analyzed plant specimens.</p>
+            </div>
+        </div>
+
+        <section class="glass-card dashboard-panel">
+
+            <div class="history-filters">
+
+                <input type="search" id="historySearch" placeholder="Search plant or disease..." />
+
+                <label>
+                    From
+                    <input type="date" id="historyFrom" />
+                </label>
+
+                <label>
+                    To
+                    <input type="date" id="historyTo" />
+                </label>
+
+                <button class="nav-item" id="clearHistoryFilters">
+                    Clear
+                </button>
+
+            </div>
+
+            <div id="historyTable">
+                <p class="empty-state">Loading diagnosis history...</p>
+            </div>
+
+            <div class="history-pagination">
+
+                <button id="historyPrevious" class="nav-item">
+                    ← Previous
+                </button>
+
+                <span id="historyPageInfo">Page 1</span>
+
+                <button id="historyNext" class="nav-item">
+                    Next →
+                </button>
+
+            </div>
+
+        </section>
+    </main>
+
+    <!-- ANALYTICS -->
+    <main class="dashboard-page hidden" id="analyticsPage">
+
+        <div class="dashboard-heading">
+            <div>
+                <span class="hero-badge">📊 DIAGNOSTIC INSIGHTS</span>
+                <h1>Analytics</h1>
+                <p>Understand your plant disease diagnosis patterns.</p>
+            </div>
+        </div>
+
+        <div class="dashboard-stats">
+
+            <div class="glass-card metric-card">
+                <span>Total Scans</span>
+                <strong id="analyticsTotal">0</strong>
+            </div>
+
+            <div class="glass-card metric-card">
+                <span>Confident Results</span>
+                <strong id="analyticsConfident">0</strong>
+            </div>
+
+            <div class="glass-card metric-card">
+                <span>Inconclusive Results</span>
+                <strong id="analyticsInconclusive">0</strong>
+            </div>
+
+            <div class="glass-card metric-card">
+                <span>Average Confidence</span>
+                <strong id="analyticsAverage">0%</strong>
+            </div>
+
+        </div>
+
+        <section class="glass-card dashboard-panel">
+            <h2>📈 Disease Distribution</h2>
+
+            <div id="analyticsDiseaseChart">
+                <p class="empty-state">Loading analytics...</p>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- PROFILE -->
+
+    <!-- PLANT TRACKER -->
+
+    <main class="dashboard-page hidden" id="trackerPage">
+
+        <div class="dashboard-heading">
+            <div>
+                <span class="hero-badge">🌿 PLANT TRACKER</span>
+                <h1>Plant Progress Tracker</h1>
+                <p>Track disease progression and recovery over time.</p>
+            </div>
+        </div>
+
+        <div class="dashboard-stats">
+            <div class="glass-card metric-card">
+                <span>Tracked Plants</span>
+                <strong id="trackerTotalPlants">0</strong>
+                <small>Active plant records</small>
+            </div>
+
+            <div class="glass-card metric-card">
+                <span>Progress Records</span>
+                <strong id="trackerTotalRecords">0</strong>
+                <small>Progress updates logged</small>
+            </div>
+
+            <div class="glass-card metric-card">
+                <span>Under Treatment</span>
+                <strong id="trackerTreatmentCount">0</strong>
+                <small>Plants with active treatment</small>
+            </div>
+
+            <div class="glass-card metric-card">
+                <span>Recovering</span>
+                <strong id="trackerRecoveringCount">0</strong>
+                <small>Improving plants</small>
+            </div>
+
+        </div>
+
+        <section class="glass-card dashboard-panel">
+            <div class="card-header">
+                <h2>📋 Tracked Plants</h2>
+                <div class="tracker-actions">
+                    <button class="btn-analyze" id="startTrackingBtn" style="margin-left: auto;">+ Track New Plant</button>
+                </div>
+            </div>
+
+            <div id="trackerPlantsList">
+                <p class="empty-state">No tracked plants yet. Go to Diagnosis History to start tracking a plant.</p>
+            </div>
+        </section>
+
+        <section class="glass-card dashboard-panel hidden" id="trackerPlantDetail">
+            <div class="card-header">
+                <h2 id="trackerDetailPlantName">Plant Details</h2>
+                <button class="btn-analyze" id="backToPlantsBtn" style="margin-left: auto;">← Back</button>
+            </div>
+
+            <div class="tracker-detail-grid">
+                <div class="tracker-stat-card">
+                    <span>Plant Name</span>
+                    <strong id="trackerDetailPlantNameVal">-</strong>
+                </div>
+
+                <div class="tracker-stat-card">
+                    <span>Status</span>
+                    <strong id="trackerDetailStatusVal">-</strong>
+                </div>
+
+                <div class="tracker-stat-card">
+                    <span>Initial Disease</span>
+                    <strong id="trackerDetailInitialDiseaseVal">-</strong>
+                </div>
+
+                <div class="tracker-stat-card">
+                    <span>Latest Disease</span>
+                    <strong id="trackerDetailLatestDiseaseVal">-</strong>
+                </div>
+
+                <div class="tracker-stat-card">
+                    <span>Latest Severity</span>
+                    <strong id="trackerDetailSeverityVal">-</strong>
+                </div>
+
+                <div class="tracker-stat-card">
+                    <span>Total Updates</span>
+                    <strong id="trackerDetailTotalUpdates">-</strong>
+                </div>
+
+            </div>
+
+            <div class="card-header" style="margin-top: 2rem;">
+                <h2>📈 Progress Timeline</h2>
+            </div>
+
+            <div id="trackerTimelineList">
+                <p class="empty-state">Loading progress timeline...</p>
+            </div>
+
+            <div class="tracker-update-form hidden" id="trackerUpdateForm">
+                <h3>📝 Log New Progress</h3>
+                <form id="trackerUpdateFormElement">
+                    <div class="form-group">
+                        <label for="trackerDiseaseName">Disease Name</label>
+                        <input type="text" id="trackerDiseaseName" placeholder="e.g., Late Blight" />
+                    </div>
+
+                    <div class="form-group">
+                        <label for="trackerSeverityScore">Severity Score (0.0 - 1.0)</label>
+                        <input type="number" id="trackerSeverityScore" min="0" max="1" step="0.1" placeholder="0.0" />
+                    </div>
+
+                    <div class="form-group">
+                        <label for="trackerProgressStatus">Progress Status</label>
+                        <select id="trackerProgressStatus">
+                            <option value="monitoring">Monitoring</option>
+                            <option value="improving">Improving</option>
+                            <option value="stable">Stable</option>
+                            <option value="worsening">Worsening</option>
+                            <option value="recovered">Recovered</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="trackerTreatmentApplied">Treatment Applied</label>
+                        <input type="text" id="trackerTreatmentApplied" placeholder="e.g., Copper fungicide" />
+                    </div>
+
+                    <div class="form-group">
+                        <label for="trackerObservations">Observations</label>
+                        <textarea id="trackerObservations" rows="4" placeholder="Enter your observations..."></textarea>
+                    </div>
+
+                    <button type="submit" class="btn-analyze">Log Progress</button>
+                    <button type="button" class="btn-secondary" id="cancelUpdateBtn">Cancel</button>
+                </form>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- PROFILE -->
+    <main class="dashboard-page hidden" id="profilePage">
+
+        <div class="dashboard-heading">
+            <div>
+                <span class="hero-badge">👤 ACCOUNT</span>
+                <h1>My Profile</h1>
+                <p>Your PlantAI account information.</p>
+            </div>
+        </div>
+
+        <!-- PROFILE PHOTO -->
+        <section class="glass-card dashboard-panel profile-photo-panel">
+
+            <div class="profile-photo-section">
+
+                <div class="profile-avatar-wrapper">
+                    <img id="profilePhotoPreview" class="profile-avatar" src="" alt="Profile photo" hidden>
+
+                    <div id="profilePhotoInitials" class="profile-avatar profile-avatar-initials" hidden>
+                        ?
+                    </div>
+                </div>
+
+                <div class="profile-photo-info">
+                    <h2>Profile Photo</h2>
+                    <p>Personalise your PlantAI account with a profile picture.</p>
+
+                    <input type="file" id="profilePhotoInput" accept="image/png,image/jpeg,image/webp" hidden>
+
+                    <div class="profile-photo-actions">
+                        <button type="button" id="uploadProfilePhotoBtn" class="primary-btn">
+                        Upload / Change Photo
+                    </button>
+
+                        <button type="button" id="removeProfilePhotoBtn" class="secondary-btn">
+                        Remove Photo
+                    </button>
+                    </div>
+
+                    <p class="profile-photo-hint">
+                        JPG, PNG or WEBP · Maximum 5 MB
+                    </p>
+
+                    <p id="profilePhotoStatus" role="status"></p>
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- PROFILE DETAILS -->
+        <section class="glass-card dashboard-panel">
+
+            <div id="profileDetails">
+                Loading profile...
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- AI AGRICULTURAL CHATBOT PAGE -->
+
+    <!-- AI AGRICULTURAL CHATBOT PAGE -->
+    <section class="chatbot-page hidden" id="chatbotPage">
+
+        <div class="chatbot-layout">
+
+            <!-- CONVERSATION SIDEBAR -->
+            <aside class="glass-card chatbot-sidebar">
+
+                <div class="chat-sidebar-brand">
+                    <div class="chatbot-avatar">🌿</div>
+                    <div>
+                        <strong>PlantAI</strong>
+                        <small>Agricultural Intelligence</small>
+                    </div>
+                </div>
+
+                <button type="button" id="newChatBtn" class="btn-analyze">
+                <span>＋</span> New Conversation
+            </button>
+
+                <h3>Recent Conversations</h3>
+
+                <div id="chatConversationList">
+                    <p class="empty-state">Your conversations will appear here.</p>
+                </div>
+
+                <div class="chat-sidebar-footer">
+                    <span class="chat-sidebar-status-dot"></span> Local AI assistant
+                </div>
+
+            </aside>
+
+            <!-- MAIN CHAT WORKSPACE -->
+            <main class="glass-card chatbot-main">
+
+                <!-- CHAT HEADER -->
+                <header class="chatbot-topbar">
+
+                    <div class="chatbot-topbar-identity">
+                        <div class="chatbot-avatar">🌿</div>
+
+                        <div>
+                            <h2>PlantAI Assistant</h2>
+                            <p>Your intelligent agricultural companion</p>
+                        </div>
+                    </div>
+
+                    <div class="chatbot-engine-status">
+                        <span class="status-dot"></span> Llama 3.1 · Local AI
+                    </div>
+
+                </header>
+
+                <!-- CONVERSATION MESSAGES -->
+                <div class="chat-messages" id="chatMessages">
+
+                    <!-- WELCOME SCREEN -->
+                    <div class="chat-welcome" id="chatWelcome">
+
+                        <div class="chat-welcome-icon">🌱</div>
+
+                        <h2>What can I help you grow today?</h2>
+
+                        <p>
+                            Ask PlantAI about plant diseases, crop cultivation, soil health, irrigation, fertilizers and sustainable farming practices.
+                        </p>
+
+                        <div class="chat-suggestions">
+
+                            <button type="button" class="chat-suggestion">
+                            🔬 How can I identify plant diseases?
+                        </button>
+
+                            <button type="button" class="chat-suggestion">
+                            🌿 Explain organic farming methods.
+                        </button>
+
+                            <button type="button" class="chat-suggestion">
+                            🌱 How do I improve soil fertility?
+                        </button>
+
+                            <button type="button" class="chat-suggestion">
+                            💧 How often should I irrigate crops?
+                        </button>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- TYPING INDICATOR -->
+                <div id="chatTyping" class="chat-typing hidden"></div>
+
+                <!-- MESSAGE COMPOSER -->
+                <div class="chat-composer-wrapper">
+
+                    <div class="chat-input-area">
+
+                        <!-- OPTIONAL IMAGE AND CROP INFORMATION -->
+                        <div class="chat-attachment-controls">
+
+                            <input type="file" id="chatImageInput" accept="image/*" hidden />
+
+                            <button type="button" id="chatImageButton" class="chat-image-btn" title="Upload plant image" aria-label="Upload plant image">
+                            📎 Attach image
+                        </button>
+
+                            <input type="text" id="chatCropInput" placeholder="Crop name (e.g. Tomato)" aria-label="Crop name" />
+
+                            <input type="text" id="chatSymptomsInput" placeholder="Symptoms (e.g. yellow leaves)" aria-label="Plant symptoms" />
+
+                        </div>
+
+                        <!-- MESSAGE INPUT AND VOICE CONTROLS -->
+                        <div class="chat-message-controls">
+
+                            <textarea id="chatInput" rows="1" maxlength="5000" placeholder="Message PlantAI..." aria-label="Your message"></textarea>
+
+                            <button type="button" id="chatMicBtn" class="chat-send-btn" aria-label="Speak to PlantAI" title="Voice input">
+                            🎙️
+                        </button>
+
+                            <button type="button" id="sendChatBtn" class="chat-send-btn" aria-label="Send message" title="Send message">
+                            ➤
+                        </button>
+
+                        </div>
+
+                        <!-- IMAGE PREVIEW -->
+                        <div id="chatImagePreview" class="chat-image-preview hidden"></div>
+
+                    </div>
+
+                    <p class="chat-disclaimer">
+                        PlantAI can make mistakes. Verify important disease treatments and pesticide recommendations with local agricultural experts.
+                    </p>
+
+                </div>
+
+            </main>
+
+        </div>
+
+    </section>
+
+
+
+    <!-- FOOTER -->
+    <footer class="site-footer">
+        <p>
+            © 2026 Ram PlantAI BioDiagnostic Technologies · Powered by Keras CNN + Grad-CAM
+        </p>
+    </footer>
+
+    <!-- EXISTING APPLICATION JAVASCRIPT -->
+    <script src="app.js"></script>
+    <script src="language.js"></script>
+
+</body>
+
+</html>

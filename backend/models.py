@@ -1,0 +1,246 @@
+
+from datetime import datetime, timezone
+
+from sqlalchemy import (
+    Column,
+    Integer,
+    String,
+    Float,
+    DateTime,
+    ForeignKey,
+    Text
+)
+from sqlalchemy.orm import relationship
+
+from backend.database import Base
+
+
+class User(Base):
+    __tablename__ = "users"
+
+    id = Column(Integer, primary_key=True, index=True)
+    name = Column(String(100), nullable=False)
+    email = Column(String(255), unique=True, index=True, nullable=False)
+    hashed_password = Column(String(255), nullable=False)
+    profile_photo = Column(Text, nullable=True)
+
+    created_at = Column(
+        DateTime(timezone=True),
+        default=lambda: datetime.now(timezone.utc),
+        nullable=False
+    )
+
+    diagnoses = relationship(
+        "DiagnosisHistory",
+        back_populates="user",
+        cascade="all, delete-orphan"
+    )
+
+
+class DiagnosisHistory(Base):
+    __tablename__ = "diagnosis_history"
+
+    id = Column(Integer, primary_key=True, index=True)
+
+    user_id = Column(
+        Integer,
+        ForeignKey("users.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True
+    )
+
+    filename = Column(String(255), nullable=True)
+    image_path = Column(String(500), nullable=True)
+
+    disease_name = Column(String(255), nullable=False)
+    plant_name = Column(String(255), nullable=True)
+
+    confidence_score = Column(Float, default=0.0)
+    inference_time_ms = Column(Float, default=0.0)
+
+    status_code = Column(String(100), nullable=True)
+    is_confident = Column(Integer, default=0)
+
+    top3_predictions = Column(Text, nullable=True)
+
+    created_at = Column(
+        DateTime(timezone=True),
+        default=lambda: datetime.now(timezone.utc),
+        nullable=False,
+        index=True
+    )
+
+    user = relationship(
+        "User",
+        back_populates="diagnoses"
+    )
+# ============================================================
+# PLANTAI CHATBOT DATABASE MODELS
+# ============================================================
+
+class ChatConversation(Base):
+    __tablename__ = "chat_conversations"
+
+    id = Column(Integer, primary_key=True, index=True)
+
+    user_id = Column(
+        Integer,
+        ForeignKey("users.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True
+    )
+
+    title = Column(
+        String(200),
+        default="New Agricultural Chat",
+        nullable=False
+    )
+
+    language = Column(
+        String(10),
+        default="en",
+        nullable=False
+    )
+
+    created_at = Column(
+        DateTime(timezone=True),
+        default=lambda: datetime.now(timezone.utc),
+        nullable=False
+    )
+
+    updated_at = Column(
+        DateTime(timezone=True),
+        default=lambda: datetime.now(timezone.utc),
+        onupdate=lambda: datetime.now(timezone.utc),
+        nullable=False,
+        index=True
+    )
+
+
+class ChatMessage(Base):
+    __tablename__ = "chat_messages"
+
+    id = Column(Integer, primary_key=True, index=True)
+
+    conversation_id = Column(
+        Integer,
+        ForeignKey("chat_conversations.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True
+    )
+
+    user_id = Column(
+        Integer,
+        ForeignKey("users.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True
+    )
+
+    role = Column(
+        String(20),
+        nullable=False
+    )
+
+    content = Column(
+        Text,
+        nullable=False
+    )
+    image_path = Column(String(500), nullable=True)
+
+    created_at = Column(
+        DateTime(timezone=True),
+        default=lambda: datetime.now(timezone.utc),
+        nullable=False,
+        index=True
+    )
+    # ============================================================
+# PLANTAI PLANT TRACKER MODELS
+# ============================================================
+
+class TrackedPlant(Base):
+    __tablename__ = "tracked_plants"
+
+    id = Column(Integer, primary_key=True, index=True)
+
+    user_id = Column(
+        Integer,
+        ForeignKey("users.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True
+    )
+
+    plant_name = Column(String(255), nullable=False)
+    plant_type = Column(String(255), nullable=True)
+
+    tracking_start_date = Column(
+        DateTime(timezone=True),
+        default=lambda: datetime.now(timezone.utc),
+        nullable=False
+    )
+
+    status = Column(
+        String(50),
+        default="active",
+        nullable=False
+    )
+
+    notes = Column(Text, nullable=True)
+
+    progress_records = relationship(
+        "PlantProgress",
+        back_populates="plant",
+        cascade="all, delete-orphan"
+    )
+    diagnosis_id = Column(
+      Integer,
+      ForeignKey("diagnosis_history.id", ondelete="SET NULL"),
+      nullable=True
+  )
+
+
+
+class PlantProgress(Base):
+    __tablename__ = "plant_progress"
+
+    id = Column(Integer, primary_key=True, index=True)
+
+    plant_id = Column(
+        Integer,
+        ForeignKey("tracked_plants.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True
+    )
+
+    diagnosis_id = Column(
+        Integer,
+        ForeignKey("diagnosis_history.id", ondelete="SET NULL"),
+        nullable=True
+    )
+
+    image_path = Column(String(500), nullable=True)
+
+    disease_name = Column(String(255), nullable=True)
+
+    severity_score = Column(Float, nullable=True)
+
+    progress_status = Column(
+        String(50),
+        default="baseline",
+        nullable=False
+    )
+
+    treatment_applied = Column(Text, nullable=True)
+
+    observations = Column(Text, nullable=True)
+
+    recorded_at = Column(
+        DateTime(timezone=True),
+        default=lambda: datetime.now(timezone.utc),
+        nullable=False,
+        index=True
+    )
+
+    plant = relationship(
+        "TrackedPlant",
+        back_populates="progress_records"
+    )
