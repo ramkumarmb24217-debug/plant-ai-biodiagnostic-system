@@ -7767,7 +7767,7 @@
    ADVANCED GLASSMORPHISM – premium UI polish
    ============================================= */
                                 
-                                :root {
+                                 :root {
                                     --glass-bg: rgba(255, 255, 255, 0.16);
                                     --glass-border: rgba(255, 255, 255, 0.30);
                                     --glass-border-hover: rgba(255, 255, 255, 0.45);
@@ -7967,3 +7967,3150 @@
                                     box-shadow: 0 8px 20px rgba(96, 165, 250, 0.45) !important;
                                     filter: brightness(1.1) !important;
                                 }
+                                /* =========================================
+   PLANTAI – PREMIUM DARK GLASSMORPHISM THEME
+   ========================================= */
+                                
+                                 :root {
+                                    --glass-bg: rgba(15, 28, 42, 0.72);
+                                    --glass-border: rgba(255, 255, 255, 0.12);
+                                    --glass-blur: blur(18px);
+                                    --accent-green: #10d89a;
+                                    --accent-cyan: #36d9e8;
+                                    --text-primary: #f1f7f5;
+                                    --text-secondary: #a8bbb8;
+                                }
+                                /* Main background */
+                                
+                                body {
+                                    background: radial-gradient(circle at 15% 15%, rgba(16, 216, 154, 0.13), transparent 35%), radial-gradient(circle at 85% 80%, rgba(54, 217, 232, 0.10), transparent 35%), linear-gradient(135deg, #07131f, #0b1c2a 55%, #101c2b) !important;
+                                    color: var(--text-primary);
+                                }
+                                /* Glass cards and panels */
+                                
+                                .glass-card,
+                                .card,
+                                .metric-card,
+                                .tracker-stat-card,
+                                .tracker-update-form,
+                                #trackerPage,
+                                .dashboard-stats>div,
+                                section {
+                                    background: var(--glass-bg);
+                                    backdrop-filter: var(--glass-blur);
+                                    -webkit-backdrop-filter: var(--glass-blur);
+                                    border: 1px solid var(--glass-border);
+                                    border-radius: 20px;
+                                    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.22);
+                                }
+                                /* Headings */
+                                
+                                h1,
+                                h2,
+                                h3,
+                                h4 {
+                                    color: var(--text-primary);
+                                }
+                                
+                                p,
+                                label,
+                                small {
+                                    color: var(--text-secondary);
+                                }
+                                /* Navigation */
+                                
+                                header,
+                                nav {
+                                    background: rgba(8, 20, 32, 0.78);
+                                    backdrop-filter: blur(18px);
+                                    -webkit-backdrop-filter: blur(18px);
+                                    border-bottom: 1px solid var(--glass-border);
+                                }
+                                /* Buttons */
+                                
+                                button,
+                                .btn,
+                                #startTrackingBtn {
+                                    background: linear-gradient(135deg, #0bc58d, #12a9bd);
+                                    color: #041b20;
+                                    border: none;
+                                    border-radius: 12px;
+                                    padding: 11px 20px;
+                                    font-weight: 700;
+                                    cursor: pointer;
+                                    transition: transform 0.25s ease, box-shadow 0.25s ease;
+                                }
+                                
+                                button:hover,
+                                .btn:hover,
+                                #startTrackingBtn:hover {
+                                    transform: translateY(-2px);
+                                    box-shadow: 0 8px 22px rgba(16, 216, 154, 0.25);
+                                }
+                                /* Inputs */
+                                
+                                input,
+                                select,
+                                textarea {
+                                    background: rgba(255, 255, 255, 0.06) !important;
+                                    color: var(--text-primary) !important;
+                                    border: 1px solid var(--glass-border) !important;
+                                    border-radius: 12px !important;
+                                    padding: 12px !important;
+                                    outline: none;
+                                }
+                                
+                                input:focus,
+                                select:focus,
+                                textarea:focus {
+                                    border-color: var(--accent-green) !important;
+                                    box-shadow: 0 0 0 3px rgba(16, 216, 154, 0.12);
+                                }
+                                
+                                input::placeholder,
+                                textarea::placeholder {
+                                    color: #8da39f;
+                                }
+                                /* Tables */
+                                
+                                table {
+                                    width: 100%;
+                                    border-collapse: collapse;
+                                    color: var(--text-primary);
+                                }
+                                
+                                th,
+                                td {
+                                    padding: 12px;
+                                    border-bottom: 1px solid var(--glass-border);
+                                }
+                                
+                                th {
+                                    color: var(--accent-green);
+                                }
+                                /* Upload area */
+                                
+                                .upload-area,
+                                .drop-zone,
+                                #uploadArea {
+                                    background: rgba(16, 216, 154, 0.05);
+                                    border: 2px dashed rgba(16, 216, 154, 0.45);
+                                    border-radius: 18px;
+                                    padding: 25px;
+                                    transition: background 0.25s ease;
+                                }
+                                
+                                .upload-area:hover,
+                                .drop-zone:hover,
+                                #uploadArea:hover {
+                                    background: rgba(16, 216, 154, 0.10);
+                                }
+                                /* Images */
+                                
+                                img {
+                                    border-radius: 14px;
+                                    max-width: 100%;
+                                }
+                                /* Links */
+                                
+                                a {
+                                    color: var(--accent-cyan);
+                                    text-decoration: none;
+                                }
+                                
+                                a:hover {
+                                    color: var(--accent-green);
+                                }
+                                /* Tracker cards */
+                                
+                                .tracker-stat-card,
+                                .tracker-update-form {
+                                    padding: 20px;
+                                    margin-bottom: 16px;
+                                }
+                                /* Smooth transitions */
+                                
+                                .card,
+                                .glass-card,
+                                button,
+                                input,
+                                select,
+                                textarea {
+                                    transition: all 0.25s ease;
+                                }
+                                /* Mobile layout */
+                                
+                                @media (max-width: 768px) {
+                                    .glass-card,
+                                    .card,
+                                    .metric-card,
+                                    .tracker-stat-card {
+                                        border-radius: 15px;
+                                        padding: 15px;
+                                    }
+                                    button,
+                                    .btn {
+                                        max-width: 100%;
+                                    }
+                                }
+                                /* Accessibility */
+                                
+                                @media (prefers-reduced-motion: reduce) {
+                                    *,
+                                    *::before,
+                                    *::after {
+                                        transition: none !important;
+                                        animation: none !important;
+                                    }
+                                }
+                                /* PLANTAI GLASSMORPHISM FINAL POLISH */
+                                /* Dark glass navigation */
+                                
+                                nav {
+                                    background: rgba(8, 20, 32, 0.94) !important;
+                                    backdrop-filter: blur(20px);
+                                    -webkit-backdrop-filter: blur(20px);
+                                    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+                                }
+                                /* Frosted glass panels */
+                                
+                                .glass-card,
+                                .card,
+                                .metric-card,
+                                .tracker-stat-card,
+                                .tracker-update-form {
+                                    background: rgba(255, 255, 255, 0.07) !important;
+                                    backdrop-filter: blur(22px);
+                                    -webkit-backdrop-filter: blur(22px);
+                                    border: 1px solid rgba(255, 255, 255, 0.13);
+                                    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.22);
+                                    border-radius: 20px;
+                                }
+                                /* Avoid applying card backgrounds to every section */
+                                
+                                section {
+                                    box-shadow: none;
+                                }
+                                /* Improve text contrast */
+                                
+                                h1,
+                                h2,
+                                h3,
+                                h4 {
+                                    color: #f1fff9;
+                                }
+                                
+                                p {
+                                    color: #bdcec7;
+                                }
+                                /* =================================
+   PLANTAI PREMIUM NAVIGATION DESIGN
+   ================================= */
+                                
+                                header,
+                                nav {
+                                    background: rgba(7, 19, 31, 0.88) !important;
+                                    backdrop-filter: blur(24px);
+                                    -webkit-backdrop-filter: blur(24px);
+                                    border-bottom: 1px solid rgba(16, 216, 154, 0.18);
+                                    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
+                                }
+                                /* Navigation links */
+                                
+                                nav a,
+                                header a {
+                                    color: #dceee8 !important;
+                                    font-weight: 600;
+                                    transition: all 0.25s ease;
+                                }
+                                
+                                nav a:hover,
+                                header a:hover {
+                                    color: #10d89a !important;
+                                    text-shadow: 0 0 12px rgba(16, 216, 154, 0.4);
+                                }
+                                /* Active navigation link */
+                                
+                                nav a.active,
+                                header a.active {
+                                    color: #10d89a !important;
+                                }
+                                /* Navigation buttons */
+                                
+                                nav button,
+                                header button {
+                                    border-radius: 10px;
+                                    transition: all 0.25s ease;
+                                }
+                                /* Brand name */
+                                
+                                nav .logo,
+                                header .logo {
+                                    color: #10d89a !important;
+                                    font-weight: 800;
+                                    letter-spacing: 1px;
+                                }
+                                /* ==========================================
+   PLANTAI - PREMIUM GLASSMORPHISM UI
+   ========================================== */
+                                /* Preserve hidden elements */
+                                
+                                .hidden {
+                                    display: none !important;
+                                }
+                                /* Main application navigation */
+                                
+                                .app-navigation {
+                                    display: flex;
+                                    flex-wrap: wrap;
+                                    justify-content: center;
+                                    align-items: center;
+                                    gap: 10px;
+                                    padding: 16px 20px;
+                                    background: rgba(8, 22, 34, 0.88) !important;
+                                    backdrop-filter: blur(24px);
+                                    -webkit-backdrop-filter: blur(24px);
+                                    border-bottom: 1px solid rgba(255, 255, 255, 0.10);
+                                }
+                                /* Navigation buttons */
+                                
+                                .app-navigation .nav-item,
+                                .app-navigation .nav-logout {
+                                    background: rgba(255, 255, 255, 0.055) !important;
+                                    color: #d8e9e4 !important;
+                                    border: 1px solid rgba(255, 255, 255, 0.10) !important;
+                                    border-radius: 12px !important;
+                                    padding: 12px 17px !important;
+                                    font-weight: 600;
+                                    transition: all 0.25s ease;
+                                }
+                                
+                                .app-navigation .nav-item:hover {
+                                    background: rgba(16, 216, 154, 0.13) !important;
+                                    border-color: rgba(16, 216, 154, 0.45) !important;
+                                    color: #10d89a !important;
+                                    transform: translateY(-2px);
+                                }
+                                
+                                .app-navigation .nav-item.active {
+                                    background: linear-gradient( 135deg, rgba(16, 216, 154, 0.30), rgba(54, 217, 232, 0.16)) !important;
+                                    border-color: rgba(16, 216, 154, 0.55) !important;
+                                    color: #ffffff !important;
+                                }
+                                
+                                .app-navigation .nav-logout {
+                                    color: #ff8d8d !important;
+                                    border-color: rgba(255, 100, 100, 0.25) !important;
+                                }
+                                /* Login section */
+                                
+                                .auth-section {
+                                    min-height: 70vh;
+                                    display: flex;
+                                    align-items: center;
+                                    justify-content: center;
+                                    padding: 45px 20px;
+                                    background: transparent !important;
+                                }
+                                
+                                .auth-card {
+                                    width: 100%;
+                                    max-width: 460px;
+                                    padding: 35px !important;
+                                    background: rgba(255, 255, 255, 0.065) !important;
+                                    border: 1px solid rgba(255, 255, 255, 0.16) !important;
+                                    border-radius: 24px !important;
+                                    backdrop-filter: blur(25px);
+                                    -webkit-backdrop-filter: blur(25px);
+                                    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.30);
+                                }
+                                
+                                .auth-heading {
+                                    text-align: center;
+                                    margin-bottom: 25px;
+                                }
+                                
+                                .auth-heading h2 {
+                                    color: #f0fff9;
+                                    font-size: 26px;
+                                }
+                                
+                                .auth-heading p {
+                                    color: #afc5bd;
+                                }
+                                /* Login and registration forms */
+                                
+                                .auth-card label {
+                                    display: block;
+                                    margin: 16px 0 8px;
+                                    color: #d9e9e3;
+                                    font-weight: 600;
+                                }
+                                
+                                .auth-card input {
+                                    width: 100%;
+                                    box-sizing: border-box;
+                                    padding: 14px !important;
+                                    background: rgba(255, 255, 255, 0.075) !important;
+                                    color: #ffffff !important;
+                                    border: 1px solid rgba(255, 255, 255, 0.15) !important;
+                                    border-radius: 12px !important;
+                                }
+                                
+                                .auth-card input:focus {
+                                    border-color: #10d89a !important;
+                                    box-shadow: 0 0 0 3px rgba(16, 216, 154, 0.12);
+                                }
+                                /* Login buttons */
+                                
+                                .auth-card .btn-analyze {
+                                    width: 100%;
+                                    margin-top: 22px;
+                                    padding: 14px;
+                                    background: linear-gradient(135deg, #10c98e, #16aebd) !important;
+                                    color: #061b20 !important;
+                                    border-radius: 12px;
+                                }
+                                /* Dashboard panels and cards */
+                                
+                                .dashboard-page .glass-card,
+                                .scanner-page .glass-card,
+                                .chatbot-page .glass-card {
+                                    background: rgba(255, 255, 255, 0.055) !important;
+                                    border: 1px solid rgba(255, 255, 255, 0.12) !important;
+                                    backdrop-filter: blur(22px);
+                                    -webkit-backdrop-filter: blur(22px);
+                                    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.20);
+                                    border-radius: 20px;
+                                }
+                                /* Dashboard headings */
+                                
+                                .dashboard-heading h1 {
+                                    color: #effff8;
+                                }
+                                
+                                .dashboard-heading p {
+                                    color: #adc4bb;
+                                }
+                                /* Responsive navigation and login */
+                                
+                                @media (max-width: 768px) {
+                                    .app-navigation {
+                                        gap: 7px;
+                                        padding: 12px;
+                                    }
+                                    .app-navigation .nav-item,
+                                    .app-navigation .nav-logout {
+                                        padding: 10px 12px !important;
+                                        font-size: 12px;
+                                    }
+                                    .auth-card {
+                                        padding: 24px !important;
+                                    }
+                                }
+                                /* ==========================================
+   PLANTAI - PREMIUM SCANNER UI
+   ========================================== */
+                                /* Scanner page background */
+                                
+                                .scanner-page {
+                                    background: transparent;
+                                    padding-bottom: 40px;
+                                }
+                                /* Scanner hero banner */
+                                
+                                .hero-banner {
+                                    position: relative;
+                                    overflow: hidden;
+                                    background: linear-gradient( 135deg, rgba(16, 216, 154, 0.13), rgba(54, 217, 232, 0.07), rgba(12, 28, 42, 0.65)) !important;
+                                    border: 1px solid rgba(16, 216, 154, 0.20);
+                                    border-radius: 24px;
+                                    margin: 25px auto;
+                                    max-width: 1400px;
+                                }
+                                /* Hero heading */
+                                
+                                .hero-content h1 {
+                                    color: #f1fff9;
+                                }
+                                
+                                .gradient-text {
+                                    background: linear-gradient(90deg, #10d89a, #36d9e8);
+                                    -webkit-background-clip: text;
+                                    background-clip: text;
+                                    color: transparent;
+                                }
+                                /* Scanner workspace */
+                                
+                                .workspace {
+                                    max-width: 1400px;
+                                    margin: 25px auto;
+                                }
+                                /* Upload and result panels */
+                                
+                                .workspace-grid>.left-col>.glass-card,
+                                .workspace-grid>.right-col>.glass-card,
+                                #resultContainer .glass-card {
+                                    background: rgba(13, 32, 45, 0.68) !important;
+                                    border: 1px solid rgba(255, 255, 255, 0.12) !important;
+                                    backdrop-filter: blur(22px);
+                                    -webkit-backdrop-filter: blur(22px);
+                                    border-radius: 22px;
+                                    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.24);
+                                }
+                                /* Upload dropzone */
+                                
+                                .dropzone {
+                                    background: rgba(16, 216, 154, 0.045) !important;
+                                    border: 2px dashed rgba(16, 216, 154, 0.42) !important;
+                                    border-radius: 20px;
+                                    padding: 35px 20px;
+                                    text-align: center;
+                                    transition: all 0.3s ease;
+                                }
+                                
+                                .dropzone:hover {
+                                    background: rgba(16, 216, 154, 0.09) !important;
+                                    border-color: #10d89a !important;
+                                    box-shadow: 0 0 25px rgba(16, 216, 154, 0.10);
+                                }
+                                
+                                .dropzone-icon {
+                                    color: #10d89a;
+                                    font-size: 42px;
+                                }
+                                
+                                .dropzone-title {
+                                    color: #f0fff8;
+                                    font-size: 19px;
+                                    font-weight: 700;
+                                }
+                                
+                                .dropzone-sub {
+                                    color: #a9c1b8;
+                                    line-height: 1.7;
+                                }
+                                /* Upload and camera buttons */
+                                
+                                .btn-upload,
+                                .btn-camera {
+                                    border-radius: 12px !important;
+                                    padding: 12px 18px !important;
+                                    font-weight: 700;
+                                    transition: all 0.25s ease;
+                                }
+                                
+                                .btn-upload {
+                                    background: linear-gradient(135deg, #10c98e, #16aebd) !important;
+                                    color: #06221e !important;
+                                }
+                                
+                                .btn-camera {
+                                    background: rgba(255, 255, 255, 0.07) !important;
+                                    color: #eafff5 !important;
+                                    border: 1px solid rgba(255, 255, 255, 0.15) !important;
+                                }
+                                
+                                .btn-upload:hover,
+                                .btn-camera:hover {
+                                    transform: translateY(-3px);
+                                }
+                                /* Image preview */
+                                
+                                .preview-view {
+                                    overflow: hidden;
+                                    border-radius: 18px;
+                                    border: 1px solid rgba(16, 216, 154, 0.28);
+                                    background: rgba(0, 0, 0, 0.25);
+                                }
+                                
+                                .preview-view img {
+                                    display: block;
+                                    width: 100%;
+                                    max-height: 420px;
+                                    object-fit: contain;
+                                    border-radius: 16px;
+                                }
+                                /* Sample specimens */
+                                
+                                .samples-label {
+                                    color: #a9c9bd;
+                                    font-weight: 700;
+                                    letter-spacing: 0.7px;
+                                }
+                                
+                                .samples-grid {
+                                    gap: 12px;
+                                }
+                                /* Result placeholder */
+                                
+                                .result-placeholder {
+                                    text-align: center;
+                                    min-height: 300px;
+                                    display: flex;
+                                    flex-direction: column;
+                                    justify-content: center;
+                                    align-items: center;
+                                }
+                                
+                                .result-placeholder h3 {
+                                    color: #effff8;
+                                }
+                                
+                                .result-placeholder p {
+                                    color: #afc5bd;
+                                    max-width: 420px;
+                                    line-height: 1.7;
+                                }
+                                /* Scanner card headings */
+                                
+                                .card-header h2 {
+                                    color: #edfff7;
+                                }
+                                /* Mobile scanner */
+                                
+                                @media (max-width: 768px) {
+                                    .hero-banner {
+                                        margin: 15px;
+                                        border-radius: 18px;
+                                    }
+                                    .workspace {
+                                        margin: 15px;
+                                    }
+                                    .dropzone {
+                                        padding: 25px 12px;
+                                    }
+                                    .upload-actions {
+                                        flex-wrap: wrap;
+                                        justify-content: center;
+                                    }
+                                }
+                                /* ==========================================
+   PLANTAI - AI DIAGNOSIS RESULTS DESIGN
+   ========================================== */
+                                /* Main diagnosis result card */
+                                
+                                #resultContainer .result-card {
+                                    background: rgba(12, 32, 44, 0.78) !important;
+                                    border: 1px solid rgba(16, 216, 154, 0.22) !important;
+                                    border-radius: 22px !important;
+                                    padding: 25px;
+                                    backdrop-filter: blur(22px);
+                                    -webkit-backdrop-filter: blur(22px);
+                                    box-shadow: 0 15px 45px rgba(0, 0, 0, 0.25);
+                                }
+                                /* Result heading */
+                                
+                                .result-banner {
+                                    display: flex;
+                                    justify-content: space-between;
+                                    align-items: flex-start;
+                                    gap: 20px;
+                                    flex-wrap: wrap;
+                                    padding-bottom: 20px;
+                                    border-bottom: 1px solid rgba(255, 255, 255, 0.10);
+                                }
+                                
+                                .disease-name {
+                                    color: #f1fff8 !important;
+                                    font-size: 27px;
+                                    font-weight: 800;
+                                    margin-top: 12px;
+                                }
+                                
+                                .sci-name {
+                                    color: #a9c5b9 !important;
+                                    font-style: italic;
+                                }
+                                /* Plant and latency tags */
+                                
+                                .tag-plant,
+                                .tag-latency,
+                                .status-chip,
+                                .severity-chip {
+                                    display: inline-block;
+                                    padding: 7px 12px;
+                                    border-radius: 30px;
+                                    font-size: 12px;
+                                    font-weight: 700;
+                                    background: rgba(16, 216, 154, 0.12);
+                                    color: #5af0bd;
+                                    border: 1px solid rgba(16, 216, 154, 0.25);
+                                }
+                                /* Confidence section */
+                                
+                                .conf-block {
+                                    margin-top: 25px;
+                                    padding: 20px;
+                                    background: rgba(255, 255, 255, 0.035);
+                                    border: 1px solid rgba(255, 255, 255, 0.09);
+                                    border-radius: 16px;
+                                }
+                                
+                                .conf-header {
+                                    display: flex;
+                                    justify-content: space-between;
+                                    gap: 12px;
+                                    color: #dceee6;
+                                    font-weight: 700;
+                                    margin-bottom: 12px;
+                                }
+                                
+                                .conf-val {
+                                    color: #10d89a;
+                                    font-size: 20px;
+                                    font-weight: 800;
+                                }
+                                
+                                .conf-bar-bg {
+                                    width: 100%;
+                                    height: 12px;
+                                    background: rgba(255, 255, 255, 0.09);
+                                    border-radius: 20px;
+                                    overflow: hidden;
+                                }
+                                
+                                .conf-bar {
+                                    height: 100%;
+                                    background: linear-gradient(90deg, #10d89a, #36d9e8);
+                                    border-radius: 20px;
+                                    box-shadow: 0 0 15px rgba(16, 216, 154, 0.35);
+                                }
+                                /* Grad-CAM analysis */
+                                
+                                .gradcam-block,
+                                .desc-block {
+                                    margin-top: 22px;
+                                    padding: 20px;
+                                    background: rgba(255, 255, 255, 0.035);
+                                    border: 1px solid rgba(255, 255, 255, 0.09);
+                                    border-radius: 16px;
+                                }
+                                
+                                .gradcam-header {
+                                    display: flex;
+                                    justify-content: space-between;
+                                    flex-wrap: wrap;
+                                    gap: 10px;
+                                    color: #eafff5;
+                                    font-weight: 700;
+                                    margin-bottom: 18px;
+                                }
+                                
+                                .gradcam-sub {
+                                    color: #10d89a;
+                                    font-size: 11px;
+                                }
+                                
+                                .gradcam-grid {
+                                    display: grid;
+                                    grid-template-columns: repeat(2, minmax(0, 1fr));
+                                    gap: 18px;
+                                }
+                                
+                                .img-label {
+                                    display: block;
+                                    color: #b5cec3;
+                                    font-size: 12px;
+                                    font-weight: 700;
+                                    margin-bottom: 10px;
+                                }
+                                
+                                .img-frame {
+                                    background: rgba(0, 0, 0, 0.25);
+                                    border: 1px solid rgba(255, 255, 255, 0.12);
+                                    border-radius: 14px;
+                                    padding: 8px;
+                                    overflow: hidden;
+                                }
+                                
+                                .img-frame img {
+                                    display: block;
+                                    width: 100%;
+                                    max-height: 280px;
+                                    object-fit: contain;
+                                }
+                                /* Pathology overview */
+                                
+                                .desc-block h4 {
+                                    color: #10d89a;
+                                    margin-bottom: 10px;
+                                }
+                                
+                                .desc-block p {
+                                    color: #c0d3ca;
+                                    line-height: 1.8;
+                                }
+                                /* Symptoms and causes */
+                                
+                                .info-grid,
+                                .treatment-grid {
+                                    display: grid;
+                                    grid-template-columns: repeat(2, minmax(0, 1fr));
+                                    gap: 16px;
+                                    margin-top: 20px;
+                                }
+                                
+                                .info-col,
+                                .treatment-card {
+                                    padding: 18px;
+                                    background: rgba(255, 255, 255, 0.045);
+                                    border: 1px solid rgba(255, 255, 255, 0.10);
+                                    border-radius: 16px;
+                                }
+                                
+                                .info-col h4,
+                                .treatment-card h4 {
+                                    margin-top: 0;
+                                    color: #eafff5;
+                                }
+                                
+                                .info-list {
+                                    color: #c0d3ca;
+                                    line-height: 1.8;
+                                    padding-left: 20px;
+                                }
+                                
+                                .treatment-card p {
+                                    color: #c0d3ca;
+                                    line-height: 1.8;
+                                }
+                                /* Low-confidence warning */
+                                
+                                .warning-card {
+                                    display: flex;
+                                    gap: 16px;
+                                    padding: 22px;
+                                    background: rgba(255, 166, 58, 0.09) !important;
+                                    border: 1px solid rgba(255, 166, 58, 0.30) !important;
+                                    border-radius: 18px;
+                                }
+                                
+                                .warning-card h3 {
+                                    color: #ffd18a;
+                                }
+                                
+                                .warning-card p {
+                                    color: #e5d4ba;
+                                }
+                                
+                                .warn-icon {
+                                    font-size: 30px;
+                                    color: #ffbd59;
+                                }
+                                /* Top predictions */
+                                
+                                .top3-label {
+                                    display: block;
+                                    margin: 20px 0 12px;
+                                    color: #10d89a;
+                                    font-size: 12px;
+                                    font-weight: 800;
+                                }
+                                /* Mobile results layout */
+                                
+                                @media (max-width: 700px) {
+                                    .gradcam-grid,
+                                    .info-grid,
+                                    .treatment-grid {
+                                        grid-template-columns: 1fr;
+                                    }
+                                    .disease-name {
+                                        font-size: 22px;
+                                    }
+                                    #resultContainer .result-card {
+                                        padding: 16px;
+                                    }
+                                }
+                                /* =====================================
+   PLANTAI - PREMIUM DASHBOARD THEME
+===================================== */
+                                
+                                #dashboardPage {
+                                    background: radial-gradient(circle at 10% 10%, rgba(16, 216, 154, 0.10), transparent 35%), radial-gradient(circle at 90% 20%, rgba(54, 160, 232, 0.12), transparent 35%), linear-gradient(135deg, #071521, #0b1d2b 55%, #102b35) !important;
+                                    color: #f1f8f6 !important;
+                                    min-height: 100vh;
+                                    padding: 28px;
+                                }
+                                /* Dashboard headings */
+                                
+                                #dashboardPage h1,
+                                #dashboardPage h2,
+                                #dashboardPage h3,
+                                #dashboardPage h4 {
+                                    color: #f3fffb !important;
+                                }
+                                
+                                #dashboardPage p {
+                                    color: #a9c2bd;
+                                }
+                                /* Dashboard cards */
+                                
+                                #dashboardPage .glass-card,
+                                #dashboardPage .card,
+                                #dashboardPage .metric-card,
+                                #dashboardPage .dashboard-stats>div,
+                                #dashboardPage .stat-card {
+                                    background: linear-gradient( 145deg, rgba(24, 51, 65, 0.88), rgba(12, 31, 44, 0.82)) !important;
+                                    border: 1px solid rgba(110, 230, 200, 0.16) !important;
+                                    border-radius: 20px !important;
+                                    backdrop-filter: blur(20px);
+                                    -webkit-backdrop-filter: blur(20px);
+                                    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.05) !important;
+                                    color: #f1f8f6 !important;
+                                    transition: transform 0.25s ease, border-color 0.25s ease;
+                                }
+                                
+                                #dashboardPage .glass-card:hover,
+                                #dashboardPage .metric-card:hover,
+                                #dashboardPage .stat-card:hover {
+                                    transform: translateY(-4px);
+                                    border-color: rgba(16, 216, 154, 0.45) !important;
+                                }
+                                /* Dashboard numbers */
+                                
+                                #dashboardPage .metric-card h2,
+                                #dashboardPage .metric-card h3,
+                                #dashboardPage .stat-card h2,
+                                #dashboardPage .stat-card h3 {
+                                    color: #36e6b0 !important;
+                                    font-weight: 800;
+                                }
+                                /* Dashboard icons */
+                                
+                                #dashboardPage .metric-card i,
+                                #dashboardPage .metric-card svg {
+                                    color: #42dfbd !important;
+                                }
+                                /* Dashboard buttons */
+                                
+                                #dashboardPage button,
+                                #dashboardPage .btn {
+                                    border-radius: 12px;
+                                    transition: all 0.25s ease;
+                                }
+                                
+                                #dashboardPage button:hover,
+                                #dashboardPage .btn:hover {
+                                    transform: translateY(-2px);
+                                    box-shadow: 0 8px 22px rgba(16, 216, 154, 0.18);
+                                }
+                                /* Dashboard tables */
+                                
+                                #dashboardPage table {
+                                    background: rgba(12, 31, 44, 0.75) !important;
+                                    color: #e8f5f1 !important;
+                                    border-collapse: collapse;
+                                }
+                                
+                                #dashboardPage th {
+                                    background: rgba(16, 216, 154, 0.12) !important;
+                                    color: #65e8c3 !important;
+                                }
+                                
+                                #dashboardPage td {
+                                    color: #c5d9d3 !important;
+                                    border-color: rgba(255, 255, 255, 0.08) !important;
+                                }
+                                
+                                #dashboardPage tr:hover td {
+                                    background: rgba(54, 217, 232, 0.06) !important;
+                                }
+                                /* Dashboard inputs */
+                                
+                                #dashboardPage input,
+                                #dashboardPage select {
+                                    background: rgba(7, 21, 33, 0.8) !important;
+                                    color: #f1f8f6 !important;
+                                    border: 1px solid rgba(110, 230, 200, 0.2) !important;
+                                    border-radius: 10px;
+                                }
+                                /* Dashboard links */
+                                
+                                #dashboardPage a {
+                                    color: #50dfbd;
+                                }
+                                
+                                #dashboardPage a:hover {
+                                    color: #8af5d6;
+                                }
+                                /* Dashboard responsive */
+                                
+                                @media (max-width: 768px) {
+                                    #dashboardPage {
+                                        padding: 16px;
+                                    }
+                                    #dashboardPage .glass-card,
+                                    #dashboardPage .metric-card {
+                                        border-radius: 16px !important;
+                                    }
+                                }
+                                /* =====================================================
+   PLANTAI PREMIUM GLOBAL THEME
+   Midnight Emerald | Cyan | Royal Violet
+===================================================== */
+                                
+                                 :root {
+                                    --bg-main: #081522;
+                                    --bg-secondary: #0d2030;
+                                    --bg-card: rgba(19, 43, 59, 0.82);
+                                    --bg-card-hover: rgba(27, 57, 73, 0.95);
+                                    --primary: #10d6a0;
+                                    --primary-light: #62f0c5;
+                                    --cyan: #35c9f4;
+                                    --violet: #8273f5;
+                                    --text-main: #f0faf8;
+                                    --text-secondary: #a8c3c8;
+                                    --text-muted: #77949b;
+                                    --border: rgba(129, 205, 205, 0.15);
+                                    --border-active: rgba(16, 214, 160, 0.5);
+                                    --radius: 18px;
+                                    --shadow: 0 12px 35px rgba(0, 0, 0, 0.28);
+                                }
+                                /* GLOBAL RESET */
+                                
+                                html {
+                                    scroll-behavior: smooth;
+                                }
+                                
+                                body {
+                                    background: radial-gradient(ellipse at 8% 5%, rgba(16, 214, 160, .10), transparent 35%), radial-gradient(ellipse at 90% 10%, rgba(53, 201, 244, .09), transparent 32%), linear-gradient(135deg, #071522, #0a1c2a 55%, #102638) !important;
+                                    color: var(--text-main) !important;
+                                    font-family: Inter, "Segoe UI", sans-serif;
+                                }
+                                /* ALL PAGE BACKGROUNDS */
+                                
+                                main,
+                                .app-container,
+                                .main-content,
+                                .dashboard-page,
+                                .scanner-page,
+                                #dashboardPage,
+                                #scannerPage,
+                                #historyPage,
+                                #analyticsPage,
+                                #trackerPage,
+                                #profilePage,
+                                #chatbotPage {
+                                    background-color: transparent !important;
+                                    color: var(--text-main) !important;
+                                }
+                                /* HEADINGS AND TEXT */
+                                
+                                h1,
+                                h2,
+                                h3,
+                                h4,
+                                h5,
+                                h6 {
+                                    color: var(--text-main) !important;
+                                }
+                                
+                                p,
+                                label,
+                                span {
+                                    color: inherit;
+                                }
+                                
+                                small,
+                                .subtitle,
+                                .description,
+                                .text-muted {
+                                    color: var(--text-secondary) !important;
+                                }
+                                /* HEADER */
+                                
+                                .site-header,
+                                header {
+                                    background: rgba(7, 19, 31, 0.88) !important;
+                                    backdrop-filter: blur(22px);
+                                    -webkit-backdrop-filter: blur(22px);
+                                    border-bottom: 1px solid var(--border) !important;
+                                    box-shadow: 0 8px 25px rgba(0, 0, 0, .18);
+                                }
+                                
+                                .site-header a,
+                                header a {
+                                    color: var(--text-main) !important;
+                                }
+                                /* NAVIGATION */
+                                
+                                .app-navigation,
+                                nav {
+                                    background: rgba(10, 27, 41, 0.92) !important;
+                                    backdrop-filter: blur(24px);
+                                    -webkit-backdrop-filter: blur(24px);
+                                    border: 1px solid var(--border) !important;
+                                    box-shadow: var(--shadow);
+                                }
+                                
+                                .app-navigation .nav-item,
+                                .nav-item {
+                                    color: var(--text-secondary) !important;
+                                    background: transparent !important;
+                                    border: 1px solid transparent !important;
+                                    border-radius: 12px !important;
+                                    transition: all .25s ease;
+                                }
+                                
+                                .app-navigation .nav-item:hover,
+                                .nav-item:hover {
+                                    color: var(--primary-light) !important;
+                                    background: rgba(16, 214, 160, .09) !important;
+                                    border-color: var(--border-active) !important;
+                                }
+                                
+                                .app-navigation .nav-item.active,
+                                .nav-item.active {
+                                    color: #061c19 !important;
+                                    background: linear-gradient(135deg, #10d6a0, #35c9f4) !important;
+                                    border-color: transparent !important;
+                                    font-weight: 800;
+                                    box-shadow: 0 5px 18px rgba(16, 214, 160, .2);
+                                }
+                                
+                                .nav-logout {
+                                    background: rgba(255, 86, 110, .12) !important;
+                                    color: #ff899b !important;
+                                    border: 1px solid rgba(255, 86, 110, .25) !important;
+                                }
+                                /* ALL GLASS CARDS AND PANELS */
+                                
+                                .glass-card,
+                                .card,
+                                .metric-card,
+                                .stat-card,
+                                .tracker-stat-card,
+                                .tracker-update-form,
+                                .dashboard-stats>div,
+                                .auth-card,
+                                .result-card,
+                                .history-card,
+                                .analytics-card,
+                                .profile-card,
+                                .chatbot-container,
+                                .modal-content,
+                                .panel {
+                                    background: linear-gradient( 145deg, rgba(24, 53, 70, .88), rgba(11, 31, 46, .90)) !important;
+                                    color: var(--text-main) !important;
+                                    border: 1px solid var(--border) !important;
+                                    border-radius: var(--radius) !important;
+                                    backdrop-filter: blur(20px);
+                                    -webkit-backdrop-filter: blur(20px);
+                                    box-shadow: 0 12px 35px rgba(0, 0, 0, .23), inset 0 1px 0 rgba(255, 255, 255, .04) !important;
+                                    transition: border-color .25s ease, box-shadow .25s ease;
+                                }
+                                
+                                .glass-card:hover,
+                                .card:hover,
+                                .metric-card:hover,
+                                .tracker-stat-card:hover {
+                                    border-color: var(--border-active) !important;
+                                    box-shadow: 0 15px 40px rgba(0, 0, 0, .28) !important;
+                                }
+                                /* STATISTICS */
+                                
+                                .metric-card h2,
+                                .metric-card h3,
+                                .stat-card h2,
+                                .stat-card h3,
+                                .tracker-stat-card h2 {
+                                    color: var(--primary-light) !important;
+                                    font-weight: 800;
+                                }
+                                
+                                .metric-card i,
+                                .metric-card svg,
+                                .stat-card i,
+                                .stat-card svg {
+                                    color: var(--cyan) !important;
+                                }
+                                /* BUTTONS */
+                                
+                                button,
+                                .btn,
+                                .btn-primary,
+                                .btn-secondary,
+                                .btn-analyze,
+                                button[type="submit"] {
+                                    border-radius: 12px !important;
+                                    font-weight: 700;
+                                    transition: all .25s ease;
+                                    cursor: pointer;
+                                }
+                                
+                                .btn-primary,
+                                .btn-analyze,
+                                button[type="submit"] {
+                                    background: linear-gradient(135deg, #10d6a0, #16b9c6) !important;
+                                    color: #041b19 !important;
+                                    border: 1px solid transparent !important;
+                                    box-shadow: 0 7px 22px rgba(16, 214, 160, .20);
+                                }
+                                
+                                .btn-primary:hover,
+                                .btn-analyze:hover,
+                                button[type="submit"]:hover {
+                                    background: linear-gradient(135deg, #62f0c5, #35c9f4) !important;
+                                    transform: translateY(-2px);
+                                    box-shadow: 0 10px 28px rgba(16, 214, 160, .30);
+                                }
+                                
+                                .btn-secondary {
+                                    background: rgba(53, 201, 244, .10) !important;
+                                    color: var(--cyan) !important;
+                                    border: 1px solid rgba(53, 201, 244, .30) !important;
+                                }
+                                
+                                button:disabled {
+                                    opacity: .5;
+                                    cursor: not-allowed;
+                                    transform: none !important;
+                                }
+                                /* INPUTS AND SELECT BOXES */
+                                
+                                input,
+                                textarea,
+                                select {
+                                    background: rgba(5, 19, 31, .78) !important;
+                                    color: var(--text-main) !important;
+                                    border: 1px solid rgba(129, 205, 205, .20) !important;
+                                    border-radius: 11px !important;
+                                    outline: none;
+                                }
+                                
+                                input::placeholder,
+                                textarea::placeholder {
+                                    color: #77949b !important;
+                                }
+                                
+                                input:focus,
+                                textarea:focus,
+                                select:focus {
+                                    border-color: var(--primary) !important;
+                                    box-shadow: 0 0 0 3px rgba(16, 214, 160, .12) !important;
+                                }
+                                
+                                select option {
+                                    background: #102638;
+                                    color: white;
+                                }
+                                /* AUTHENTICATION */
+                                
+                                .auth-section {
+                                    background: transparent !important;
+                                }
+                                
+                                .auth-card {
+                                    border: 1px solid rgba(16, 214, 160, .22) !important;
+                                }
+                                
+                                .auth-card input {
+                                    width: 100%;
+                                }
+                                
+                                .auth-card button {
+                                    margin-top: 8px;
+                                }
+                                /* SCANNER AND UPLOAD */
+                                
+                                .dropzone,
+                                .upload-area,
+                                .upload-box,
+                                .file-upload {
+                                    background: rgba(10, 35, 48, .65) !important;
+                                    border: 2px dashed rgba(16, 214, 160, .35) !important;
+                                    border-radius: 18px !important;
+                                    color: var(--text-secondary) !important;
+                                }
+                                
+                                .dropzone:hover,
+                                .upload-area:hover,
+                                .upload-box:hover {
+                                    border-color: var(--primary) !important;
+                                    background: rgba(16, 214, 160, .07) !important;
+                                }
+                                /* DIAGNOSIS RESULTS */
+                                
+                                #resultContainer,
+                                .result-container {
+                                    color: var(--text-main) !important;
+                                }
+                                
+                                #resultContainer .result-card {
+                                    background: linear-gradient(145deg, #17364a, #0d2536) !important;
+                                    border: 1px solid var(--border) !important;
+                                    border-radius: 20px !important;
+                                }
+                                
+                                #resultContainer .disease-name {
+                                    color: var(--primary-light) !important;
+                                }
+                                
+                                #resultContainer .confidence {
+                                    color: var(--cyan) !important;
+                                }
+                                /* TRACKER AND HISTORY */
+                                
+                                #trackerPage table,
+                                #historyPage table,
+                                table {
+                                    color: var(--text-main) !important;
+                                    background: rgba(9, 27, 41, .65) !important;
+                                    border-color: var(--border) !important;
+                                }
+                                
+                                th {
+                                    background: rgba(16, 214, 160, .12) !important;
+                                    color: var(--primary-light) !important;
+                                }
+                                
+                                td {
+                                    color: #c8dddc !important;
+                                    border-color: var(--border) !important;
+                                }
+                                
+                                tr:hover td {
+                                    background: rgba(53, 201, 244, .05) !important;
+                                }
+                                /* BADGES AND STATUS */
+                                
+                                .badge,
+                                .status-badge,
+                                .tag {
+                                    background: rgba(16, 214, 160, .12) !important;
+                                    color: var(--primary-light) !important;
+                                    border: 1px solid rgba(16, 214, 160, .22) !important;
+                                    border-radius: 20px;
+                                }
+                                /* LINKS */
+                                
+                                a {
+                                    color: var(--cyan);
+                                    transition: color .2s ease;
+                                }
+                                
+                                a:hover {
+                                    color: var(--primary-light);
+                                }
+                                /* CHATBOT */
+                                
+                                .chatbot-message,
+                                .chat-message {
+                                    background: rgba(20, 48, 64, .85) !important;
+                                    color: var(--text-main) !important;
+                                    border: 1px solid var(--border);
+                                    border-radius: 14px;
+                                }
+                                
+                                .chatbot-input {
+                                    background: rgba(5, 19, 31, .8) !important;
+                                }
+                                /* SCROLLBAR */
+                                
+                                * {
+                                    scrollbar-width: thin;
+                                    scrollbar-color: #237d78 #091b29;
+                                }
+                                
+                                 ::-webkit-scrollbar {
+                                    width: 8px;
+                                    height: 8px;
+                                }
+                                
+                                 ::-webkit-scrollbar-track {
+                                    background: #091b29;
+                                }
+                                
+                                 ::-webkit-scrollbar-thumb {
+                                    background: linear-gradient(#10d6a0, #238bb0);
+                                    border-radius: 20px;
+                                }
+                                /* SELECTION */
+                                
+                                 ::selection {
+                                    background: rgba(16, 214, 160, .35);
+                                    color: white;
+                                }
+                                /* MOBILE */
+                                
+                                @media (max-width: 768px) {
+                                    .app-navigation {
+                                        border-radius: 14px !important;
+                                    }
+                                    .glass-card,
+                                    .card,
+                                    .metric-card {
+                                        border-radius: 15px !important;
+                                    }
+                                    body {
+                                        background-attachment: scroll;
+                                    }
+                                }
+                                /* =====================================================
+   PLANTAI PREMIUM LIGHT GLASSMORPHISM THEME
+   Forest Green | Sage | Ivory | Frosted Glass
+   Visual styling only - preserves application logic
+===================================================== */
+                                
+                                 :root {
+                                    color-scheme: light;
+                                    --bg-main: #f3f5ef;
+                                    --bg-soft: #e9eee5;
+                                    --surface: rgba(255, 255, 255, 0.72);
+                                    --surface-solid: #ffffff;
+                                    --green: #245b43;
+                                    --green-dark: #173e30;
+                                    --green-light: #e3f0e5;
+                                    --sage: #91b59a;
+                                    --mint: #d9eee0;
+                                    --gold: #c39a55;
+                                    --text-main: #20382d;
+                                    --text-secondary: #63766b;
+                                    --text-muted: #89988d;
+                                    --border: rgba(49, 94, 66, 0.13);
+                                    --border-strong: rgba(49, 94, 66, 0.25);
+                                    --shadow-soft: 0 8px 28px rgba(35, 64, 44, 0.07);
+                                    --shadow-hover: 0 15px 36px rgba(35, 64, 44, 0.12);
+                                    --radius-card: 20px;
+                                    --radius-control: 12px;
+                                }
+                                /* GLOBAL */
+                                
+                                html {
+                                    scroll-behavior: smooth;
+                                }
+                                
+                                body {
+                                    background: radial-gradient( circle at 5% 5%, rgba(169, 199, 166, 0.25), transparent 32%), radial-gradient( circle at 95% 10%, rgba(222, 210, 173, 0.22), transparent 30%), linear-gradient(135deg, #f5f7f1, #edf2e9) !important;
+                                    color: var(--text-main) !important;
+                                    font-family: Inter, "Segoe UI", sans-serif;
+                                }
+                                /* PAGE BACKGROUNDS */
+                                
+                                main,
+                                .app-container,
+                                .main-content,
+                                #dashboardPage,
+                                #scannerPage,
+                                #historyPage,
+                                #analyticsPage,
+                                #trackerPage,
+                                #profilePage,
+                                #chatbotPage,
+                                .dashboard-page,
+                                .scanner-page {
+                                    background: transparent !important;
+                                    color: var(--text-main) !important;
+                                }
+                                /* TYPOGRAPHY */
+                                
+                                h1,
+                                h2,
+                                h3,
+                                h4,
+                                h5,
+                                h6 {
+                                    color: var(--green-dark) !important;
+                                    letter-spacing: -0.35px;
+                                }
+                                
+                                p {
+                                    color: var(--text-secondary);
+                                    line-height: 1.65;
+                                }
+                                
+                                small,
+                                .subtitle,
+                                .description,
+                                .text-muted {
+                                    color: var(--text-muted) !important;
+                                }
+                                /* HEADER */
+                                
+                                .site-header,
+                                header {
+                                    background: rgba(255, 255, 255, 0.78) !important;
+                                    backdrop-filter: blur(22px);
+                                    -webkit-backdrop-filter: blur(22px);
+                                    border-bottom: 1px solid var(--border) !important;
+                                    box-shadow: 0 4px 20px rgba(35, 64, 44, 0.04);
+                                }
+                                
+                                .site-header a,
+                                header a {
+                                    color: var(--green-dark) !important;
+                                }
+                                /* NAVIGATION */
+                                
+                                .app-navigation {
+                                    background: rgba(255, 255, 255, 0.76) !important;
+                                    backdrop-filter: blur(24px);
+                                    -webkit-backdrop-filter: blur(24px);
+                                    border: 1px solid rgba(255, 255, 255, 0.85) !important;
+                                    border-radius: 18px !important;
+                                    box-shadow: var(--shadow-soft);
+                                    padding: 10px;
+                                }
+                                
+                                .app-navigation .nav-item {
+                                    background: transparent !important;
+                                    color: var(--text-secondary) !important;
+                                    border: 1px solid transparent !important;
+                                    border-radius: 11px !important;
+                                    transition: all 0.25s ease;
+                                }
+                                
+                                .app-navigation .nav-item:hover {
+                                    background: var(--green-light) !important;
+                                    color: var(--green-dark) !important;
+                                }
+                                
+                                .app-navigation .nav-item.active {
+                                    background: linear-gradient( 135deg, #245b43, #397a58) !important;
+                                    color: #ffffff !important;
+                                    border-color: transparent !important;
+                                    box-shadow: 0 5px 14px rgba(36, 91, 67, 0.20);
+                                }
+                                
+                                .nav-logout {
+                                    background: #fff0ed !important;
+                                    color: #b64f42 !important;
+                                    border: 1px solid #f2d8d2 !important;
+                                }
+                                /* GLASS CARDS */
+                                
+                                .glass-card,
+                                .card,
+                                .metric-card,
+                                .stat-card,
+                                .tracker-stat-card,
+                                .tracker-update-form,
+                                .dashboard-stats>div,
+                                .auth-card,
+                                .history-card,
+                                .analytics-card,
+                                .profile-card,
+                                .modal-content,
+                                .panel {
+                                    background: var(--surface) !important;
+                                    color: var(--text-main) !important;
+                                    border: 1px solid rgba(255, 255, 255, 0.95) !important;
+                                    border-radius: var(--radius-card) !important;
+                                    backdrop-filter: blur(20px);
+                                    -webkit-backdrop-filter: blur(20px);
+                                    box-shadow: var(--shadow-soft), inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
+                                    transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+                                }
+                                
+                                .glass-card:hover,
+                                .card:hover,
+                                .metric-card:hover,
+                                .tracker-stat-card:hover {
+                                    border-color: var(--border-strong) !important;
+                                    box-shadow: var(--shadow-hover) !important;
+                                }
+                                /* METRIC CARDS */
+                                
+                                .metric-card h2,
+                                .metric-card h3,
+                                .stat-card h2,
+                                .stat-card h3,
+                                .tracker-stat-card h2 {
+                                    color: var(--green) !important;
+                                    font-weight: 800;
+                                }
+                                
+                                .metric-card i,
+                                .metric-card svg,
+                                .stat-card i,
+                                .stat-card svg {
+                                    color: #6d9d77 !important;
+                                }
+                                /* BUTTONS */
+                                
+                                button,
+                                .btn,
+                                .btn-primary,
+                                .btn-secondary,
+                                .btn-analyze,
+                                button[type="submit"] {
+                                    border-radius: var(--radius-control) !important;
+                                    font-weight: 650;
+                                    transition: all 0.22s ease;
+                                    cursor: pointer;
+                                }
+                                
+                                .btn-primary,
+                                .btn-analyze,
+                                button[type="submit"] {
+                                    background: linear-gradient( 135deg, #245b43, #43825b) !important;
+                                    color: #ffffff !important;
+                                    border: 1px solid transparent !important;
+                                    box-shadow: 0 6px 16px rgba(36, 91, 67, 0.16);
+                                }
+                                
+                                .btn-primary:hover,
+                                .btn-analyze:hover,
+                                button[type="submit"]:hover {
+                                    background: linear-gradient( 135deg, #173e30, #326e4c) !important;
+                                    transform: translateY(-2px);
+                                    box-shadow: 0 9px 22px rgba(36, 91, 67, 0.23);
+                                }
+                                
+                                .btn-secondary {
+                                    background: #e8f1e8 !important;
+                                    color: var(--green-dark) !important;
+                                    border: 1px solid #d1e3d2 !important;
+                                }
+                                
+                                button:disabled {
+                                    opacity: 0.55;
+                                    cursor: not-allowed;
+                                    transform: none !important;
+                                }
+                                /* INPUTS */
+                                
+                                input,
+                                textarea,
+                                select {
+                                    background: rgba(255, 255, 255, 0.86) !important;
+                                    color: var(--text-main) !important;
+                                    border: 1px solid #dce6dc !important;
+                                    border-radius: var(--radius-control) !important;
+                                    box-shadow: inset 0 1px 2px rgba(35, 64, 44, 0.025);
+                                }
+                                
+                                input::placeholder,
+                                textarea::placeholder {
+                                    color: #9aa99d !important;
+                                }
+                                
+                                input:focus,
+                                textarea:focus,
+                                select:focus {
+                                    border-color: #76a984 !important;
+                                    box-shadow: 0 0 0 3px rgba(91, 151, 105, 0.12) !important;
+                                    outline: none;
+                                }
+                                
+                                select option {
+                                    background: #ffffff;
+                                    color: var(--text-main);
+                                }
+                                /* AUTHENTICATION */
+                                
+                                .auth-section {
+                                    background: transparent !important;
+                                }
+                                
+                                .auth-card {
+                                    border: 1px solid rgba(255, 255, 255, 0.95) !important;
+                                }
+                                /* SCANNER */
+                                
+                                .dropzone,
+                                .upload-area,
+                                .upload-box,
+                                .file-upload {
+                                    background: rgba(239, 247, 239, 0.72) !important;
+                                    border: 2px dashed #a7c8aa !important;
+                                    border-radius: 18px !important;
+                                    color: var(--text-secondary) !important;
+                                }
+                                
+                                .dropzone:hover,
+                                .upload-area:hover,
+                                .upload-box:hover {
+                                    background: #e9f4e9 !important;
+                                    border-color: var(--green) !important;
+                                }
+                                /* DIAGNOSIS RESULTS */
+                                
+                                #resultContainer,
+                                .result-container {
+                                    color: var(--text-main) !important;
+                                }
+                                
+                                #resultContainer .result-card {
+                                    background: rgba(255, 255, 255, 0.82) !important;
+                                    border: 1px solid #e0eae0 !important;
+                                    border-radius: 20px !important;
+                                    box-shadow: var(--shadow-soft);
+                                }
+                                
+                                #resultContainer .disease-name {
+                                    color: var(--green) !important;
+                                }
+                                
+                                #resultContainer .confidence {
+                                    color: #43825b !important;
+                                }
+                                /* TABLES */
+                                
+                                table {
+                                    background: rgba(255, 255, 255, 0.72) !important;
+                                    color: var(--text-main) !important;
+                                    border-color: var(--border) !important;
+                                }
+                                
+                                th {
+                                    background: #e9f1e8 !important;
+                                    color: var(--green-dark) !important;
+                                }
+                                
+                                td {
+                                    color: #53695b !important;
+                                    border-color: #e8eee7 !important;
+                                }
+                                
+                                tr:hover td {
+                                    background: rgba(218, 237, 220, 0.38) !important;
+                                }
+                                /* BADGES */
+                                
+                                .badge,
+                                .status-badge,
+                                .tag {
+                                    background: #e5f1e5 !important;
+                                    color: #326746 !important;
+                                    border: 1px solid #d1e5d3 !important;
+                                    border-radius: 20px;
+                                }
+                                /* LINKS */
+                                
+                                a {
+                                    color: #34734c;
+                                    transition: color 0.2s ease;
+                                }
+                                
+                                a:hover {
+                                    color: #1d4b34;
+                                }
+                                /* CHATBOT */
+                                
+                                .chatbot-message,
+                                .chat-message {
+                                    background: rgba(255, 255, 255, 0.88) !important;
+                                    color: var(--text-main) !important;
+                                    border: 1px solid #e2ebe1;
+                                    border-radius: 14px;
+                                }
+                                
+                                .chatbot-input {
+                                    background: rgba(255, 255, 255, 0.9) !important;
+                                }
+                                /* SCROLLBAR */
+                                
+                                * {
+                                    scrollbar-width: thin;
+                                    scrollbar-color: #9dbba0 #edf2eb;
+                                }
+                                
+                                 ::-webkit-scrollbar {
+                                    width: 8px;
+                                    height: 8px;
+                                }
+                                
+                                 ::-webkit-scrollbar-track {
+                                    background: #edf2eb;
+                                }
+                                
+                                 ::-webkit-scrollbar-thumb {
+                                    background: #9dbba0;
+                                    border-radius: 20px;
+                                }
+                                /* SELECTION */
+                                
+                                 ::selection {
+                                    background: #cce4cf;
+                                    color: #173e30;
+                                }
+                                /* RESPONSIVE */
+                                
+                                @media (max-width: 768px) {
+                                    .glass-card,
+                                    .card,
+                                    .metric-card,
+                                    .tracker-stat-card {
+                                        border-radius: 15px !important;
+                                    }
+                                    .app-navigation {
+                                        border-radius: 14px !important;
+                                    }
+                                }
+                                /* ACCESSIBILITY: KEEP HIDDEN ELEMENTS HIDDEN */
+                                
+                                .hidden {
+                                    display: none !important;
+                                }
+                                /* ===== PLANTAI WARM PREMIUM BACKGROUND ===== */
+                                
+                                html,
+                                body {
+                                    background: radial-gradient(circle at 12% 10%, rgba(177, 207, 170, 0.35), transparent 35%), radial-gradient(circle at 88% 85%, rgba(199, 185, 139, 0.22), transparent 35%), linear-gradient(135deg, #e5ebdf 0%, #dce6d8 50%, #e9e8dc 100%) !important;
+                                    background-attachment: fixed !important;
+                                }
+                                
+                                main,
+                                .main-content,
+                                .page-content,
+                                #appContainer {
+                                    background: transparent !important;
+                                }
+                                
+                                .card,
+                                .glass-card,
+                                .dashboard-card,
+                                .panel {
+                                    background: rgba(255, 255, 255, 0.68) !important;
+                                    backdrop-filter: blur(16px);
+                                    -webkit-backdrop-filter: blur(16px);
+                                }
+                                /* ===== FOOTER ALIGNMENT FIX ===== */
+                                
+                                footer,
+                                .app-footer,
+                                .site-footer {
+                                    width: 100%;
+                                    max-width: 100%;
+                                    margin: 30px 0 0 !important;
+                                    padding: 18px 20px !important;
+                                    box-sizing: border-box;
+                                    text-align: center !important;
+                                }
+                                
+                                footer p,
+                                .app-footer p,
+                                .site-footer p {
+                                    margin: 0 auto !important;
+                                    text-align: center !important;
+                                    line-height: 1.6;
+                                    overflow-wrap: anywhere;
+                                }
+                                /* ===== FORCE FOOTER PANEL CENTER ===== */
+                                
+                                footer,
+                                .app-footer,
+                                .site-footer {
+                                    display: flex !important;
+                                    justify-content: center !important;
+                                    align-items: center !important;
+                                    width: 100% !important;
+                                    max-width: 100% !important;
+                                    margin-left: auto !important;
+                                    margin-right: auto !important;
+                                    text-align: center !important;
+                                    box-sizing: border-box !important;
+                                }
+                                
+                                footer p,
+                                .app-footer p,
+                                .site-footer p {
+                                    width: 100% !important;
+                                    margin: 0 auto !important;
+                                    text-align: center !important;
+                                }
+                                /* ==========================================
+   PLANTAI — iOS 26 INSPIRED LIQUID GLASS
+   Preserve existing sage, ivory and gold colors
+========================================== */
+                                
+                                 :root {
+                                    --glass-white: rgba(255, 255, 255, 0.48);
+                                    --glass-border: rgba(255, 255, 255, 0.78);
+                                    --glass-shadow: 0 12px 35px rgba(49, 75, 54, 0.10);
+                                    --plant-green: #356b4d;
+                                    --plant-sage: #9caf91;
+                                    --plant-gold: #c6aa69;
+                                }
+                                /* Background */
+                                
+                                html,
+                                body {
+                                    background: radial-gradient(ellipse at 15% 10%, rgba(185, 211, 176, .42), transparent 38%), radial-gradient(ellipse at 85% 80%, rgba(211, 196, 157, .30), transparent 38%), linear-gradient(135deg, #e5ebdf, #dce6d8 50%, #e9e8dc) !important;
+                                    background-attachment: fixed !important;
+                                }
+                                /* Glass panels and cards */
+                                
+                                .card,
+                                .glass-card,
+                                .dashboard-card,
+                                .panel,
+                                .stat-card,
+                                .result-card,
+                                .history-card,
+                                .tracker-card,
+                                .analytics-card {
+                                    background: rgba(255, 255, 255, 0.52) !important;
+                                    backdrop-filter: blur(28px) saturate(160%) !important;
+                                    -webkit-backdrop-filter: blur(28px) saturate(160%) !important;
+                                    border: 1px solid var(--glass-border) !important;
+                                    border-radius: 24px !important;
+                                    box-shadow: 0 2px 5px rgba(255, 255, 255, .65) inset, 0 -1px 3px rgba(91, 120, 89, .04) inset, var(--glass-shadow) !important;
+                                    transition: transform .25s ease, box-shadow .25s ease !important;
+                                }
+                                
+                                .card:hover,
+                                .glass-card:hover,
+                                .dashboard-card:hover,
+                                .panel:hover,
+                                .stat-card:hover {
+                                    transform: translateY(-3px);
+                                    box-shadow: 0 3px 8px rgba(255, 255, 255, .75) inset, 0 18px 40px rgba(49, 75, 54, .14) !important;
+                                }
+                                /* Header and navigation */
+                                
+                                header,
+                                .app-header,
+                                nav,
+                                #appNavigation {
+                                    background: rgba(255, 255, 255, .48) !important;
+                                    backdrop-filter: blur(30px) saturate(170%) !important;
+                                    -webkit-backdrop-filter: blur(30px) saturate(170%) !important;
+                                    border: 1px solid rgba(255, 255, 255, .7) !important;
+                                    box-shadow: 0 8px 30px rgba(49, 75, 54, .07) !important;
+                                }
+                                /* Buttons */
+                                
+                                button,
+                                .btn,
+                                .primary-btn {
+                                    border-radius: 15px !important;
+                                    transition: all .22s ease !important;
+                                }
+                                
+                                button:hover,
+                                .btn:hover,
+                                .primary-btn:hover {
+                                    transform: translateY(-2px);
+                                    box-shadow: 0 8px 20px rgba(53, 107, 77, .18);
+                                }
+                                /* Inputs */
+                                
+                                input,
+                                select,
+                                textarea {
+                                    background: rgba(255, 255, 255, .55) !important;
+                                    backdrop-filter: blur(14px);
+                                    -webkit-backdrop-filter: blur(14px);
+                                    border: 1px solid rgba(255, 255, 255, .85) !important;
+                                    border-radius: 14px !important;
+                                    box-shadow: 0 2px 8px rgba(49, 75, 54, .04) inset !important;
+                                }
+                                
+                                input:focus,
+                                select:focus,
+                                textarea:focus {
+                                    outline: none !important;
+                                    border-color: rgba(53, 107, 77, .55) !important;
+                                    box-shadow: 0 0 0 4px rgba(112, 153, 116, .13) !important;
+                                }
+                                /* Scanner upload area */
+                                
+                                .upload-area,
+                                .drop-zone,
+                                .file-upload {
+                                    background: rgba(255, 255, 255, .38) !important;
+                                    backdrop-filter: blur(22px);
+                                    -webkit-backdrop-filter: blur(22px);
+                                    border: 1.5px dashed rgba(83, 128, 89, .45) !important;
+                                    border-radius: 24px !important;
+                                }
+                                /* Dashboard statistics */
+                                
+                                .stat-card,
+                                .dashboard-card {
+                                    overflow: hidden;
+                                    position: relative;
+                                }
+                                /* Soft glass effect for images */
+                                
+                                img {
+                                    border-radius: inherit;
+                                }
+                                /* Footer — preserve centered alignment */
+                                
+                                footer,
+                                .app-footer,
+                                .site-footer {
+                                    display: flex !important;
+                                    justify-content: center !important;
+                                    align-items: center !important;
+                                    width: 100% !important;
+                                    max-width: 100% !important;
+                                    margin-left: auto !important;
+                                    margin-right: auto !important;
+                                    text-align: center !important;
+                                    box-sizing: border-box !important;
+                                }
+                                /* Smooth scrolling */
+                                
+                                html {
+                                    scroll-behavior: smooth;
+                                }
+                                /* Mobile glass adjustments */
+                                
+                                @media (max-width: 768px) {
+                                    .card,
+                                    .glass-card,
+                                    .dashboard-card,
+                                    .panel,
+                                    .stat-card {
+                                        border-radius: 19px !important;
+                                        backdrop-filter: blur(20px) saturate(150%) !important;
+                                        -webkit-backdrop-filter: blur(20px) saturate(150%) !important;
+                                    }
+                                }
+                                /* ===== PLANTAI PREMIUM GLASS NAVIGATION ===== */
+                                
+                                #appNavigation button,
+                                #appNavigation a,
+                                .app-navigation button,
+                                .app-navigation a {
+                                    border: 1px solid transparent !important;
+                                    border-radius: 16px !important;
+                                    transition: all 0.25s ease !important;
+                                    backdrop-filter: blur(16px);
+                                    -webkit-backdrop-filter: blur(16px);
+                                }
+                                /* Hover effect */
+                                
+                                #appNavigation button:hover,
+                                #appNavigation a:hover,
+                                .app-navigation button:hover,
+                                .app-navigation a:hover {
+                                    background: rgba(255, 255, 255, 0.65) !important;
+                                    border-color: rgba(255, 255, 255, 0.9) !important;
+                                    transform: translateY(-2px);
+                                    box-shadow: 0 6px 18px rgba(53, 107, 77, 0.10);
+                                }
+                                /* Active page */
+                                
+                                #appNavigation .active,
+                                #appNavigation button.active,
+                                #appNavigation a.active,
+                                .app-navigation .active {
+                                    background: rgba(91, 137, 99, 0.16) !important;
+                                    border: 1px solid rgba(91, 137, 99, 0.28) !important;
+                                    color: #285c3d !important;
+                                    font-weight: 700 !important;
+                                    box-shadow: 0 3px 12px rgba(53, 107, 77, 0.08);
+                                }
+                                /* ===== PLANTAI FLOATING DASHBOARD CARDS ===== */
+                                
+                                #dashboardPage .stat-card,
+                                #dashboardPage .dashboard-card,
+                                #dashboardPage .card {
+                                    position: relative;
+                                    overflow: hidden;
+                                    background: linear-gradient( 145deg, rgba(255, 255, 255, 0.72), rgba(235, 243, 231, 0.48)) !important;
+                                    border: 1px solid rgba(255, 255, 255, 0.85) !important;
+                                    border-radius: 24px !important;
+                                    box-shadow: 0 2px 5px rgba(255, 255, 255, 0.8) inset, 0 12px 30px rgba(53, 107, 77, 0.09) !important;
+                                    backdrop-filter: blur(25px) saturate(160%);
+                                    -webkit-backdrop-filter: blur(25px) saturate(160%);
+                                    transition: transform 0.25s ease, box-shadow 0.25s ease;
+                                }
+                                
+                                #dashboardPage .stat-card:hover,
+                                #dashboardPage .dashboard-card:hover,
+                                #dashboardPage .card:hover {
+                                    transform: translateY(-4px);
+                                    box-shadow: 0 3px 8px rgba(255, 255, 255, 0.9) inset, 0 18px 38px rgba(53, 107, 77, 0.15) !important;
+                                }
+                                /* Dashboard headings */
+                                
+                                #dashboardPage h2,
+                                #dashboardPage h3 {
+                                    color: #285c3d;
+                                    letter-spacing: -0.3px;
+                                }
+                                /* ===== PLANTAI PREMIUM SCANNER GLASS ===== */
+                                
+                                #scannerPage .upload-area,
+                                #scannerPage .drop-zone,
+                                #scannerPage .file-upload,
+                                #scannerPage .upload-container {
+                                    background: linear-gradient( 145deg, rgba(255, 255, 255, 0.72), rgba(225, 238, 220, 0.45)) !important;
+                                    border: 2px dashed rgba(75, 125, 83, 0.42) !important;
+                                    border-radius: 28px !important;
+                                    padding: 35px !important;
+                                    backdrop-filter: blur(28px) saturate(160%);
+                                    -webkit-backdrop-filter: blur(28px) saturate(160%);
+                                    box-shadow: 0 3px 8px rgba(255, 255, 255, 0.8) inset, 0 12px 30px rgba(53, 107, 77, 0.08);
+                                    transition: all 0.3s ease;
+                                }
+                                
+                                #scannerPage .upload-area:hover,
+                                #scannerPage .drop-zone:hover,
+                                #scannerPage .file-upload:hover,
+                                #scannerPage .upload-container:hover {
+                                    border-color: #54865e !important;
+                                    background: rgba(255, 255, 255, 0.82) !important;
+                                    box-shadow: 0 15px 35px rgba(53, 107, 77, 0.13);
+                                }
+                                /* Scanner headings */
+                                
+                                #scannerPage h2,
+                                #scannerPage h3 {
+                                    color: #285c3d;
+                                }
+                                /* Scanner preview image */
+                                
+                                #scannerPage img {
+                                    border-radius: 20px;
+                                    box-shadow: 0 8px 24px rgba(43, 77, 49, 0.12);
+                                }
+                                /* ===== PLANTAI AI DIAGNOSIS RESULT GLASS ===== */
+                                
+                                #scannerPage .result-card,
+                                #scannerPage .diagnosis-result,
+                                #scannerPage .result-panel,
+                                #scannerPage .prediction-card {
+                                    background: linear-gradient( 145deg, rgba(255, 255, 255, 0.76), rgba(229, 240, 224, 0.52)) !important;
+                                    border: 1px solid rgba(255, 255, 255, 0.9) !important;
+                                    border-radius: 26px !important;
+                                    padding: 24px !important;
+                                    backdrop-filter: blur(28px) saturate(160%);
+                                    -webkit-backdrop-filter: blur(28px) saturate(160%);
+                                    box-shadow: 0 3px 8px rgba(255, 255, 255, 0.8) inset, 0 14px 35px rgba(53, 107, 77, 0.10);
+                                }
+                                /* Prediction title */
+                                
+                                #scannerPage .result-card h2,
+                                #scannerPage .diagnosis-result h2,
+                                #scannerPage .result-panel h2 {
+                                    color: #285c3d !important;
+                                    font-weight: 750;
+                                }
+                                /* Confidence display */
+                                
+                                #scannerPage .confidence,
+                                #scannerPage .confidence-score {
+                                    color: #356b4d !important;
+                                    font-weight: 700;
+                                }
+                                /* Grad-CAM image */
+                                
+                                #scannerPage .gradcam-image,
+                                #scannerPage .heatmap-image {
+                                    border-radius: 20px !important;
+                                    border: 1px solid rgba(255, 255, 255, 0.85);
+                                    box-shadow: 0 10px 25px rgba(53, 107, 77, 0.12);
+                                }
+                                /* Result labels */
+                                
+                                #scannerPage .result-card span,
+                                #scannerPage .diagnosis-result span {
+                                    letter-spacing: 0.1px;
+                                }
+                                /* =====================================
+   PLANTAI — PREMIUM GLOBAL TYPOGRAPHY
+   Colourful iOS-inspired text palette
+===================================== */
+                                
+                                 :root {
+                                    --text-heading: #214b34;
+                                    --text-primary: #304b39;
+                                    --text-secondary: #647b68;
+                                    --text-muted: #879888;
+                                    --text-highlight: #a27c37;
+                                    --text-accent: #3d7650;
+                                }
+                                /* Main text throughout the application */
+                                
+                                body,
+                                p,
+                                span,
+                                li,
+                                td,
+                                th,
+                                label,
+                                small {
+                                    color: var(--text-primary);
+                                }
+                                /* All headings */
+                                
+                                h1,
+                                h2,
+                                h3,
+                                h4,
+                                h5,
+                                h6 {
+                                    color: var(--text-heading) !important;
+                                    font-weight: 750;
+                                    letter-spacing: -0.4px;
+                                }
+                                /* Paragraphs */
+                                
+                                p {
+                                    color: var(--text-primary);
+                                    line-height: 1.7;
+                                }
+                                /* Secondary and descriptive text */
+                                
+                                .subtitle,
+                                .description,
+                                .text-muted,
+                                small,
+                                .muted {
+                                    color: var(--text-secondary) !important;
+                                }
+                                /* Labels */
+                                
+                                label {
+                                    color: #45664c;
+                                    font-weight: 600;
+                                }
+                                /* Important numbers and statistics */
+                                
+                                .stat-card h2,
+                                .stat-card h3,
+                                .stat-value,
+                                .metric-value,
+                                .analytics-value {
+                                    color: #285c3d !important;
+                                    font-weight: 800;
+                                }
+                                /* Highlight text */
+                                
+                                .highlight,
+                                .accent-text,
+                                .gold-text {
+                                    color: var(--text-highlight) !important;
+                                }
+                                /* Navigation text */
+                                
+                                #appNavigation button,
+                                #appNavigation a {
+                                    color: #365b40;
+                                    font-weight: 600;
+                                }
+                                /* Input text */
+                                
+                                input,
+                                select,
+                                textarea {
+                                    color: #304b39 !important;
+                                }
+                                
+                                input::placeholder,
+                                textarea::placeholder {
+                                    color: #879888 !important;
+                                    opacity: 1;
+                                }
+                                /* Table headings */
+                                
+                                table th {
+                                    color: #285c3d !important;
+                                    font-weight: 700;
+                                }
+                                /* Links */
+                                
+                                a {
+                                    color: #39734b;
+                                    transition: color 0.2s ease;
+                                }
+                                
+                                a:hover {
+                                    color: #a27c37;
+                                }
+                                /* Buttons */
+                                
+                                button,
+                                .btn {
+                                    font-weight: 650;
+                                }
+                                /* Result and diagnosis text */
+                                
+                                #scannerPage h2,
+                                #scannerPage h3 {
+                                    color: #214b34 !important;
+                                }
+                                /* Footer */
+                                
+                                footer,
+                                .app-footer,
+                                .site-footer {
+                                    color: #617565 !important;
+                                }
+                                
+                                footer p,
+                                .app-footer p,
+                                .site-footer p {
+                                    color: #617565 !important;
+                                }
+                                /* Preserve readable status colours */
+                                
+                                .success,
+                                .success-text {
+                                    color: #287448 !important;
+                                }
+                                
+                                .warning,
+                                .warning-text {
+                                    color: #a47727 !important;
+                                }
+                                
+                                .error,
+                                .error-text {
+                                    color: #a94444 !important;
+                                }
+/* ==========================================================
+   PLANTAI BIODIAGNOSTIC TECHNOLOGIES
+   COMPLETE iOS 26 INSPIRED LIQUID GLASS DESIGN SYSTEM
+   Theme: Sage • Mint • Ivory • Forest • Champagne Gold
+   VISUAL STYLING ONLY — NO JAVASCRIPT CHANGES
+========================================================== */
+
+
+/* ==========================================================
+   01. GLOBAL COLOUR VARIABLES
+========================================================== */
+
+:root {
+    color-scheme: light;
+
+    --ios-bg: #e5ecdf;
+    --ios-bg-light: #f0f3e9;
+
+    --ios-forest: #315f43;
+    --ios-forest-dark: #20452f;
+    --ios-green: #487957;
+    --ios-sage: #a9c5aa;
+    --ios-mint: #dce9d9;
+
+    --ios-gold: #c5a66b;
+    --ios-gold-light: #e2d1a7;
+
+    --ios-heading: #244b34;
+    --ios-text: #344d3b;
+    --ios-secondary: #647d69;
+    --ios-muted: #849486;
+
+    --ios-danger: #a94d4d;
+    --ios-warning: #a77b35;
+    --ios-success: #34754d;
+    --ios-info: #477c85;
+
+    --ios-glass: rgba(255,255,255,0.52);
+    --ios-glass-strong: rgba(255,255,255,0.72);
+    --ios-glass-soft: rgba(255,255,255,0.36);
+
+    --ios-border: rgba(255,255,255,0.78);
+    --ios-border-green: rgba(87,133,95,0.20);
+
+    --ios-shadow:
+        0 12px 35px rgba(43,76,49,0.09);
+
+    --ios-shadow-hover:
+        0 18px 42px rgba(43,76,49,0.15);
+
+    --ios-radius: 24px;
+    --ios-radius-small: 16px;
+}
+
+
+/* ==========================================================
+   02. BACKGROUND AND GLOBAL BODY
+========================================================== */
+
+html {
+    scroll-behavior: smooth;
+    color-scheme: light;
+}
+
+body {
+    background:
+        radial-gradient(
+            ellipse at 12% 8%,
+            rgba(179,210,174,0.48),
+            transparent 36%
+        ),
+        radial-gradient(
+            ellipse at 88% 18%,
+            rgba(225,215,177,0.30),
+            transparent 35%
+        ),
+        radial-gradient(
+            ellipse at 75% 90%,
+            rgba(174,204,178,0.30),
+            transparent 38%
+        ),
+        linear-gradient(
+            135deg,
+            #e7eee2 0%,
+            #dce8d9 48%,
+            #e9eadf 100%
+        ) !important;
+
+    background-attachment: fixed !important;
+    color: var(--ios-text);
+    font-family: inherit;
+    -webkit-font-smoothing: antialiased;
+}
+
+
+/* Keep application layouts transparent */
+
+main,
+.main-content,
+.page-content,
+#appContainer,
+#mainContent,
+.app-container {
+    background: transparent !important;
+}
+
+
+/* ==========================================================
+   03. GLOBAL TYPOGRAPHY
+========================================================== */
+
+body {
+    color: var(--ios-text);
+}
+
+h1, h2, h3, h4, h5, h6 {
+    color: var(--ios-heading) !important;
+    font-weight: 750;
+    letter-spacing: -0.45px;
+}
+
+h1 {
+    letter-spacing: -0.8px;
+}
+
+p {
+    color: var(--ios-text);
+    line-height: 1.7;
+}
+
+label {
+    color: var(--ios-forest) !important;
+    font-weight: 650;
+}
+
+small,
+.subtitle,
+.description,
+.text-muted,
+.muted {
+    color: var(--ios-secondary) !important;
+}
+
+strong,
+b {
+    color: var(--ios-forest-dark);
+}
+
+a {
+    color: var(--ios-green);
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+a:hover {
+    color: var(--ios-gold);
+}
+
+
+/* ==========================================================
+   04. LIQUID GLASS CARDS
+========================================================== */
+
+.card,
+.glass-card,
+.dashboard-card,
+.stat-card,
+.panel,
+.result-card,
+.history-card,
+.tracker-card,
+.analytics-card,
+.profile-card,
+.chat-card,
+.report-card {
+    background:
+        linear-gradient(
+            145deg,
+            rgba(255,255,255,0.76),
+            rgba(255,255,255,0.38)
+        ) !important;
+
+    border: 1px solid var(--ios-border) !important;
+    border-radius: var(--ios-radius) !important;
+
+    backdrop-filter: blur(28px) saturate(165%);
+    -webkit-backdrop-filter: blur(28px) saturate(165%);
+
+    box-shadow:
+        0 2px 5px rgba(255,255,255,0.85) inset,
+        0 -1px 3px rgba(74,105,76,0.04) inset,
+        var(--ios-shadow);
+
+    transition:
+        transform 0.25s ease,
+        box-shadow 0.25s ease,
+        border-color 0.25s ease;
+}
+
+.card:hover,
+.glass-card:hover,
+.dashboard-card:hover,
+.stat-card:hover,
+.panel:hover {
+    border-color: rgba(255,255,255,0.95) !important;
+    box-shadow:
+        0 2px 8px rgba(255,255,255,0.9) inset,
+        var(--ios-shadow-hover);
+}
+
+
+/* ==========================================================
+   05. PREMIUM HEADER
+========================================================== */
+
+header,
+.app-header,
+.main-header {
+    background: rgba(255,255,255,0.48) !important;
+
+    backdrop-filter: blur(30px) saturate(170%);
+    -webkit-backdrop-filter: blur(30px) saturate(170%);
+
+    border-bottom: 1px solid rgba(255,255,255,0.75);
+
+    box-shadow:
+        0 5px 25px rgba(43,76,49,0.06);
+}
+
+
+/* ==========================================================
+   06. PREMIUM NAVIGATION
+========================================================== */
+
+#appNavigation,
+.app-navigation,
+nav {
+    background: rgba(255,255,255,0.48) !important;
+
+    backdrop-filter: blur(28px) saturate(170%);
+    -webkit-backdrop-filter: blur(28px) saturate(170%);
+
+    border: 1px solid rgba(255,255,255,0.75);
+
+    box-shadow:
+        0 8px 28px rgba(43,76,49,0.07);
+}
+
+#appNavigation button,
+#appNavigation a,
+.app-navigation button,
+.app-navigation a {
+    color: var(--ios-forest) !important;
+    font-weight: 650;
+
+    border-radius: 15px !important;
+    transition: all 0.25s ease;
+}
+
+#appNavigation button:hover,
+#appNavigation a:hover,
+.app-navigation button:hover,
+.app-navigation a:hover {
+    background: rgba(255,255,255,0.70) !important;
+    border: 1px solid rgba(255,255,255,0.9);
+
+    box-shadow:
+        0 5px 16px rgba(49,95,67,0.10);
+
+    transform: translateY(-2px);
+}
+
+#appNavigation .active,
+#appNavigation button.active,
+#appNavigation a.active,
+.app-navigation .active {
+    background: rgba(91,139,98,0.17) !important;
+    border: 1px solid rgba(91,139,98,0.25) !important;
+
+    color: var(--ios-forest-dark) !important;
+    font-weight: 750 !important;
+}
+
+
+/* ==========================================================
+   07. BUTTONS
+========================================================== */
+
+button,
+.btn,
+.primary-btn,
+.secondary-btn {
+    border-radius: 15px;
+    font-weight: 650;
+    transition: all 0.23s ease;
+}
+
+button:not(:disabled),
+.btn,
+.primary-btn {
+    cursor: pointer;
+}
+
+button:focus-visible,
+a:focus-visible {
+    outline: 3px solid rgba(72,121,87,0.35);
+    outline-offset: 3px;
+}
+
+.primary-btn,
+.btn-primary {
+    background:
+        linear-gradient(
+            135deg,
+            #477b56,
+            #315f43
+        ) !important;
+
+    color: #ffffff !important;
+    border: 1px solid rgba(255,255,255,0.35) !important;
+
+    box-shadow:
+        0 5px 15px rgba(49,95,67,0.18);
+}
+
+.primary-btn:hover,
+.btn-primary:hover {
+    background:
+        linear-gradient(
+            135deg,
+            #568b64,
+            #376c49
+        ) !important;
+
+    transform: translateY(-2px);
+    box-shadow: 0 9px 22px rgba(49,95,67,0.22);
+}
+
+.secondary-btn,
+.btn-secondary {
+    background: rgba(255,255,255,0.65) !important;
+    color: var(--ios-forest) !important;
+    border: 1px solid rgba(255,255,255,0.9) !important;
+}
+
+.secondary-btn:hover,
+.btn-secondary:hover {
+    background: rgba(220,233,217,0.85) !important;
+}
+
+button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+
+/* ==========================================================
+   08. INPUTS AND FORMS
+========================================================== */
+
+input,
+select,
+textarea {
+    background: rgba(255,255,255,0.62) !important;
+    color: var(--ios-text) !important;
+
+    border: 1px solid rgba(255,255,255,0.90) !important;
+    border-radius: 15px !important;
+
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+
+    box-shadow:
+        0 2px 7px rgba(49,95,67,0.04) inset;
+
+    transition:
+        border-color 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+input::placeholder,
+textarea::placeholder {
+    color: var(--ios-muted) !important;
+    opacity: 1;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+    outline: none !important;
+
+    border-color: rgba(72,121,87,0.55) !important;
+
+    box-shadow:
+        0 0 0 4px rgba(72,121,87,0.12),
+        0 2px 8px rgba(49,95,67,0.04) inset !important;
+}
+
+
+/* ==========================================================
+   09. DASHBOARD
+========================================================== */
+
+#dashboardPage .card,
+#dashboardPage .stat-card,
+#dashboardPage .dashboard-card,
+#dashboardPage .panel {
+    background:
+        linear-gradient(
+            145deg,
+            rgba(255,255,255,0.78),
+            rgba(230,240,226,0.48)
+        ) !important;
+
+    border: 1px solid rgba(255,255,255,0.9) !important;
+    border-radius: 25px !important;
+
+    backdrop-filter: blur(26px) saturate(160%);
+    -webkit-backdrop-filter: blur(26px) saturate(160%);
+
+    box-shadow:
+        0 3px 8px rgba(255,255,255,0.8) inset,
+        0 12px 32px rgba(49,95,67,0.09);
+}
+
+#dashboardPage h1,
+#dashboardPage h2,
+#dashboardPage h3 {
+    color: var(--ios-heading) !important;
+}
+
+#dashboardPage .stat-value,
+#dashboardPage .metric-value,
+#dashboardPage .stat-card h2,
+#dashboardPage .stat-card h3 {
+    color: var(--ios-green) !important;
+    font-weight: 800;
+}
+
+
+/* ==========================================================
+   10. SCANNER PAGE
+========================================================== */
+
+#scannerPage .upload-area,
+#scannerPage .drop-zone,
+#scannerPage .file-upload,
+#scannerPage .upload-container {
+    background:
+        linear-gradient(
+            145deg,
+            rgba(255,255,255,0.75),
+            rgba(220,233,217,0.48)
+        ) !important;
+
+    border: 2px dashed rgba(72,121,87,0.42) !important;
+    border-radius: 27px !important;
+
+    backdrop-filter: blur(26px) saturate(155%);
+    -webkit-backdrop-filter: blur(26px) saturate(155%);
+
+    box-shadow:
+        0 3px 8px rgba(255,255,255,0.8) inset,
+        0 12px 30px rgba(49,95,67,0.08);
+
+    transition: all 0.25s ease;
+}
+
+#scannerPage .upload-area:hover,
+#scannerPage .drop-zone:hover,
+#scannerPage .file-upload:hover,
+#scannerPage .upload-container:hover {
+    background: rgba(255,255,255,0.85) !important;
+    border-color: var(--ios-green) !important;
+}
+
+#scannerPage h1,
+#scannerPage h2,
+#scannerPage h3 {
+    color: var(--ios-heading) !important;
+}
+
+
+/* ==========================================================
+   11. AI DIAGNOSIS AND GRAD-CAM
+========================================================== */
+
+#scannerPage .result-card,
+#scannerPage .diagnosis-result,
+#scannerPage .result-panel,
+#scannerPage .prediction-card {
+    background:
+        linear-gradient(
+            145deg,
+            rgba(255,255,255,0.82),
+            rgba(225,239,221,0.55)
+        ) !important;
+
+    border: 1px solid rgba(255,255,255,0.92) !important;
+    border-radius: 26px !important;
+
+    backdrop-filter: blur(28px) saturate(165%);
+    -webkit-backdrop-filter: blur(28px) saturate(165%);
+
+    box-shadow:
+        0 3px 9px rgba(255,255,255,0.85) inset,
+        0 15px 36px rgba(49,95,67,0.11);
+}
+
+#scannerPage .result-card h2,
+#scannerPage .diagnosis-result h2,
+#scannerPage .result-panel h2 {
+    color: var(--ios-forest-dark) !important;
+}
+
+#scannerPage .confidence,
+#scannerPage .confidence-score {
+    color: var(--ios-green) !important;
+    font-weight: 800;
+}
+
+#scannerPage .gradcam-image,
+#scannerPage .heatmap-image {
+    border-radius: 20px !important;
+
+    border: 1px solid rgba(255,255,255,0.9);
+
+    box-shadow:
+        0 10px 25px rgba(49,95,67,0.12);
+}
+
+
+/* ==========================================================
+   12. HISTORY PAGE
+========================================================== */
+
+#historyPage .card,
+#historyPage .history-card,
+#historyPage .panel {
+    background: var(--ios-glass) !important;
+
+    border: 1px solid var(--ios-border) !important;
+    border-radius: 22px !important;
+
+    backdrop-filter: blur(24px) saturate(155%);
+    -webkit-backdrop-filter: blur(24px) saturate(155%);
+
+    box-shadow: var(--ios-shadow);
+}
+
+#historyPage h1,
+#historyPage h2,
+#historyPage h3 {
+    color: var(--ios-heading) !important;
+}
+
+
+/* ==========================================================
+   13. ANALYTICS PAGE
+========================================================== */
+
+#analyticsPage .card,
+#analyticsPage .analytics-card,
+#analyticsPage .panel {
+    background: rgba(255,255,255,0.57) !important;
+
+    border: 1px solid var(--ios-border) !important;
+    border-radius: 23px !important;
+
+    backdrop-filter: blur(25px) saturate(160%);
+    -webkit-backdrop-filter: blur(25px) saturate(160%);
+
+    box-shadow: var(--ios-shadow);
+}
+
+#analyticsPage h1,
+#analyticsPage h2,
+#analyticsPage h3 {
+    color: var(--ios-heading) !important;
+}
+
+
+/* ==========================================================
+   14. PLANT TRACKER PAGE
+========================================================== */
+
+#trackerPage .card,
+#trackerPage .tracker-card,
+#trackerPage .panel {
+    background:
+        linear-gradient(
+            145deg,
+            rgba(255,255,255,0.76),
+            rgba(224,237,220,0.50)
+        ) !important;
+
+    border: 1px solid var(--ios-border) !important;
+    border-radius: 23px !important;
+
+    backdrop-filter: blur(25px) saturate(160%);
+    -webkit-backdrop-filter: blur(25px) saturate(160%);
+
+    box-shadow: var(--ios-shadow);
+}
+
+#trackerPage h1,
+#trackerPage h2,
+#trackerPage h3 {
+    color: var(--ios-heading) !important;
+}
+
+
+/* ==========================================================
+   15. PROFILE PAGE
+========================================================== */
+
+#profilePage .card,
+#profilePage .profile-card,
+#profilePage .panel {
+    background: rgba(255,255,255,0.60) !important;
+
+    border: 1px solid var(--ios-border) !important;
+    border-radius: 25px !important;
+
+    backdrop-filter: blur(26px) saturate(160%);
+    -webkit-backdrop-filter: blur(26px) saturate(160%);
+
+    box-shadow: var(--ios-shadow);
+}
+
+#profilePage h1,
+#profilePage h2,
+#profilePage h3 {
+    color: var(--ios-heading) !important;
+}
+
+
+/* ==========================================================
+   16. CHATBOT PAGE
+========================================================== */
+
+#chatbotPage .card,
+#chatbotPage .chat-card,
+#chatbotPage .chat-container,
+#chatbotPage .panel {
+    background: rgba(255,255,255,0.56) !important;
+
+    border: 1px solid var(--ios-border) !important;
+    border-radius: 24px !important;
+
+    backdrop-filter: blur(25px) saturate(160%);
+    -webkit-backdrop-filter: blur(25px) saturate(160%);
+
+    box-shadow: var(--ios-shadow);
+}
+
+#chatbotPage h1,
+#chatbotPage h2,
+#chatbotPage h3 {
+    color: var(--ios-heading) !important;
+}
+
+
+/* ==========================================================
+   17. TABLES
+========================================================== */
+
+table {
+    border-collapse: separate;
+    border-spacing: 0;
+    width: 100%;
+}
+
+table th {
+    color: var(--ios-forest-dark) !important;
+    font-weight: 750;
+
+    background: rgba(220,233,217,0.62);
+}
+
+table td {
+    color: var(--ios-text) !important;
+}
+
+table th,
+table td {
+    border-color: rgba(87,133,95,0.13) !important;
+}
+
+
+/* ==========================================================
+   18. STATUS BADGES
+========================================================== */
+
+.badge,
+.status-badge,
+.status-label {
+    border-radius: 999px;
+    font-weight: 700;
+}
+
+.success,
+.success-text {
+    color: var(--ios-success) !important;
+}
+
+.warning,
+.warning-text {
+    color: var(--ios-warning) !important;
+}
+
+.error,
+.error-text {
+    color: var(--ios-danger) !important;
+}
+
+.info,
+.info-text {
+    color: var(--ios-info) !important;
+}
+
+
+/* ==========================================================
+   19. FOOTER — PERFECT CENTER ALIGNMENT
+========================================================== */
+
+footer,
+.app-footer,
+.site-footer {
+    display: flex !important;
+
+    justify-content: center !important;
+    align-items: center !important;
+
+    width: 100% !important;
+    max-width: 100% !important;
+
+    margin-left: auto !important;
+    margin-right: auto !important;
+
+    padding: 20px !important;
+    box-sizing: border-box !important;
+
+    text-align: center !important;
+
+    background: rgba(255,255,255,0.35);
+
+    border-top: 1px solid rgba(255,255,255,0.6);
+
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+}
+
+footer p,
+.app-footer p,
+.site-footer p {
+    width: 100% !important;
+    margin: 0 auto !important;
+
+    color: var(--ios-secondary) !important;
+    text-align: center !important;
+    line-height: 1.7;
+}
+
+
+/* ==========================================================
+   20. IMAGES AND PREVIEWS
+========================================================== */
+
+#scannerPage img,
+#profilePage img,
+#dashboardPage img {
+    border-radius: 20px;
+    max-width: 100%;
+}
+
+img {
+    transition: box-shadow 0.25s ease;
+}
+
+
+/* ==========================================================
+   21. SCROLLBAR
+========================================================== */
+
+::-webkit-scrollbar {
+    width: 9px;
+    height: 9px;
+}
+
+::-webkit-scrollbar-track {
+    background: rgba(220,233,217,0.35);
+    border-radius: 20px;
+}
+
+::-webkit-scrollbar-thumb {
+    background: rgba(72,121,87,0.40);
+    border-radius: 20px;
+    border: 2px solid rgba(255,255,255,0.55);
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: rgba(49,95,67,0.65);
+}
+
+
+/* ==========================================================
+   22. SELECTION COLOUR
+========================================================== */
+
+::selection {
+    background: rgba(169,197,170,0.55);
+    color: #20452f;
+}
+
+
+/* ==========================================================
+   23. RESPONSIVE DESIGN
+========================================================== */
+
+@media (max-width: 768px) {
+
+    .card,
+    .glass-card,
+    .dashboard-card,
+    .stat-card,
+    .panel,
+    .result-card {
+        border-radius: 19px !important;
+
+        backdrop-filter: blur(20px) saturate(150%);
+        -webkit-backdrop-filter: blur(20px) saturate(150%);
+    }
+
+    footer,
+    .app-footer,
+    .site-footer {
+        padding: 16px !important;
+    }
+}
+
+
+/* ==========================================================
+   24. ACCESSIBILITY AND MOTION
+========================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+    }
+}
+
+/* END OF PLANTAI LIQUID GLASS THEME */

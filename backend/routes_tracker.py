@@ -33,12 +33,16 @@ def start_tracking(
         )
 
     # Prevent duplicate tracking of the same diagnosis
-    existing = db.query(PlantProgress).join(
-        TrackedPlant
-    ).filter(
-        TrackedPlant.user_id == current_user.id,
-        PlantProgress.diagnosis_id == diagnosis.id
+    existing = db.query(TrackedPlant).filter(
+    TrackedPlant.user_id == current_user.id,
+    TrackedPlant.diagnosis_id == diagnosis.id
     ).first()
+
+    if not existing:
+        existing = db.query(PlantProgress).join(TrackedPlant).filter(
+            TrackedPlant.user_id == current_user.id,
+            PlantProgress.diagnosis_id == diagnosis.id
+        ).first()
 
     if existing:
         raise HTTPException(
@@ -49,8 +53,9 @@ def start_tracking(
     try:
         plant = TrackedPlant(
             user_id=current_user.id,
+            diagnosis_id=diagnosis.id,  # Important: link diagnosis to plant
             plant_name=diagnosis.plant_name or "Unknown Plant",
-            plant_type=diagnosis.plant_name,
+            plant_type=diagnosis.plant_name or "Unknown",
             status="active",
             notes="Plant tracking started."
         )

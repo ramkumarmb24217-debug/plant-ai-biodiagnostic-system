@@ -950,56 +950,29 @@ async function runDiagnosis() {
 // =============================================
 
 async function predictApi(file) {
-
     const form = new FormData();
 
-    form.append(
-        'file',
-        file,
-        file.name || 'leaf_specimen.jpg'
-    );
+    form.append('file', file, file.name || 'leaf_specimen.jpg');
 
-    const response = await fetch(
-        API_BASE + '/predict', {
+    const res = await authenticatedFetch(
+        `/predict`, {
             method: 'POST',
-
-            headers: {
-                'Authorization': 'Bearer ' + authToken
-            },
-
             body: form
         }
     );
 
-    if (response.status === 401) {
+    if (!res.ok) {
+        const err = await res.json().catch(() => ({
+            detail: res.statusText
+        }));
 
-        sessionStorage.removeItem('plantai_token');
-
-        authToken = null;
-
-        showAuthentication();
-
-        throw new Error(
-            'Your session expired. Please log in again.'
-        );
+        throw new Error(err.detail || 'Server error');
     }
 
-    const data = await response.json().catch(function() {
-
-        return {
-            detail: response.statusText || 'Server error.'
-        };
-    });
-
-    if (!response.ok) {
-
-        throw new Error(
-            data.detail || 'Server error.'
-        );
-    }
-
-    return data;
+    return res.json();
 }
+
+
 
 // =============================================
 // RENDER DIAGNOSIS RESULTS
@@ -2386,16 +2359,23 @@ async function fetchPlantProgress(plantId) {
 }
 
 function renderPlantDetail(data) {
-    const plant = trackerState.plants.find(p => p.plant_id === trackerState.selectedPlantId);
+    const plant = trackerState.plants.find(
+        p => p.plant_id === trackerState.selectedPlantId
+    );
 
-    document.getElementById("trackerDetailPlantName").textContent = plant?.plant_name || "Plant Details";
-    document.getElementById("trackerDetailPlantNameVal").textContent = plant?.plant_name || "-";
-    document.getElementById("trackerDetailStatusVal").textContent = plant?.status || "-";
-    document.getElementById("trackerDetailInitialDiseaseVal").textContent = plant?.initial_disease || "-";
-    document.getElementById("trackerDetailLatestDiseaseVal").textContent = plant?.latest_disease || "-";
-    document.getElementById("trackerDetailSeverityVal").textContent = plant?.latest_severity_score || "-";
+    const plantName = plant ? plant.plant_name : "Plant Details";
+    const plantStatus = plant ? plant.status : "-";
+    const initialDisease = plant ? plant.initial_disease : "-";
+    const latestDisease = plant ? plant.latest_disease : "-";
+    const severityScore = plant ? plant.latest_severity_score : null;
 
-    const severityScore = plant?.latest_severity_score;
+    document.getElementById("trackerDetailPlantName").textContent = plantName;
+    document.getElementById("trackerDetailPlantNameVal").textContent = plantName;
+    document.getElementById("trackerDetailStatusVal").textContent = plantStatus;
+    document.getElementById("trackerDetailInitialDiseaseVal").textContent = initialDisease;
+    document.getElementById("trackerDetailLatestDiseaseVal").textContent = latestDisease;
+    document.getElementById("trackerDetailSeverityVal").textContent =
+        severityScore !== null && severityScore !== undefined ? severityScore : "-";
     if (severityScore !== null && severityScore !== undefined && severityScore !== "-") {
         const score = Number(severityScore);
         if (score <= 0.2) {

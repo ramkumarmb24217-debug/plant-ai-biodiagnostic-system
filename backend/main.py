@@ -46,7 +46,9 @@ app = FastAPI(
     description="Real-world Deep Learning Plant Disease Detection API with Grad-CAM Explainability",
     version="3.0.0"
 )
+from backend.routes_tracker import router as tracker_router
 
+app.include_router(tracker_router)
 
 # --------------------------------------------------
 # CORS CONFIGURATION
