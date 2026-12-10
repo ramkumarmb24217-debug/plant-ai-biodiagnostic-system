@@ -1010,6 +1010,7 @@
                 <button class="community-tab" data-community-tab="discover">🤝 Find Farmers</button>
                 <button class="community-tab" data-community-tab="groups">🌿 Crop Groups</button>
                 <button class="community-tab" data-community-tab="messages">💬 Messages</button>
+                <button class="community-tab" data-community-tab="marketplace">🛒 Marketplace</button>
             </div>
             <section id="communityFeedPanel" class="community-panel">
                 <form id="communityPostForm" class="community-compose">
@@ -1037,6 +1038,31 @@
             </section>
             <section id="communityMessagesPanel" class="community-panel hidden">
                 <div class="community-chat-layout"><aside class="community-inbox"><h3>Your connections</h3><div id="communityInboxList"><p class="community-empty">Loading connections...</p></div></aside><section class="community-chat"><div id="communityChatHeader" class="community-chat-header">Choose a connected farmer to chat</div><div id="communityChatMessages" class="community-chat-messages"><p class="community-empty">Your private conversations will appear here.</p></div><form id="communityMessageForm" class="community-message-form"><input id="communityMessageInput" maxlength="4000" placeholder="Write a message..." disabled><button class="community-primary" type="submit" disabled>Send</button></form></section></div>
+            </section>
+            <section id="communityMarketplacePanel" class="community-panel hidden">
+                <div class="community-marketplace-intro"><div><span class="community-eyebrow">🌾 LOCAL FARM TRADE</span><h2>Farmer Marketplace</h2><p>Discover crops, seeds, fertilizers and farm equipment listed by other farmers.</p></div><button type="button" id="marketplaceCreateToggle" class="community-primary">＋ Create listing</button></div>
+                <form id="marketplaceListingForm" class="community-compose hidden">
+                    <h3>Create a marketplace listing</h3>
+                    <div class="marketplace-form-grid">
+                        <label>Item name<input name="title" maxlength="140" minlength="3" required placeholder="e.g. Fresh red onions"></label>
+                        <label>Category<select name="category" required><option value="Crops">Crops</option><option value="Seeds">Seeds</option><option value="Fertilizers">Fertilizers</option><option value="Equipment">Equipment</option><option value="Other">Other</option></select></label>
+                        <label>Quantity<input name="quantity" type="number" min="0.01" step="0.01" required placeholder="e.g. 50"></label>
+                        <label>Unit<input name="unit" maxlength="30" required placeholder="kg, quintal, bags, pieces"></label>
+                        <label>Price (₹)<input name="price" type="number" min="0" step="0.01" required placeholder="Total asking price"></label>
+                        <label class="marketplace-description-field">Description<textarea name="description" minlength="10" maxlength="2000" required placeholder="Describe quality, variety, condition and pickup details..."></textarea></label>
+                    </div>
+                    <p class="community-hint">Your district and state from My Profile will be shown on the listing. Do not include private contact details in the description.</p>
+                    <div class="community-compose-actions"><span id="marketplaceFormStatus" class="community-status" role="status"></span><button type="submit" class="community-primary">Publish listing</button></div>
+                </form>
+                <div class="marketplace-toolbar">
+                    <input id="marketplaceSearch" type="search" placeholder="Search crops, seeds or equipment...">
+                    <select id="marketplaceCategory"><option value="">All categories</option><option>Crops</option><option>Seeds</option><option>Fertilizers</option><option>Equipment</option><option>Other</option></select>
+                    <input id="marketplaceDistrict" type="search" placeholder="Filter by district...">
+                    <button type="button" id="marketplaceSearchButton" class="community-primary">Search</button>
+                    <button type="button" id="marketplaceMyListings" class="community-filter">My listings</button>
+                </div>
+                <div id="marketplaceListingGrid" class="marketplace-listing-grid"><p class="community-empty">Loading marketplace...</p></div>
+                <p class="marketplace-disclaimer">PlantAI only displays farmer listings. Buyers and sellers must verify product quality, quantity, price and delivery terms directly. No payments are processed in this MVP.</p>
             </section>
         </div>
     </main>
