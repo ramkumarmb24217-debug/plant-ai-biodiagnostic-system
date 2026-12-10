@@ -280,3 +280,125 @@ label { color:#52675a; font-weight:650; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior:auto !important; transition:none !important; animation:none !important; }
 }
+
+
+/* Scanner page: explicitly replace legacy dark glass surfaces */
+#scannerPage .hero-banner {
+  background: linear-gradient(120deg, #e3f3e5 0%, #eef7ef 56%, #e9f3ff 100%) !important;
+  background-image: none !important;
+  border: 1px solid #d5e8d8 !important;
+  box-shadow: var(--shadow) !important;
+}
+#scannerPage .hero-glow { display:none !important; }
+#scannerPage .hero-content h1 { color:#1d4931 !important; text-shadow:none !important; }
+#scannerPage .hero-content > p { color:#5c7164 !important; opacity:1 !important; }
+#scannerPage .hero-badge { color:#236b46 !important; background:#fff !important; border:1px solid #d7e9d9 !important; }
+#scannerPage .gradient-text {
+  color:#69a94b !important;
+  background:none !important;
+  -webkit-text-fill-color:#69a94b !important;
+}
+#scannerPage .hero-stats .stat-val { color:#26734b !important; }
+#scannerPage .hero-stats .stat-lbl { color:#6c8174 !important; }
+#scannerPage .hero-stats .stat-divider { background:#cfe2d1 !important; }
+
+#scannerPage .left-col > .glass-card,
+#scannerPage .right-col > .glass-card,
+#scannerPage #resultContainer .glass-card {
+  color:var(--ink) !important;
+  background:#fff !important;
+  background-image:none !important;
+  border:1px solid var(--line) !important;
+  border-radius:20px !important;
+  box-shadow:var(--shadow) !important;
+}
+#scannerPage .card-header h2,
+#scannerPage .result-placeholder h3,
+#scannerPage .result-scanning h3,
+#scannerPage .result-card h2,
+#scannerPage .result-card h3,
+#scannerPage .warning-card h3 {
+  color:var(--ink) !important;
+}
+#scannerPage .result-placeholder,
+#scannerPage .result-scanning {
+  min-height:265px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  padding:34px !important;
+}
+#scannerPage .result-placeholder p,
+#scannerPage .result-scanning p { color:var(--muted) !important; max-width:520px; }
+#scannerPage .placeholder-icon { color:var(--green) !important; }
+#scannerPage .viewport {
+  background:#f7fbf7 !important;
+  border:1px dashed #c5ddc9 !important;
+  border-radius:17px !important;
+}
+#scannerPage .dropzone {
+  background:linear-gradient(180deg,#f7fbf7 0%,#eff7ef 100%) !important;
+  color:var(--ink) !important;
+  border:0 !important;
+}
+#scannerPage .dropzone-title { color:#203d2c !important; }
+#scannerPage .dropzone-sub { color:#6b7e71 !important; }
+#scannerPage .dropzone-icon {
+  background:#e2f1e4 !important;
+  border:1px solid #cfe5d2 !important;
+  color:#26734b !important;
+}
+#scannerPage .samples-label { color:#64796b !important; }
+#scannerPage .samples-section h3 { color:var(--ink) !important; }
+#scannerPage .preview-view { background:#f7fbf7 !important; }
+#scannerPage .preview-view img { display:block; margin:auto; max-height:440px; object-fit:contain; }
+#scannerPage .hud-badge {
+  background:rgba(255,255,255,.94) !important;
+  color:#236b46 !important;
+  border:1px solid #d9eadb !important;
+}
+#scannerPage .camera-view { background:#182b20 !important; border-radius:16px; overflow:hidden; }
+#scannerPage .cam-badge { background:rgba(255,255,255,.92) !important; color:#236b46 !important; }
+#scannerPage .warning-card { background:#fff8e7 !important; border-color:#f0dfb5 !important; }
+#scannerPage .warning-card p { color:#765d2b !important; }
+#scannerPage .result-banner { background:#f2f8f1 !important; border:1px solid #e0ecdf !important; border-radius:15px; }
+#scannerPage .disease-name { color:#203d2c !important; }
+#scannerPage .conf-block { background:#f7faf6 !important; border:1px solid var(--line) !important; border-radius:14px; }
+#scannerPage .conf-header,
+#scannerPage .conf-block span { color:#5d7164 !important; }
+#scannerPage .conf-val { color:#26734b !important; }
+#scannerPage .samples-grid { gap:10px; }
+#scannerPage .samples-grid button,
+#scannerPage .samples-grid .sample-card {
+  border-radius:12px !important;
+  border:1px solid #dfebdf !important;
+  background:#fff !important;
+  color:#355442 !important;
+}
+#scannerPage .samples-grid button:hover,
+#scannerPage .samples-grid .sample-card:hover {
+  border-color:#8dbd96 !important;
+  background:#f1f8f1 !important;
+}
+#scannerPage .btn-camera {
+  background:#fff !important;
+  color:#26734b !important;
+  border-color:#cfe2d1 !important;
+  box-shadow:none !important;
+}
+#scannerPage .btn-camera:hover { background:#edf7ee !important; }
+#scannerPage .btn-analyze { width:100%; }
+#scannerPage .error-banner { margin:0 0 18px; }
+
+@media (max-width: 900px) {
+  #scannerPage .workspace-grid { grid-template-columns:1fr !important; }
+  #scannerPage .left-col, #scannerPage .right-col { width:100%; }
+}
+@media (max-width: 600px) {
+  #scannerPage .hero-banner { border-radius:19px; }
+  #scannerPage .result-placeholder, #scannerPage .result-scanning { min-height:220px; padding:22px !important; }
+  #scannerPage .viewport { min-height:260px; }
+  #scannerPage .dropzone { min-height:260px; padding:18px !important; }
+}
