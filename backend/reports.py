@@ -46,6 +46,16 @@ def generate_diagnosis_pdf(record: DiagnosisHistory) -> BytesIO:
             timezone.utc
         ).strftime("%d-%m-%Y %H:%M:%S UTC")
 
+    # Confidence values may be stored either as a fraction (0.8958)
+    # or already as a percentage (89.58). Normalize both formats so
+    # the PDF never displays an incorrectly multiplied value.
+    confidence_value = float(record.confidence_score or 0.0)
+    confidence_percent = (
+        confidence_value * 100
+        if 0.0 <= confidence_value <= 1.0
+        else confidence_value
+    )
+
     data = [
         ["Diagnostic Detail", "Result"],
         ["Record ID", str(record.id)],
@@ -54,7 +64,7 @@ def generate_diagnosis_pdf(record: DiagnosisHistory) -> BytesIO:
         ["Disease Name", record.disease_name],
         [
             "Confidence",
-            f"{record.confidence_score * 100:.2f}%"
+            f"{confidence_percent:.2f}%"
         ],
         [
             "Diagnostic Status",
