@@ -216,6 +216,12 @@ def update_profile(
             detail="Name must contain 1 to 100 characters."
         )
     current_user.name = name
+    district = str(data.get("district", current_user.district or "")).strip()
+    state = str(data.get("state", current_user.state or "")).strip()
+    if len(district) > 100 or len(state) > 100:
+        raise HTTPException(status_code=400, detail="District and state must be 100 characters or fewer.")
+    current_user.district = district or None
+    current_user.state = state or None
     db.commit()
     db.refresh(current_user)
     return {"message": "Profile updated successfully.", "user": current_user}
