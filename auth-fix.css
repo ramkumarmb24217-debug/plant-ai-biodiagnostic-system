@@ -413,3 +413,120 @@ body:has(#authSection:not(.hidden)) #authSection .auth-card {
     justify-self: stretch !important;
   }
 }
+
+/* FARMER USER MANUAL */
+#manualPage .farmer-manual {
+  width: min(100% - 32px, 1040px);
+  margin: 28px auto 60px;
+  color: #294b35;
+}
+#manualPage .manual-hero {
+  padding: clamp(24px, 4vw, 42px);
+  border: 1px solid #dce9d8;
+  border-radius: 24px;
+  background: linear-gradient(125deg,#eff7e9 0%,#fffdf5 100%);
+  box-shadow: 0 12px 32px rgba(47,83,44,.06);
+}
+#manualPage .manual-eyebrow {
+  display: inline-block;
+  color: #65854e;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .12em;
+}
+#manualPage .manual-hero h1 {
+  margin: 13px 0 10px;
+  color: #244a31;
+  font-size: clamp(28px,4vw,42px);
+  line-height: 1.15;
+}
+#manualPage .manual-hero p {
+  max-width: 720px;
+  color: #657565;
+  font-size: 16px;
+  line-height: 1.7;
+}
+#manualPage .manual-language-tip,
+#manualPage .manual-tip,
+#manualPage .manual-warning {
+  margin-top: 18px;
+  padding: 14px 17px;
+  border-radius: 13px;
+  background: #f0f7e9;
+  border: 1px solid #dce9d1;
+  color: #486343;
+  font-size: 13px;
+  line-height: 1.65;
+}
+#manualPage .manual-section {
+  margin-top: 18px;
+  padding: clamp(20px,3vw,30px);
+  border: 1px solid #e2ebe0;
+  border-radius: 19px;
+  background: #fff;
+  box-shadow: 0 5px 20px rgba(38,75,45,.035);
+}
+#manualPage .manual-section h2,
+#manualPage .manual-safety h2 {
+  margin: 0 0 15px;
+  color: #2c633d;
+  font-size: 19px;
+  line-height: 1.4;
+}
+#manualPage .manual-section ol,
+#manualPage .manual-section ul {
+  margin: 0;
+  padding-left: 23px;
+  color: #526657;
+}
+#manualPage .manual-section li {
+  padding: 5px 0 5px 4px;
+  font-size: 14px;
+  line-height: 1.75;
+}
+#manualPage .manual-section strong { color: #315c3d; }
+#manualPage .manual-warning {
+  background: #fff8e9;
+  border-color: #f0dfb7;
+  color: #725a2e;
+}
+#manualPage .manual-faq details {
+  padding: 14px 0;
+  border-top: 1px solid #edf1e9;
+}
+#manualPage .manual-faq summary {
+  color: #355c3e;
+  font-weight: 750;
+  cursor: pointer;
+  line-height: 1.5;
+}
+#manualPage .manual-faq details p {
+  margin: 9px 0 0;
+  color: #657565;
+  font-size: 14px;
+  line-height: 1.7;
+}
+#manualPage .manual-safety {
+  margin-top: 18px;
+  padding: 24px;
+  border-radius: 19px;
+  background: #f1f7ed;
+  border: 1px solid #dce9d7;
+}
+#manualPage .manual-safety p,
+#manualPage .manual-footer-note {
+  color: #5f725f;
+  font-size: 14px;
+  line-height: 1.75;
+}
+#manualPage .manual-footer-note {
+  padding: 12px 5px;
+  text-align: center;
+}
+@media (max-width: 600px) {
+  #manualPage .farmer-manual { width: min(100% - 22px, 1040px); margin-top: 16px; }
+  #manualPage .manual-section { padding: 19px 17px; }
+  #manualPage .manual-hero { padding: 23px 19px; }
+  #manualPage .manual-section h2 { font-size: 17px; }
+  #manualPage .manual-section li { font-size: 13px; }
+}
