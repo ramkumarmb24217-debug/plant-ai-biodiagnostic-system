@@ -406,7 +406,7 @@ async def predict_plant_disease(
     # Invalid/non-leaf images are never sent to the vision provider.
     # --------------------------------------------------
     if (
-        result.get("status_code") == "LOW_CONFIDENCE"
+        result.get("status_code") in {"LOW_CONFIDENCE", "UNKNOWN_IMAGE"}
         and result.get("is_leaf_detected") is not False
     ):
         fallback = classify_with_llama(
