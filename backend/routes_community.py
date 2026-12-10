@@ -1,4 +1,7 @@
 import os
+import requests
+import statistics
+from datetime import timedelta
 import uuid
 from pathlib import Path
 from datetime import datetime, timezone
@@ -373,3 +376,133 @@ def delete_marketplace_listing(
     listing.is_active = False
     db.commit()
     return {"message": "Listing removed successfully."}
+
+
+# ============================================================
+# AGMARKNET MARKET PRICE INSIGHTS
+# ============================================================
+MANDI_API_BASE = "https://api.dharun.dev/v1/mandi"
+MANDI_API_SOURCE = "Agmarknet via data.gov.in (Government Open Data License - India)"
+
+
+def _fetch_mandi_rows(params):
+    try:
+        response = requests.get(MANDI_API_BASE, params=params, timeout=12)
+        response.raise_for_status()
+        payload = response.json()
+    except requests.RequestException as exc:
+        raise HTTPException(status_code=502, detail="Market price service is temporarily unavailable. Please try again later.") from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=502, detail="Market price service returned an unreadable response.") from exc
+    if isinstance(payload, dict) and payload.get("error"):
+        error = payload["error"]
+        message = error.get("message") if isinstance(error, dict) else str(error)
+        raise HTTPException(status_code=502, detail=message or "Market price service error.")
+    rows = payload.get("data", []) if isinstance(payload, dict) else payload
+    if isinstance(rows, dict):
+        rows = rows.get("records", rows.get("data", []))
+    return rows if isinstance(rows, list) else []
+
+
+def _number_value(row, *keys):
+    for key in keys:
+        value = row.get(key)
+        try:
+            if value not in (None, ""):
+                return float(str(value).replace(",", ""))
+        except (TypeError, ValueError):
+            continue
+    return None
+
+
+def _normalise_mandi_row(row):
+    return {
+        "state": row.get("state") or row.get("State") or "",
+        "district": row.get("district") or row.get("District") or "",
+        "market": row.get("market") or row.get("Market") or row.get("market_name") or "",
+        "commodity": row.get("commodity") or row.get("Commodity") or "",
+        "variety": row.get("variety") or row.get("Variety") or "",
+        "date": row.get("arrival_date") or row.get("date") or row.get("Arrival_Date") or "",
+        "min_price": _number_value(row, "min_price", "Min_Price", "minPrice"),
+        "max_price": _number_value(row, "max_price", "Max_Price", "maxPrice"),
+        "modal_price": _number_value(row, "modal_price", "Modal_Price", "modalPrice"),
+        "unit": "₹ / quintal"
+    }
+
+
+@router.get("/market-insights")
+def get_market_insights(
+    commodity: str = "Tomato",
+    state: str = "",
+    district: str = "",
+    db: Session = Depends(get_db),
+    me: User = Depends(get_current_user)
+):
+    commodity = commodity.strip()[:80]
+    state = (state.strip() or me.state or "Karnataka")[:100]
+    district = (district.strip() or me.district or "")[:100]
+    if not commodity:
+        raise HTTPException(status_code=400, detail="Choose a crop or commodity.")
+    params = {"commodity": commodity, "state": state, "limit": 100}
+    if district:
+        params["district"] = district
+    latest_rows = _fetch_mandi_rows(params)
+    latest = [_normalise_mandi_row(row) for row in latest_rows if isinstance(row, dict)]
+    latest = [row for row in latest if row["modal_price"] is not None]
+    latest.sort(key=lambda row: (row["district"], row["market"]))
+    if not latest:
+        return {
+            "commodity": commodity, "state": state, "district": district,
+            "prices": [], "history": [], "forecast": None,
+            "message": "No recent mandi price records were found for these filters. Try another crop, state or district.",
+            "source": MANDI_API_SOURCE, "unit": "₹ / quintal"
+        }
+
+    # Collect recent reported daily modal prices. Only reported observations are used.
+    today = datetime.now().date()
+    daily = {}
+    for offset in range(14):
+        day = today - timedelta(days=offset)
+        day_params = dict(params)
+        day_params["date"] = day.isoformat()
+        try:
+            rows = _fetch_mandi_rows(day_params)
+        except HTTPException:
+            continue
+        values = []
+        for raw in rows:
+            if not isinstance(raw, dict):
+                continue
+            item = _normalise_mandi_row(raw)
+            if item["modal_price"] is not None:
+                values.append(item["modal_price"])
+        if values:
+            daily[day.isoformat()] = round(statistics.mean(values), 2)
+
+    history = [{"date": date, "average_modal_price": price} for date, price in sorted(daily.items())]
+    forecast = None
+    if len(history) >= 5:
+        # Transparent linear trend estimate; this is not a trained ML model.
+        xs = list(range(len(history)))
+        ys = [point["average_modal_price"] for point in history]
+        x_mean = statistics.mean(xs)
+        y_mean = statistics.mean(ys)
+        denominator = sum((x - x_mean) ** 2 for x in xs)
+        slope = sum((x - x_mean) * (y - y_mean) for x, y in zip(xs, ys)) / denominator if denominator else 0
+        estimate = max(0, y_mean + slope * (len(history) + 6))
+        forecast = {
+            "estimated_modal_price": round(estimate, 2),
+            "trend": "rising" if slope > 0.5 else "falling" if slope < -0.5 else "stable",
+            "daily_change_estimate": round(slope, 2),
+            "observations": len(history),
+            "method": "7-day linear trend estimate from recent reported mandi modal prices",
+            "confidence": "Low — short and potentially incomplete price history"
+        }
+
+    return {
+        "commodity": commodity, "state": state, "district": district,
+        "prices": latest[:100], "history": history, "forecast": forecast,
+        "latest_report_date": max((row["date"] for row in latest if row["date"]), default=""),
+        "message": "" if latest else "No price records available.",
+        "source": MANDI_API_SOURCE, "unit": "₹ / quintal"
+    }
