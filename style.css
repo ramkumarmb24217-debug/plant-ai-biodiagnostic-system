@@ -13166,3 +13166,188 @@ label { color:#52675a; font-weight:650; }
   }
   #profilePage .profile-detail-row strong { text-align: left !important; }
 }
+
+
+/* Instagram-inspired profile experience */
+#profilePage .dashboard-heading { margin-bottom: 26px !important; }
+#profilePage .profile-photo-panel,
+#profilePage > .glass-card.dashboard-panel {
+  background: #fff !important;
+  border: 1px solid #e5eee7 !important;
+  border-radius: 24px !important;
+  box-shadow: 0 14px 38px rgba(27,72,45,.065) !important;
+}
+#profilePage .profile-photo-panel { padding: 30px !important; }
+#profilePage .profile-photo-section {
+  display: grid !important;
+  grid-template-columns: 132px minmax(0,1fr) !important;
+  align-items: center !important;
+  gap: 28px !important;
+}
+#profilePage .profile-avatar-wrapper {
+  width: 124px !important;
+  height: 124px !important;
+  padding: 4px !important;
+  border-radius: 50% !important;
+  background: linear-gradient(135deg,#f7c56b,#34a36b,#52c5b0) !important;
+}
+#profilePage .profile-avatar {
+  width: 116px !important;
+  height: 116px !important;
+  border-radius: 50% !important;
+  object-fit: cover !important;
+  border: 3px solid #fff !important;
+}
+#profilePage .profile-photo-info h2,
+#profilePage .profile-edit-heading h2 {
+  color: #203f2d !important;
+  font-size: 21px !important;
+  font-weight: 800 !important;
+  margin: 0 0 6px !important;
+}
+#profilePage .profile-photo-info > p:not(.profile-photo-hint):not(#profilePhotoStatus),
+#profilePage .profile-edit-heading p {
+  color: #748278 !important;
+  font-size: 14px !important;
+}
+#profilePage .profile-section-kicker {
+  display: inline-block !important;
+  color: #2c8b58 !important;
+  font-size: 10px !important;
+  font-weight: 800 !important;
+  letter-spacing: 1.3px !important;
+  margin: 2px 0 10px !important;
+}
+#profilePage .profile-photo-actions {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 10px !important;
+  margin: 17px 0 8px !important;
+}
+#profilePage .profile-photo-actions button,
+#profilePage .profile-edit-actions button {
+  min-height: 43px !important;
+  border-radius: 12px !important;
+  padding: 10px 18px !important;
+  font-weight: 700 !important;
+}
+#profilePage .profile-photo-hint {
+  color: #89958c !important;
+  font-size: 11px !important;
+}
+#profilePage #profilePhotoStatus {
+  color: #2b8050 !important;
+  font-size: 12px !important;
+  font-weight: 650 !important;
+}
+#profilePage > .glass-card.dashboard-panel {
+  padding: 24px !important;
+}
+#profilePage #profileDetails {
+  display: grid !important;
+  gap: 22px !important;
+}
+#profilePage .profile-account-summary {
+  display: grid !important;
+  grid-template-columns: repeat(2,minmax(0,1fr)) !important;
+  gap: 12px !important;
+}
+#profilePage .profile-detail-row {
+  min-height: 74px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  justify-content: center !important;
+  gap: 7px !important;
+  padding: 15px 18px !important;
+  background: #f7faf7 !important;
+  border: 1px solid #e8efe9 !important;
+  border-radius: 15px !important;
+}
+#profilePage .profile-detail-row span {
+  color: #849087 !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  text-transform: uppercase !important;
+  letter-spacing: .7px !important;
+}
+#profilePage .profile-detail-row strong {
+  color: #244b35 !important;
+  font-size: 14px !important;
+  font-weight: 750 !important;
+  overflow-wrap: anywhere !important;
+}
+#profilePage .profile-edit-card {
+  padding: 24px !important;
+  border: 1px solid #e4eee6 !important;
+  border-radius: 19px !important;
+  background: linear-gradient(145deg,#fbfdfb,#f3f9f4) !important;
+}
+#profilePage .profile-edit-heading {
+  display: flex !important;
+  justify-content: space-between !important;
+  align-items: flex-start !important;
+  gap: 16px !important;
+  margin-bottom: 18px !important;
+}
+#profilePage .profile-edit-icon {
+  display: grid !important;
+  place-items: center !important;
+  width: 42px !important;
+  height: 42px !important;
+  border-radius: 13px !important;
+  color: #28794b !important;
+  background: #e5f4e9 !important;
+  font-size: 22px !important;
+}
+#profilePage .profile-edit-form {
+  display: grid !important;
+  gap: 9px !important;
+  max-width: 620px !important;
+}
+#profilePage .profile-edit-form label {
+  color: #395b46 !important;
+  font-size: 13px !important;
+  font-weight: 750 !important;
+}
+#profilePage .profile-edit-form input {
+  width: 100% !important;
+  min-height: 48px !important;
+  padding: 12px 14px !important;
+  color: #203f2d !important;
+  background: #fff !important;
+  border: 1px solid #dce9df !important;
+  border-radius: 12px !important;
+  outline: none !important;
+}
+#profilePage .profile-edit-form input:focus {
+  border-color: #3b9b65 !important;
+  box-shadow: 0 0 0 3px rgba(59,155,101,.12) !important;
+}
+#profilePage .profile-form-hint {
+  color: #89958c !important;
+  font-size: 11px !important;
+  margin: 0 !important;
+}
+#profilePage .profile-edit-actions {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 12px !important;
+  margin-top: 10px !important;
+}
+#profilePage #profileEditStatus {
+  color: #2b8050 !important;
+  font-size: 12px !important;
+}
+@media(max-width:680px) {
+  #profilePage .profile-photo-panel { padding: 22px !important; }
+  #profilePage .profile-photo-section {
+    grid-template-columns: 1fr !important;
+    justify-items: start !important;
+    gap: 17px !important;
+  }
+  #profilePage .profile-account-summary { grid-template-columns: 1fr !important; }
+  #profilePage .profile-edit-card { padding: 18px !important; }
+  #profilePage .profile-edit-actions { align-items: flex-start !important; flex-direction: column !important; }
+}
