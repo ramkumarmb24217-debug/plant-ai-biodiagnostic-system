@@ -3150,7 +3150,11 @@ if (chatMicButton) {
 
 function formatChatResponse(content, container) {
 
-    const lines = String(content || "").split(/\r?\n/);
+    // Some local LLM responses place numbered steps on one long line.
+    // Split those markers before parsing so lists render as readable HTML.
+    const normalizedContent = String(content || "")
+        .replace(/\\s+(?=\\d+[.)]\\s+(?:\\*\\*|[A-Z]))/g, "\\n");
+    const lines = normalizedContent.split(/\\r?\\n/);
     let currentList = null;
     let currentListType = null;
 
