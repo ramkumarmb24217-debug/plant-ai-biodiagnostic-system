@@ -43,3 +43,5 @@ gradcam_result.jpg
 *.bak
 *.code-workspace
 backend/tracker_uploads/
+# User profile photo uploads
+backend/profile_uploads/
