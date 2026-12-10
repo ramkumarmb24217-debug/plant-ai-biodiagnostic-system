@@ -1008,6 +1008,7 @@
             <div class="community-tabs">
                 <button class="community-tab active" data-community-tab="feed">📰 Feed</button>
                 <button class="community-tab" data-community-tab="discover">🤝 Find Farmers</button>
+                <button class="community-tab" data-community-tab="groups">🌿 Crop Groups</button>
                 <button class="community-tab" data-community-tab="messages">💬 Messages</button>
             </div>
             <section id="communityFeedPanel" class="community-panel">
@@ -1024,6 +1025,15 @@
                 <div class="community-search"><input id="communityFarmerSearch" type="search" placeholder="Search farmers by name..."><button id="communitySearchButton" class="community-primary" type="button">Search</button></div>
                 <p class="community-hint">Follow a farmer. When you follow each other, you become connected and can start a private chat.</p>
                 <div id="communityFarmerList" class="community-people-list"></div>
+            </section>
+            <section id="communityGroupsPanel" class="community-panel hidden">
+                <div class="community-groups-intro"><h2>Find your crop community</h2><p>Join a group to discuss cultivation, crop health and practical farming experiences.</p></div>
+                <div id="communityGroupGrid" class="community-group-grid"><p class="community-empty">Loading crop groups...</p></div>
+                <section id="communityGroupRoom" class="community-group-room hidden">
+                    <div class="community-group-room-head"><button type="button" id="communityBackToGroups" class="community-back-button">← All groups</button><div><h2 id="communityGroupRoomTitle">Crop group</h2><p id="communityGroupRoomDescription"></p></div></div>
+                    <form id="communityGroupPostForm" class="community-compose"><label for="communityGroupPostText">Start a discussion</label><textarea id="communityGroupPostText" maxlength="2000" placeholder="Ask a question or share a farming tip..." required></textarea><div class="community-compose-actions"><button type="submit" class="community-primary">Post to group</button><span id="communityGroupPostStatus" class="community-status"></span></div></form>
+                    <div id="communityGroupPosts" class="community-group-posts"></div>
+                </section>
             </section>
             <section id="communityMessagesPanel" class="community-panel hidden">
                 <div class="community-chat-layout"><aside class="community-inbox"><h3>Your connections</h3><div id="communityInboxList"><p class="community-empty">Loading connections...</p></div></aside><section class="community-chat"><div id="communityChatHeader" class="community-chat-header">Choose a connected farmer to chat</div><div id="communityChatMessages" class="community-chat-messages"><p class="community-empty">Your private conversations will appear here.</p></div><form id="communityMessageForm" class="community-message-form"><input id="communityMessageInput" maxlength="4000" placeholder="Write a message..." disabled><button class="community-primary" type="submit" disabled>Send</button></form></section></div>
