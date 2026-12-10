@@ -1,0 +1,197 @@
+import os
+import uuid
+from pathlib import Path
+from datetime import datetime, timezone
+from fastapi import APIRouter, Depends, HTTPException, UploadFile, File, Form
+from fastapi.responses import FileResponse
+from pydantic import BaseModel, Field
+from sqlalchemy.orm import Session
+from sqlalchemy import or_, desc, func
+from backend.database import get_db
+from backend.dependencies import get_current_user
+from backend.models import (
+    User, FarmerFollow, CommunityPost, CommunityPostLike,
+    CommunityPostComment, FarmerMessage
+)
+
+router = APIRouter(prefix="/community", tags=["Farmer Community"])
+MEDIA_DIR = Path(__file__).resolve().parent / "uploads" / "community"
+ALLOWED_TYPES = {"image/jpeg": ".jpg", "image/png": ".png", "image/webp": ".webp"}
+MAX_IMAGE_BYTES = 8 * 1024 * 1024
+
+class PostText(BaseModel):
+    content: str = Field(min_length=1, max_length=2000)
+
+class CommentText(BaseModel):
+    content: str = Field(min_length=1, max_length=1200)
+
+class MessageText(BaseModel):
+    content: str = Field(min_length=1, max_length=4000)
+
+def _mutual_connection(db: Session, a: int, b: int) -> bool:
+    if a == b:
+        return False
+    ab = db.query(FarmerFollow.id).filter_by(follower_id=a, following_id=b).first()
+    ba = db.query(FarmerFollow.id).filter_by(follower_id=b, following_id=a).first()
+    return bool(ab and ba)
+
+def _post_data(db: Session, post: CommunityPost, viewer_id: int):
+    author = db.query(User).filter(User.id == post.user_id).first()
+    likes = db.query(CommunityPostLike).filter_by(post_id=post.id).count()
+    comments = db.query(CommunityPostComment).filter_by(post_id=post.id).order_by(CommunityPostComment.created_at.desc()).limit(3).all()
+    comment_data = []
+    for comment in reversed(comments):
+        user = db.query(User).filter(User.id == comment.user_id).first()
+        comment_data.append({"id": comment.id, "user_id": comment.user_id, "author": user.name if user else "Farmer", "content": comment.content, "created_at": comment.created_at.isoformat()})
+    liked = db.query(CommunityPostLike.id).filter_by(post_id=post.id, user_id=viewer_id).first() is not None
+    return {
+        "id": post.id, "user_id": post.user_id,
+        "author": author.name if author else "Farmer",
+        "profile_photo": author.profile_photo if author else None,
+        "content": post.content, "image_url": f"/community/media/{post.image_path}" if post.image_path else None,
+        "created_at": post.created_at.isoformat(),
+        "likes_count": likes, "comments_count": db.query(CommunityPostComment).filter_by(post_id=post.id).count(),
+        "liked_by_me": liked, "comments": comment_data
+    }
+
+@router.get("/feed")
+def get_feed(scope: str = "all", db: Session = Depends(get_db), me: User = Depends(get_current_user)):
+    query = db.query(CommunityPost)
+    if scope == "following":
+        ids = [row.following_id for row in db.query(FarmerFollow).filter_by(follower_id=me.id).all()]
+        ids.append(me.id)
+        query = query.filter(CommunityPost.user_id.in_(ids))
+    posts = query.order_by(CommunityPost.created_at.desc()).limit(60).all()
+    return {"posts": [_post_data(db, post, me.id) for post in posts]}
+
+@router.post("/posts")
+def create_post(data: PostText, db: Session = Depends(get_db), me: User = Depends(get_current_user)):
+    content = data.content.strip()
+    if not content:
+        raise HTTPException(status_code=400, detail="Write something before posting.")
+    post = CommunityPost(user_id=me.id, content=content)
+    db.add(post); db.commit(); db.refresh(post)
+    return _post_data(db, post, me.id)
+
+@router.post("/posts/photo")
+async def create_photo_post(caption: str = Form(""), file: UploadFile = File(...), db: Session = Depends(get_db), me: User = Depends(get_current_user)):
+    if file.content_type not in ALLOWED_TYPES:
+        raise HTTPException(status_code=400, detail="Use a JPG, PNG or WEBP photo.")
+    data = await file.read(MAX_IMAGE_BYTES + 1)
+    if not data or len(data) > MAX_IMAGE_BYTES:
+        raise HTTPException(status_code=413, detail="Photo must be between 1 byte and 8 MB.")
+    try:
+        from PIL import Image
+        from io import BytesIO
+        image = Image.open(BytesIO(data)); image.verify()
+    except Exception:
+        raise HTTPException(status_code=400, detail="This is not a valid image file.")
+    caption = caption.strip()
+    if len(caption) > 2000:
+        raise HTTPException(status_code=400, detail="Caption is too long.")
+    MEDIA_DIR.mkdir(parents=True, exist_ok=True)
+    filename = uuid.uuid4().hex + ALLOWED_TYPES[file.content_type]
+    (MEDIA_DIR / filename).write_bytes(data)
+    post = CommunityPost(user_id=me.id, content=caption or "Shared a crop photo.", image_path=filename)
+    db.add(post); db.commit(); db.refresh(post)
+    return _post_data(db, post, me.id)
+
+@router.get("/media/{filename}")
+def community_media(filename: str):
+    safe = os.path.basename(filename)
+    path = MEDIA_DIR / safe
+    if not path.is_file():
+        raise HTTPException(status_code=404, detail="Photo not found.")
+    return FileResponse(path)
+
+@router.post("/posts/{post_id}/like")
+def toggle_like(post_id: int, db: Session = Depends(get_db), me: User = Depends(get_current_user)):
+    post = db.query(CommunityPost).filter_by(id=post_id).first()
+    if not post: raise HTTPException(status_code=404, detail="Post not found.")
+    like = db.query(CommunityPostLike).filter_by(post_id=post_id, user_id=me.id).first()
+    if like: db.delete(like); liked = False
+    else: db.add(CommunityPostLike(post_id=post_id, user_id=me.id)); liked = True
+    db.commit()
+    count = db.query(CommunityPostLike).filter_by(post_id=post_id).count()
+    return {"liked": liked, "likes_count": count}
+
+@router.post("/posts/{post_id}/comments")
+def add_comment(post_id: int, data: CommentText, db: Session = Depends(get_db), me: User = Depends(get_current_user)):
+    if not db.query(CommunityPost.id).filter_by(id=post_id).first():
+        raise HTTPException(status_code=404, detail="Post not found.")
+    comment = CommunityPostComment(post_id=post_id, user_id=me.id, content=data.content.strip())
+    db.add(comment); db.commit(); db.refresh(comment)
+    return {"id": comment.id, "author": me.name, "content": comment.content, "created_at": comment.created_at.isoformat()}
+
+@router.get("/farmers")
+def find_farmers(q: str = "", db: Session = Depends(get_db), me: User = Depends(get_current_user)):
+    query = db.query(User).filter(User.id != me.id)
+    if q.strip():
+        term = "%" + q.strip()[:80] + "%"
+        query = query.filter(User.name.ilike(term))
+    users = query.order_by(User.name.asc()).limit(50).all()
+    results = []
+    for user in users:
+        following = db.query(FarmerFollow.id).filter_by(follower_id=me.id, following_id=user.id).first() is not None
+        follows_me = db.query(FarmerFollow.id).filter_by(follower_id=user.id, following_id=me.id).first() is not None
+        results.append({"id": user.id, "name": user.name, "profile_photo": user.profile_photo, "following": following, "follows_me": follows_me, "connected": following and follows_me})
+    return {"farmers": results}
+
+@router.post("/farmers/{farmer_id}/follow")
+def toggle_follow(farmer_id: int, db: Session = Depends(get_db), me: User = Depends(get_current_user)):
+    if farmer_id == me.id: raise HTTPException(status_code=400, detail="You cannot follow your own account.")
+    target = db.query(User).filter_by(id=farmer_id).first()
+    if not target: raise HTTPException(status_code=404, detail="Farmer not found.")
+    follow = db.query(FarmerFollow).filter_by(follower_id=me.id, following_id=farmer_id).first()
+    if follow: db.delete(follow); following = False
+    else: db.add(FarmerFollow(follower_id=me.id, following_id=farmer_id)); following = True
+    db.commit()
+    follows_me = db.query(FarmerFollow.id).filter_by(follower_id=farmer_id, following_id=me.id).first() is not None
+    return {"following": following, "connected": following and follows_me}
+
+@router.get("/connections")
+def get_connections(db: Session = Depends(get_db), me: User = Depends(get_current_user)):
+    ids = [row.following_id for row in db.query(FarmerFollow).filter_by(follower_id=me.id).all()]
+    connections = []
+    for farmer_id in ids:
+        if _mutual_connection(db, me.id, farmer_id):
+            user = db.query(User).filter_by(id=farmer_id).first()
+            if user: connections.append({"id": user.id, "name": user.name, "profile_photo": user.profile_photo})
+    return {"connections": connections}
+
+@router.get("/messages/inbox")
+def get_inbox(db: Session = Depends(get_db), me: User = Depends(get_current_user)):
+    messages = db.query(FarmerMessage).filter(or_(FarmerMessage.sender_id == me.id, FarmerMessage.recipient_id == me.id)).order_by(FarmerMessage.created_at.desc()).limit(300).all()
+    latest = {}
+    for msg in messages:
+        peer_id = msg.recipient_id if msg.sender_id == me.id else msg.sender_id
+        if peer_id not in latest: latest[peer_id] = msg
+    inbox = []
+    for peer_id, msg in latest.items():
+        peer = db.query(User).filter_by(id=peer_id).first()
+        if peer and _mutual_connection(db, me.id, peer_id):
+            inbox.append({"id": peer.id, "name": peer.name, "profile_photo": peer.profile_photo, "last_message": msg.content, "created_at": msg.created_at.isoformat(), "is_mine": msg.sender_id == me.id})
+    return {"conversations": inbox}
+
+@router.get("/messages/{farmer_id}")
+def get_messages(farmer_id: int, db: Session = Depends(get_db), me: User = Depends(get_current_user)):
+    if not _mutual_connection(db, me.id, farmer_id):
+        raise HTTPException(status_code=403, detail="You can chat after you both follow each other.")
+    messages = db.query(FarmerMessage).filter(or_(
+        (FarmerMessage.sender_id == me.id) & (FarmerMessage.recipient_id == farmer_id),
+        (FarmerMessage.sender_id == farmer_id) & (FarmerMessage.recipient_id == me.id)
+    )).order_by(FarmerMessage.created_at.asc()).limit(250).all()
+    for msg in messages:
+        if msg.recipient_id == me.id and msg.read_at is None: msg.read_at = datetime.now(timezone.utc)
+    db.commit()
+    return {"messages": [{"id": m.id, "sender_id": m.sender_id, "recipient_id": m.recipient_id, "content": m.content, "created_at": m.created_at.isoformat()} for m in messages]}
+
+@router.post("/messages/{farmer_id}")
+def send_message(farmer_id: int, data: MessageText, db: Session = Depends(get_db), me: User = Depends(get_current_user)):
+    if not _mutual_connection(db, me.id, farmer_id):
+        raise HTTPException(status_code=403, detail="You can chat after you both follow each other.")
+    content = data.content.strip()
+    if not content: raise HTTPException(status_code=400, detail="Message cannot be empty.")
+    msg = FarmerMessage(sender_id=me.id, recipient_id=farmer_id, content=content)
+    db.add(msg); db.commit(); db.refresh(msg)
+    return {"id": msg.id, "sender_id": msg.sender_id, "recipient_id": msg.recipient_id, "content": msg.content, "created_at": msg.created_at.isoformat()}
