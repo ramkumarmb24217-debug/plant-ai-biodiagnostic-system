@@ -11921,3 +11921,85 @@ label { color:#52675a; font-weight:650; }
   filter:none !important;
   text-shadow:none !important;
 }
+
+
+/* PlantAI diagnosis result: readable light cards; preserve dark Grad-CAM viewer */
+#scannerPage #resultContainer #highConfCard {
+  background:#ffffff !important;
+  background-image:none !important;
+  color:#20352a !important;
+  border:1px solid #e2ebe2 !important;
+  border-radius:20px !important;
+  box-shadow:0 12px 32px rgba(36,76,49,.07) !important;
+}
+#scannerPage #highConfCard .result-banner,
+#scannerPage #highConfCard .conf-block,
+#scannerPage #highConfCard .desc-block,
+#scannerPage #highConfCard .info-col,
+#scannerPage #highConfCard .treatment-card {
+  background:#f7fbf6 !important;
+  background-image:none !important;
+  color:#294333 !important;
+  border:1px solid #e1ebe1 !important;
+  border-radius:15px !important;
+  box-shadow:none !important;
+}
+#scannerPage #highConfCard .result-banner {
+  background:#edf7ee !important;
+  border-color:#d9eadb !important;
+}
+#scannerPage #highConfCard .disease-name,
+#scannerPage #highConfCard h2,
+#scannerPage #highConfCard h3,
+#scannerPage #highConfCard h4 {
+  color:#203d2c !important;
+  opacity:1 !important;
+}
+#scannerPage #highConfCard p,
+#scannerPage #highConfCard li,
+#scannerPage #highConfCard .conf-header,
+#scannerPage #highConfCard .top3-label,
+#scannerPage #highConfCard .img-label {
+  color:#5c7164 !important;
+  opacity:1 !important;
+}
+#scannerPage #highConfCard .conf-val { color:#26734b !important; }
+#scannerPage #highConfCard .top3-block { border-top:1px solid #e2ebe2 !important; }
+#scannerPage #highConfCard #top3List > *,
+#scannerPage #highConfCard .top3-item {
+  background:#edf4ee !important;
+  color:#385744 !important;
+  border:1px solid #dfe9df !important;
+  border-radius:10px !important;
+}
+#scannerPage #highConfCard .tag-plant,
+#scannerPage #highConfCard .tag-latency,
+#scannerPage #highConfCard .status-chip,
+#scannerPage #highConfCard .severity-chip {
+  color:#26734b !important;
+  background:#e4f3e7 !important;
+  border:1px solid #cfe6d3 !important;
+}
+#scannerPage #highConfCard .treatment-card.organic {
+  background:#edf7ee !important;
+  border-color:#d5e9d8 !important;
+}
+#scannerPage #highConfCard .treatment-card.chemical {
+  background:#fff7e8 !important;
+  border-color:#f0e2c2 !important;
+}
+#scannerPage #highConfCard .treatment-card.chemical h4 { color:#815c20 !important; }
+#scannerPage #highConfCard .gradcam-block {
+  background:#172b20 !important;
+  color:#edf4e8 !important;
+  border:1px solid #294b34 !important;
+  border-radius:16px !important;
+}
+#scannerPage #highConfCard .gradcam-block h4,
+#scannerPage #highConfCard .gradcam-block span { color:#dcebdd !important; }
+#scannerPage #highConfCard .gradcam-block .img-frame { background:#102016 !important; }
+#scannerPage #lowConfCard {
+  background:#fff8e7 !important;
+  color:#765d2b !important;
+  border:1px solid #f0dfb5 !important;
+}
