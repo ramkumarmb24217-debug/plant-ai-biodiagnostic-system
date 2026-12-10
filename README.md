@@ -88,33 +88,3 @@ LLAMA_MODEL=meta-llama/llama-4-scout-17b-16e-instruct
 If `LLAMA_API_KEY` is absent, the normal CNN flow still works and the second-opinion panel explains that the fallback is not configured. The API key is read only by the backend; never place it in `app.js`, HTML, or browser storage.
 
 **Important:** Llama output is a visual suggestion, not a confirmed plant pathology diagnosis. The current fallback is triggered by low CNN confidence; it cannot guarantee detection of every out-of-training disease, especially if the CNN is confidently wrong. Confirm uncertain cases with a local agricultural expert before treatment.
-
-
-## PlantAI AgriMap — Phase 1
-
-AgriMap adds a full-page Google Maps workspace for optional browser geolocation, manual map-area selection, agricultural service discovery, place markers and Google Maps directions.
-
-### Google Maps setup
-
-1. Create or select a Google Cloud project and enable billing as required by Google Maps Platform.
-2. Enable **Maps JavaScript API**, **Places API (New)** and **Geocoding API**.
-3. Create a browser API key. Restrict it by HTTP referrer (for local development, add the exact `http://127.0.0.1:8000/*` and/or `http://localhost:8000/*` origin you use) and restrict API access to only the APIs enabled above.
-4. Add this to the project-root `.env`:
-
-```env
-GOOGLE_MAPS_API_KEY=your_restricted_browser_maps_key
-```
-
-5. Restart FastAPI, sign in and open **AgriMap** from the navigation.
-
-The browser key is necessarily visible to Maps JavaScript. Protect it with HTTP-referrer and API restrictions; do not use a server-only secret as a browser key. Without a key, AgriMap displays setup instructions and the rest of PlantAI continues working.
-
-### Phase 1 scope and limitations
-
-- Full-page interactive Google Map with map controls.
-- Optional current location using browser permission.
-- Manual town/district/address geocoding to set the search area.
-- Text search for KVKs, soil-testing labs, agriculture offices, agricultural universities, nurseries, irrigation suppliers and other places.
-- Result markers, place cards and Google Maps directions links.
-
-Nearby place data is supplied by Google Places. It is not a verified government directory; farmers should confirm services and availability before travelling. Weather-linked crop risk and AI-generated local advisory are planned for a later phase and are not included in Phase 1.
