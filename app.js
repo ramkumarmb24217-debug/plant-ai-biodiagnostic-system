@@ -4981,7 +4981,7 @@ function communityDate(value) {
 
 function setCommunityTab(tab) {
     document.querySelectorAll("[data-community-tab]").forEach(b => b.classList.toggle("active", b.dataset.communityTab === tab));
-    ["feed", "discover", "groups", "messages", "marketplace"].forEach(name => {
+    ["feed", "discover", "groups", "messages", "marketplace", "market-insights"].forEach(name => {
         const panel = communityNode("community" + name.charAt(0).toUpperCase() + name.slice(1) + "Panel");
         if (panel) panel.classList.toggle("hidden", name !== tab);
     });
@@ -4990,6 +4990,7 @@ function setCommunityTab(tab) {
     if (tab === "groups") loadFarmerGroups();
     if (tab === "messages") loadCommunityInbox();
     if (tab === "marketplace") loadMarketplaceListings();
+    if (tab === "market-insights") loadMarketInsights();
 }
 
 async function loadCommunityFeed() {
@@ -5366,4 +5367,88 @@ document.addEventListener("click", async event => {
             follow.disabled = false;
         }
     }
+});
+
+
+// ============================================================
+// MARKET INSIGHTS: live mandi reports and transparent trend estimate
+// ============================================================
+function marketRupees(value) {
+    return "₹" + Number(value || 0).toLocaleString("en-IN", { maximumFractionDigits: 2 });
+}
+
+async function loadMarketInsights() {
+    const status = communityNode("marketInsightsStatus");
+    const rows = communityNode("marketPriceRows");
+    if (!status || !rows) return;
+    const commodity = communityNode("marketCommodity")?.value.trim() || "Tomato";
+    const state = communityNode("marketState")?.value.trim() || "";
+    const district = communityNode("marketInsightDistrict")?.value.trim() || "";
+    status.textContent = "Fetching reported mandi prices. This may take a few seconds...";
+    rows.innerHTML = '<tr><td colspan="6">Loading reported market data...</td></tr>';
+    communityNode("marketInsightsSummary").innerHTML = "";
+    communityNode("marketTrendChart").innerHTML = '<p class="community-empty">Preparing recent price trend...</p>';
+    communityNode("marketForecastCard").innerHTML = '<p class="community-empty">Checking whether enough reported data is available...</p>';
+    try {
+        const params = new URLSearchParams({ commodity, state, district });
+        const response = await authenticatedFetch("/community/market-insights?" + params.toString());
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.detail || "Could not load mandi prices.");
+        if (!data.prices.length) {
+            status.textContent = data.message || "No recent prices found. Try another crop or district.";
+            rows.innerHTML = '<tr><td colspan="6">No reported market prices for these filters.</td></tr>';
+            communityNode("marketLatestDate").textContent = "";
+            communityNode("marketTrendChart").innerHTML = '<p class="community-empty">No historical observations available.</p>';
+            communityNode("marketForecastCard").innerHTML = '<p class="community-empty">No estimate can be calculated without sufficient reported data.</p>';
+            return;
+        }
+        const values = data.prices.map(item => Number(item.modal_price)).filter(Number.isFinite);
+        const average = values.reduce((sum, value) => sum + value, 0) / values.length;
+        const low = Math.min(...values);
+        const high = Math.max(...values);
+        communityNode("marketInsightsSummary").innerHTML = `
+            <article class="market-summary-card"><span>MARKETS REPORTING</span><strong>${data.prices.length}</strong><small>Available records</small></article>
+            <article class="market-summary-card"><span>AVERAGE MODAL PRICE</span><strong>${marketRupees(average)}</strong><small>Per quintal</small></article>
+            <article class="market-summary-card"><span>LOWEST MODAL PRICE</span><strong>${marketRupees(low)}</strong><small>Among returned markets</small></article>
+            <article class="market-summary-card"><span>HIGHEST MODAL PRICE</span><strong>${marketRupees(high)}</strong><small>Among returned markets</small></article>`;
+        communityNode("marketLatestDate").textContent = data.latest_report_date ? "Latest report: " + communityEscapeHtml(data.latest_report_date) : "";
+        rows.innerHTML = data.prices.map(item => `
+            <tr><td>${communityEscapeHtml(item.market || "—")}</td><td>${communityEscapeHtml(item.district || "—")}</td>
+            <td>${item.min_price == null ? "—" : marketRupees(item.min_price)}</td>
+            <td><strong>${marketRupees(item.modal_price)}</strong></td>
+            <td>${item.max_price == null ? "—" : marketRupees(item.max_price)}</td>
+            <td>${communityEscapeHtml(item.date || "—")}</td></tr>`).join("");
+        if (data.history && data.history.length) {
+            const max = Math.max(...data.history.map(point => Number(point.average_modal_price)), 1);
+            communityNode("marketTrendChart").innerHTML = data.history.map(point => {
+                const amount = Number(point.average_modal_price);
+                const width = Math.max(3, amount / max * 100);
+                return `<div class="market-trend-row"><span>${communityEscapeHtml(point.date.slice(5))}</span><div class="market-trend-track"><i style="width:${width}%"></i></div><strong>${marketRupees(amount)}</strong></div>`;
+            }).join("");
+        } else {
+            communityNode("marketTrendChart").innerHTML = '<p class="community-empty">Historical daily reports are not available for this selection.</p>';
+        }
+        if (data.forecast) {
+            const trendLabel = data.forecast.trend === "rising" ? "Rising trend ↗" : data.forecast.trend === "falling" ? "Falling trend ↘" : "Mostly stable →";
+            communityNode("marketForecastCard").innerHTML = `
+                <span class="market-forecast-trend">${trendLabel}</span>
+                <strong class="market-forecast-price">${marketRupees(data.forecast.estimated_modal_price)}</strong>
+                <small>Estimated modal price per quintal in about 7 days</small>
+                <p>${communityEscapeHtml(data.forecast.method)}. Based on ${Number(data.forecast.observations)} reported daily observations.</p>
+                <p class="market-forecast-warning">${communityEscapeHtml(data.forecast.confidence)}. This is not a guaranteed market price.</p>`;
+        } else {
+            communityNode("marketForecastCard").innerHTML = '<p class="community-empty">Not enough recent daily reports to calculate a trend estimate. At least five reported days are required.</p>';
+        }
+        status.textContent = "Loaded " + data.prices.length + " reported mandi records for " + data.commodity + ".";
+    } catch (error) {
+        status.textContent = error.message;
+        rows.innerHTML = '<tr><td colspan="6">Market price service could not be reached.</td></tr>';
+        communityNode("marketTrendChart").innerHTML = '<p class="community-empty">Try again later.</p>';
+        communityNode("marketForecastCard").innerHTML = '<p class="community-empty">Estimate unavailable while market data is offline.</p>';
+    }
+}
+
+communityNode("marketInsightsForm")?.addEventListener("submit", event => {
+    event.preventDefault();
+    loadMarketInsights();
 });
