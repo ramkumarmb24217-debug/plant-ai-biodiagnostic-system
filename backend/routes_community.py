@@ -12,7 +12,8 @@ from backend.dependencies import get_current_user
 from backend.models import (
     User, FarmerFollow, CommunityPost, CommunityPostLike,
     CommunityPostComment, FarmerMessage,
-    FarmerGroup, FarmerGroupMembership, FarmerGroupPost
+    FarmerGroup, FarmerGroupMembership, FarmerGroupPost,
+    FarmerMarketplaceListing
 )
 
 router = APIRouter(prefix="/community", tags=["Farmer Community"])
@@ -28,6 +29,14 @@ class CommentText(BaseModel):
 
 class MessageText(BaseModel):
     content: str = Field(min_length=1, max_length=4000)
+
+class MarketplaceListingCreate(BaseModel):
+    title: str = Field(min_length=3, max_length=140)
+    category: str = Field(min_length=1, max_length=40)
+    description: str = Field(min_length=10, max_length=2000)
+    quantity: float = Field(gt=0, le=100000000)
+    unit: str = Field(min_length=1, max_length=30)
+    price: float = Field(ge=0, le=1000000000)
 
 def _mutual_connection(db: Session, a: int, b: int) -> bool:
     if a == b:
@@ -287,3 +296,80 @@ def create_group_post(group_id: int, data: PostText, db: Session = Depends(get_d
     db.commit()
     db.refresh(post)
     return {"id": post.id, "content": post.content, "author": me.name, "created_at": post.created_at.isoformat()}
+
+
+# ============================================================
+# FARMER MARKETPLACE: listings and seller discovery
+# ============================================================
+MARKETPLACE_CATEGORIES = {"Crops", "Seeds", "Fertilizers", "Equipment", "Other"}
+
+
+def _marketplace_listing_data(db: Session, listing: FarmerMarketplaceListing, viewer_id: int):
+    seller = db.query(User).filter_by(id=listing.user_id).first()
+    following = db.query(FarmerFollow.id).filter_by(follower_id=viewer_id, following_id=listing.user_id).first() is not None
+    follows_me = db.query(FarmerFollow.id).filter_by(follower_id=listing.user_id, following_id=viewer_id).first() is not None
+    return {
+        "id": listing.id, "title": listing.title, "category": listing.category,
+        "description": listing.description, "quantity": listing.quantity,
+        "unit": listing.unit, "price": listing.price,
+        "district": listing.district, "state": listing.state,
+        "seller_id": listing.user_id, "seller_name": seller.name if seller else "Farmer",
+        "seller_photo": seller.profile_photo if seller else None,
+        "following": following, "connected": following and follows_me,
+        "is_mine": listing.user_id == viewer_id,
+        "created_at": listing.created_at.isoformat()
+    }
+
+
+@router.get("/marketplace/listings")
+def list_marketplace_listings(
+    q: str = "", category: str = "", district: str = "", mine: bool = False,
+    db: Session = Depends(get_db), me: User = Depends(get_current_user)
+):
+    query = db.query(FarmerMarketplaceListing).filter(FarmerMarketplaceListing.is_active.is_(True))
+    if mine:
+        query = query.filter(FarmerMarketplaceListing.user_id == me.id)
+    if q.strip():
+        term = "%" + q.strip()[:100] + "%"
+        query = query.filter(or_(FarmerMarketplaceListing.title.ilike(term), FarmerMarketplaceListing.description.ilike(term)))
+    if category.strip() and category.strip() in MARKETPLACE_CATEGORIES:
+        query = query.filter(FarmerMarketplaceListing.category == category.strip())
+    if district.strip():
+        query = query.filter(FarmerMarketplaceListing.district.ilike("%" + district.strip()[:100] + "%"))
+    listings = query.order_by(FarmerMarketplaceListing.created_at.desc()).limit(100).all()
+    return {"listings": [_marketplace_listing_data(db, item, me.id) for item in listings]}
+
+
+@router.post("/marketplace/listings")
+def create_marketplace_listing(
+    data: MarketplaceListingCreate, db: Session = Depends(get_db), me: User = Depends(get_current_user)
+):
+    category = data.category.strip()
+    if category not in MARKETPLACE_CATEGORIES:
+        raise HTTPException(status_code=400, detail="Choose a valid marketplace category.")
+    title = data.title.strip()
+    description = data.description.strip()
+    unit = data.unit.strip()
+    if not title or not description or not unit:
+        raise HTTPException(status_code=400, detail="Complete all listing fields.")
+    listing = FarmerMarketplaceListing(
+        user_id=me.id, title=title, category=category, description=description,
+        quantity=data.quantity, unit=unit, price=data.price,
+        district=me.district, state=me.state
+    )
+    db.add(listing)
+    db.commit()
+    db.refresh(listing)
+    return _marketplace_listing_data(db, listing, me.id)
+
+
+@router.delete("/marketplace/listings/{listing_id}")
+def delete_marketplace_listing(
+    listing_id: int, db: Session = Depends(get_db), me: User = Depends(get_current_user)
+):
+    listing = db.query(FarmerMarketplaceListing).filter_by(id=listing_id, user_id=me.id).first()
+    if not listing:
+        raise HTTPException(status_code=404, detail="Your listing was not found.")
+    listing.is_active = False
+    db.commit()
+    return {"message": "Listing removed successfully."}
