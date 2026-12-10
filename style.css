@@ -12003,3 +12003,41 @@ label { color:#52675a; font-weight:650; }
   color:#765d2b !important;
   border:1px solid #f0dfb5 !important;
 }
+
+
+/* Fix nested legacy charcoal text wells inside diagnosis details */
+#scannerPage #highConfCard .desc-block p,
+#scannerPage #highConfCard .info-list,
+#scannerPage #highConfCard .info-list li {
+  background:#eef6ef !important;
+  background-image:none !important;
+  color:#4d6556 !important;
+  border:1px solid #dfeade !important;
+  box-shadow:none !important;
+  opacity:1 !important;
+  text-shadow:none !important;
+}
+#scannerPage #highConfCard .desc-block p {
+  padding:14px 16px !important;
+  border-radius:11px !important;
+  line-height:1.7 !important;
+}
+#scannerPage #highConfCard .info-list {
+  padding:13px 15px !important;
+  border-radius:11px !important;
+  gap:9px !important;
+}
+#scannerPage #highConfCard .info-list li {
+  border:0 !important;
+  background:transparent !important;
+  padding:0 !important;
+  color:#4d6556 !important;
+  line-height:1.65 !important;
+}
+#scannerPage #highConfCard .info-list li::before {
+  background:#6b9d73 !important;
+}
+#scannerPage #highConfCard .desc-block h4,
+#scannerPage #highConfCard .info-col h4 {
+  color:#294d36 !important;
+}
