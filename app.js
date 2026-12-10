@@ -3154,6 +3154,10 @@ function formatChatResponse(content, container) {
     // Split those markers before parsing so lists render as readable HTML.
     const normalizedContent = String(content || "")
         .replace(/\\s+(?=\\d+[.)]\\s+(?:\\*\\*|[A-Z]))/g, "\\n");
+    // Normalize compact LLM output into separate paragraphs/list items.
+    const normalizedContent = String(content || "")
+        .replace(/\\s+(?=\\d{1,2}[.)]\\s+)/g, "\\n")
+        .replace(/\\s+(?=(?:[-*•])\\s+)/g, "\\n");
     const lines = normalizedContent.split(/\\r?\\n/);
     let currentList = null;
     let currentListType = null;
