@@ -193,37 +193,38 @@ function useAgriMapCurrentLocation() {
     }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 });
 }
 
-async function searchAgriMapText() {
-    const query = agriMapNode("agriMapSearch")?.value.trim();
-    if (!query) {
-        setAgriMapStatus("Enter a place, town or agricultural service to search.", true);
-        return;
-    }
+async function setAgriMapArea() {
+    const area = agriMapNode("agriMapArea")?.value.trim();
+    if (!area) { setAgriMapStatus("Enter a town, district or address to set the map area.", true); return; }
     if (!agriMapInitialized) await initializeAgriMap();
     if (!agriMapInitialized) return;
-    if (!agriMapCenter) {
-        try {
-            const geocodingLibrary = await google.maps.importLibrary("geocoding");
-            const geocoder = new geocodingLibrary.Geocoder();
-            const result = await geocoder.geocode({ address: query });
-            if (result.results?.length) {
-                agriMapCenter = result.results[0].geometry.location;
-                agriMapInstance.setCenter(agriMapCenter);
-                agriMapInstance.setZoom(11);
-            } else {
-                setAgriMapStatus("Could not locate that place. Try a more specific town or address.", true);
-                return;
-            }
-        } catch (error) {
-            setAgriMapStatus("Location search failed. Use your location or enter a clearer address.", true);
-            return;
-        }
-    }
+    try {
+        const geocodingLibrary = await google.maps.importLibrary("geocoding");
+        const geocoder = new geocodingLibrary.Geocoder();
+        const result = await geocoder.geocode({ address: area });
+        if (!result.results?.length) { setAgriMapStatus("Could not locate that area. Try a more specific town or district.", true); return; }
+        agriMapCenter = result.results[0].geometry.location;
+        agriMapInstance.setCenter(agriMapCenter);
+        agriMapInstance.setZoom(11);
+        clearAgriMapMarkers();
+        agriMapMarkers.push(new google.maps.Marker({ map: agriMapInstance, position: agriMapCenter, title: "Selected search area" }));
+        setAgriMapStatus("Map area set to " + area + ". Choose a service category or search nearby.");
+    } catch (error) { setAgriMapStatus("Could not set this map area. Check that Geocoding API is enabled.", true); }
+}
+
+async function searchAgriMapText() {
+    const query = agriMapNode("agriMapSearch")?.value.trim();
+    if (!query) { setAgriMapStatus("Enter an agricultural service or place to search.", true); return; }
+    if (!agriMapInitialized) await initializeAgriMap();
+    if (!agriMapInitialized) return;
+    if (!agriMapCenter) { setAgriMapStatus("First enter a town or district under Search area, or use your current location.", true); return; }
     await searchAgriMapPlaces(query);
 }
 
 document.addEventListener("DOMContentLoaded", () => {
     agriMapNode("agriMapSearchBtn")?.addEventListener("click", searchAgriMapText);
+    agriMapNode("agriMapSetAreaBtn")?.addEventListener("click", setAgriMapArea);
+    agriMapNode("agriMapArea")?.addEventListener("keydown", event => { if (event.key === "Enter") setAgriMapArea(); });
     agriMapNode("agriMapSearch")?.addEventListener("keydown", event => {
         if (event.key === "Enter") searchAgriMapText();
     });
