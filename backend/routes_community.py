@@ -14,6 +14,7 @@ from sqlalchemy.orm import Session
 from sqlalchemy import or_, desc, func
 from backend.database import get_db
 from backend.dependencies import get_current_user
+from backend.pathology_db import CLASSES_LIST, get_pathology_details
 from backend.models import (
     User, FarmerFollow, CommunityPost, CommunityPostLike,
     CommunityPostComment, FarmerMessage,
@@ -723,4 +724,47 @@ def get_disease_early_warning(
             if ranked else "No recent confident disease diagnoses were found in your account. This warning uses weather signals only."
         ),
         "disclaimer": "This is an early-warning aid, not a prediction that a disease is present or will occur. Weather and past scans cannot confirm current infection. Inspect plants and use the Plant Scanner for a new image-based assessment. Seek local agricultural expert advice before treatment."
+    }
+
+
+# ============================================================
+# CROP TREATMENT AND RECOVERY GUIDANCE
+# Uses the project's reviewed pathology guidance templates.
+# No pesticide product or dose is prescribed.
+# ============================================================
+@router.get("/treatment-catalog")
+def get_treatment_catalog(
+    me: User = Depends(get_current_user)
+):
+    return {
+        "classes": CLASSES_LIST,
+        "note": "Choose the exact PlantAI model class shown in your diagnosis result."
+    }
+
+
+@router.get("/treatment-guidance")
+def get_treatment_guidance(
+    model_class: str,
+    me: User = Depends(get_current_user)
+):
+    selected = model_class.strip()
+    if selected not in CLASSES_LIST:
+        raise HTTPException(status_code=404, detail="Choose a disease class from the PlantAI diagnosis list.")
+    details = get_pathology_details(selected)
+    return {
+        "model_class": selected,
+        "plant_name": details.get("plant_name", "Unknown plant"),
+        "disease_name": details.get("disease_name", "Unclassified leaf condition"),
+        "status": details.get("status", "Needs review"),
+        "severity": details.get("severity", "Undetermined"),
+        "description": details.get("description", ""),
+        "causes": details.get("causes", []),
+        "symptoms": details.get("symptoms", []),
+        "organic_treatment": details.get("organic_treatment", []),
+        "chemical_treatment": details.get("chemical_treatment", []),
+        "fertilizers": details.get("fertilizers", []),
+        "pesticides": details.get("pesticides", []),
+        "prevention": details.get("prevention", []),
+        "guidance_note": details.get("guidance_note", ""),
+        "safety_notice": "PlantAI image classification is not a confirmed diagnosis. Do not apply pesticides or fungicides based only on this result. Use only products registered for the crop and disease in your region, follow the product label and consult a local agricultural expert."
     }
