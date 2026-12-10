@@ -4949,6 +4949,12 @@ async function loadSmartPlantCareSuggestions(plantId) {
 // ============================================================
 // FARMER COMMUNITY: feed, follows and private messages
 // ============================================================
+function communityEscapeHtml(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    })[char]);
+}
+
 let communityFeedScope = "all";
 let communityChatFarmerId = null;
 let communityChatRefresh = null;
@@ -4956,9 +4962,9 @@ let communityChatRefresh = null;
 function communityNode(id) { return document.getElementById(id); }
 
 function communityAvatar(name, photo) {
-    if (photo) return '<img class="community-avatar" src="' + escapeHtml(photo) + '" alt="">';
+    if (photo) return '<img class="community-avatar" src="' + communityEscapeHtml(photo) + '" alt="">';
     const initial = (name || "F").trim().charAt(0).toUpperCase();
-    return '<span class="community-avatar community-avatar-fallback">' + escapeHtml(initial) + '</span>';
+    return '<span class="community-avatar community-avatar-fallback">' + communityEscapeHtml(initial) + '</span>';
 }
 
 function communityDate(value) {
@@ -4989,14 +4995,14 @@ async function loadCommunityFeed() {
         }
         list.innerHTML = data.posts.map(post => `
             <article class="community-post" data-post-id="${post.id}">
-                <div class="community-post-author">${communityAvatar(post.author, post.profile_photo)}<div><strong>${escapeHtml(post.author)}</strong><small>${escapeHtml(communityDate(post.created_at))}</small></div></div>
-                <p class="community-post-text">${escapeHtml(post.content)}</p>
-                ${post.image_url ? '<img class="community-post-image" src="' + escapeHtml(post.image_url) + '" alt="Crop shared by farmer" loading="lazy">' : ""}
+                <div class="community-post-author">${communityAvatar(post.author, post.profile_photo)}<div><strong>${communityEscapeHtml(post.author)}</strong><small>${communityEscapeHtml(communityDate(post.created_at))}</small></div></div>
+                <p class="community-post-text">${communityEscapeHtml(post.content)}</p>
+                ${post.image_url ? '<img class="community-post-image" src="' + communityEscapeHtml(post.image_url) + '" alt="Crop shared by farmer" loading="lazy">' : ""}
                 <div class="community-post-actions"><button type="button" data-like-post="${post.id}" class="${post.liked_by_me ? "liked" : ""}">♥ <span>${post.likes_count}</span> Likes</button><span>💬 ${post.comments_count} comments</span></div>
-                <div class="community-comments">${(post.comments || []).map(c => '<p><strong>' + escapeHtml(c.author) + ':</strong> ' + escapeHtml(c.content) + '</p>').join("")}</div>
+                <div class="community-comments">${(post.comments || []).map(c => '<p><strong>' + communityEscapeHtml(c.author) + ':</strong> ' + communityEscapeHtml(c.content) + '</p>').join("")}</div>
                 <form class="community-comment-form" data-comment-post="${post.id}"><input name="comment" maxlength="1200" placeholder="Write a helpful comment..." required><button type="submit">Comment</button></form>
             </article>`).join("");
-    } catch (error) { list.innerHTML = '<p class="community-error">' + escapeHtml(error.message) + '</p>'; }
+    } catch (error) { list.innerHTML = '<p class="community-error">' + communityEscapeHtml(error.message) + '</p>'; }
 }
 
 async function searchCommunityFarmers() {
@@ -5009,10 +5015,10 @@ async function searchCommunityFarmers() {
         const data = await response.json();
         if (!data.farmers.length) { list.innerHTML = '<p class="community-empty">No farmers found yet. Invite another farmer to join PlantAI.</p>'; return; }
         list.innerHTML = data.farmers.map(f => `
-            <article class="community-person">${communityAvatar(f.name, f.profile_photo)}<div class="community-person-info"><strong>${escapeHtml(f.name)}</strong><small>${f.connected ? "Connected farmer" : f.follows_me ? "Follows you" : f.following ? "Following" : "PlantAI farmer"}</small></div>
+            <article class="community-person">${communityAvatar(f.name, f.profile_photo)}<div class="community-person-info"><strong>${communityEscapeHtml(f.name)}</strong><small>${f.connected ? "Connected farmer" : f.follows_me ? "Follows you" : f.following ? "Following" : "PlantAI farmer"}</small></div>
             <button type="button" class="community-follow-button ${f.following ? "following" : ""}" data-follow-farmer="${f.id}">${f.following ? "Following" : "Follow"}</button>
-            ${f.connected ? '<button type="button" class="community-chat-open" data-open-chat="' + f.id + '" data-farmer-name="' + escapeHtml(f.name) + '">Message</button>' : ""}</article>`).join("");
-    } catch (error) { list.innerHTML = '<p class="community-error">' + escapeHtml(error.message) + '</p>'; }
+            ${f.connected ? '<button type="button" class="community-chat-open" data-open-chat="' + f.id + '" data-farmer-name="' + communityEscapeHtml(f.name) + '">Message</button>' : ""}</article>`).join("");
+    } catch (error) { list.innerHTML = '<p class="community-error">' + communityEscapeHtml(error.message) + '</p>'; }
 }
 
 async function loadCommunityInbox() {
@@ -5025,8 +5031,8 @@ async function loadCommunityInbox() {
             list.innerHTML = '<p class="community-empty">No connections yet. Follow farmers and connect when they follow you back.</p>';
             return;
         }
-        list.innerHTML = data.connections.map(f => '<button type="button" class="community-inbox-person ' + (communityChatFarmerId === f.id ? "active" : "") + '" data-open-chat="' + f.id + '" data-farmer-name="' + escapeHtml(f.name) + '">' + communityAvatar(f.name, f.profile_photo) + '<span>' + escapeHtml(f.name) + '</span></button>').join("");
-    } catch (error) { list.innerHTML = '<p class="community-error">' + escapeHtml(error.message) + '</p>'; }
+        list.innerHTML = data.connections.map(f => '<button type="button" class="community-inbox-person ' + (communityChatFarmerId === f.id ? "active" : "") + '" data-open-chat="' + f.id + '" data-farmer-name="' + communityEscapeHtml(f.name) + '">' + communityAvatar(f.name, f.profile_photo) + '<span>' + communityEscapeHtml(f.name) + '</span></button>').join("");
+    } catch (error) { list.innerHTML = '<p class="community-error">' + communityEscapeHtml(error.message) + '</p>'; }
 }
 
 async function openCommunityChat(farmerId, farmerName) {
@@ -5049,9 +5055,9 @@ async function loadCommunityMessages() {
     try {
         const response = await authenticatedFetch("/community/messages/" + communityChatFarmerId);
         const data = await response.json();
-        box.innerHTML = data.messages.map(m => '<div class="community-bubble ' + (m.sender_id === currentUser?.id ? "mine" : "theirs") + '"><p>' + escapeHtml(m.content) + '</p><small>' + escapeHtml(communityDate(m.created_at)) + '</small></div>').join("");
+        box.innerHTML = data.messages.map(m => '<div class="community-bubble ' + (m.sender_id === currentUser?.id ? "mine" : "theirs") + '"><p>' + communityEscapeHtml(m.content) + '</p><small>' + communityEscapeHtml(communityDate(m.created_at)) + '</small></div>').join("");
         box.scrollTop = box.scrollHeight;
-    } catch (error) { box.innerHTML = '<p class="community-error">' + escapeHtml(error.message) + '</p>'; }
+    } catch (error) { box.innerHTML = '<p class="community-error">' + communityEscapeHtml(error.message) + '</p>'; }
 }
 
 document.addEventListener("click", async event => {
