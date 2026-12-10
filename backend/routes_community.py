@@ -195,3 +195,84 @@ def send_message(farmer_id: int, data: MessageText, db: Session = Depends(get_db
     msg = FarmerMessage(sender_id=me.id, recipient_id=farmer_id, content=content)
     db.add(msg); db.commit(); db.refresh(msg)
     return {"id": msg.id, "sender_id": msg.sender_id, "recipient_id": msg.recipient_id, "content": msg.content, "created_at": msg.created_at.isoformat()}
+
+
+# ============================================================
+# CROP-BASED FARMER GROUPS
+# ============================================================
+DEFAULT_GROUPS = [
+    ("Tomato Growers", "Tomato", "Discuss tomato varieties, leaf diseases, fruit health, irrigation and market practices."),
+    ("Rice Farmers", "Rice", "Share paddy cultivation tips, water management, pests and seasonal experiences."),
+    ("Sugarcane Community", "Sugarcane", "Discuss sugarcane planting, nutrient management, pests and harvest planning."),
+    ("Cotton Growers", "Cotton", "Exchange ideas about cotton crop care, boll pests, disease prevention and yields."),
+    ("Maize Farmers", "Maize", "Talk about maize varieties, soil preparation, irrigation and crop protection."),
+    ("Vegetable Farmers", "Vegetables", "A shared space for vegetable growers to ask questions and exchange practical advice."),
+    ("Organic Farming", "Organic", "Share composting, bio-inputs, soil health and sustainable farming experiences."),
+    ("Fruit Growers", "Fruits", "Discuss orchards, fruit tree care, pests, pruning and harvest practices.")
+]
+
+def _ensure_default_groups(db: Session):
+    existing = {row.name for row in db.query(FarmerGroup.name).all()}
+    for name, crop, description in DEFAULT_GROUPS:
+        if name not in existing:
+            db.add(FarmerGroup(name=name, crop=crop, description=description))
+    db.commit()
+
+@router.get("/groups")
+def list_farmer_groups(db: Session = Depends(get_db), me: User = Depends(get_current_user)):
+    _ensure_default_groups(db)
+    groups = db.query(FarmerGroup).order_by(FarmerGroup.crop.asc()).all()
+    results = []
+    for group in groups:
+        count = db.query(FarmerGroupMembership).filter_by(group_id=group.id).count()
+        joined = db.query(FarmerGroupMembership.id).filter_by(group_id=group.id, user_id=me.id).first() is not None
+        results.append({"id": group.id, "name": group.name, "crop": group.crop, "description": group.description, "members_count": count, "joined": joined})
+    return {"groups": results}
+
+@router.post("/groups/{group_id}/join")
+def toggle_group_membership(group_id: int, db: Session = Depends(get_db), me: User = Depends(get_current_user)):
+    group = db.query(FarmerGroup).filter_by(id=group_id).first()
+    if not group:
+        raise HTTPException(status_code=404, detail="Farmer group not found.")
+    membership = db.query(FarmerGroupMembership).filter_by(group_id=group_id, user_id=me.id).first()
+    if membership:
+        db.delete(membership)
+        joined = False
+    else:
+        db.add(FarmerGroupMembership(group_id=group_id, user_id=me.id))
+        joined = True
+    db.commit()
+    count = db.query(FarmerGroupMembership).filter_by(group_id=group_id).count()
+    return {"joined": joined, "members_count": count}
+
+@router.get("/groups/{group_id}/posts")
+def get_group_posts(group_id: int, db: Session = Depends(get_db), me: User = Depends(get_current_user)):
+    group = db.query(FarmerGroup).filter_by(id=group_id).first()
+    if not group:
+        raise HTTPException(status_code=404, detail="Farmer group not found.")
+    membership = db.query(FarmerGroupMembership.id).filter_by(group_id=group_id, user_id=me.id).first()
+    if not membership:
+        raise HTTPException(status_code=403, detail="Join this group to view its discussions.")
+    posts = db.query(FarmerGroupPost).filter_by(group_id=group_id).order_by(FarmerGroupPost.created_at.desc()).limit(100).all()
+    output = []
+    for post in posts:
+        author = db.query(User).filter_by(id=post.user_id).first()
+        output.append({"id": post.id, "content": post.content, "author": author.name if author else "Farmer", "created_at": post.created_at.isoformat()})
+    return {"posts": output}
+
+@router.post("/groups/{group_id}/posts")
+def create_group_post(group_id: int, data: PostText, db: Session = Depends(get_db), me: User = Depends(get_current_user)):
+    group = db.query(FarmerGroup).filter_by(id=group_id).first()
+    if not group:
+        raise HTTPException(status_code=404, detail="Farmer group not found.")
+    membership = db.query(FarmerGroupMembership.id).filter_by(group_id=group_id, user_id=me.id).first()
+    if not membership:
+        raise HTTPException(status_code=403, detail="Join this group before posting.")
+    content = data.content.strip()
+    if not content:
+        raise HTTPException(status_code=400, detail="Write something before posting.")
+    post = FarmerGroupPost(group_id=group_id, user_id=me.id, content=content)
+    db.add(post)
+    db.commit()
+    db.refresh(post)
+    return {"id": post.id, "content": post.content, "author": me.name, "created_at": post.created_at.isoformat()}
