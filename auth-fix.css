@@ -858,3 +858,57 @@ body:has(#authSection:not(.hidden)) #authSection .auth-card {
     border: 1px solid rgba(245, 158, 11, .24);
     font-size: 12px;
 }
+
+/* PLANTAI AGRIMAP — full-page map workspace */
+.agrimap-shell{width:min(1480px,calc(100% - 36px));margin:28px auto 54px}
+.agrimap-hero{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:30px 34px;border-radius:24px;color:#f4fff8;background:linear-gradient(120deg,#124b35,#1e7651 65%,#2d9366);box-shadow:0 18px 42px rgba(21,88,58,.16)}
+.agrimap-eyebrow,.agrimap-small-label{font-size:10px;font-weight:800;letter-spacing:.15em;color:#b8efd0}
+.agrimap-hero h1{margin:8px 0;font-size:clamp(30px,4vw,44px)}
+.agrimap-hero p{margin:0;max-width:620px;color:rgba(255,255,255,.82)}
+.agrimap-hero-mark{font-size:54px;opacity:.9}
+.agrimap-toolbar{display:flex;align-items:end;gap:14px;padding:20px;margin-top:18px;background:#fff;border:1px solid rgba(29,89,58,.10);border-radius:18px;box-shadow:0 10px 30px rgba(26,65,44,.06)}
+.agrimap-search-wrap{flex:1;min-width:0}
+.agrimap-search-wrap label,.agrimap-area-row label{display:block;margin-bottom:8px;font-size:12px;font-weight:750;color:#43564a}
+.agrimap-search-row{display:flex;gap:9px}
+.agrimap-search-row input{width:100%;min-width:0;padding:13px 14px;border:1px solid #dce8df;border-radius:11px;background:#fbfdfb;color:#20392b;font:inherit}
+.agrimap-primary-btn,.agrimap-secondary-btn{border:0;border-radius:11px;padding:12px 17px;font:inherit;font-weight:750;cursor:pointer;white-space:nowrap}
+.agrimap-primary-btn{color:#fff;background:#176b49}
+.agrimap-secondary-btn{color:#1e6848;background:#eaf5ed;border:1px solid #d7e9dc}
+.agrimap-area-row{padding:15px 18px;margin-top:14px;border:1px solid #e0ebe3;border-radius:15px;background:rgba(255,255,255,.75)}
+.agrimap-area-row .agrimap-search-row{max-width:620px}
+.agrimap-category-row{display:flex;flex-wrap:wrap;gap:9px;margin:15px 0}
+.agrimap-category{border:1px solid #dce9df;border-radius:999px;padding:10px 14px;background:#fff;color:#42604d;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+.agrimap-category.active{color:#fff;border-color:#176b49;background:#176b49}
+.agrimap-layout{display:grid;grid-template-columns:minmax(300px,380px) minmax(0,1fr);gap:16px;min-height:650px}
+.agrimap-sidebar,.agrimap-map-panel{overflow:hidden;border:1px solid rgba(29,89,58,.11);border-radius:19px;background:#fff;box-shadow:0 12px 32px rgba(26,65,44,.07)}
+.agrimap-sidebar{display:flex;flex-direction:column;padding:19px;min-height:650px}
+.agrimap-sidebar-heading{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.agrimap-sidebar-heading h2{margin:5px 0 0;font-size:20px;color:#20392b}
+.agrimap-small-label{color:#6d9479}
+.agrimap-count{display:grid;place-items:center;min-width:34px;height:34px;padding:0 8px;border-radius:10px;background:#eaf5ed;color:#176b49;font-weight:800}
+.agrimap-status{margin:12px 0;color:#65766a;font-size:12px;line-height:1.55}
+.agrimap-status.is-error{color:#b45309}
+.agrimap-results{display:grid;gap:10px;overflow:auto;max-height:490px;padding-right:3px}
+.agrimap-empty{display:grid;justify-items:center;gap:8px;padding:28px 15px;text-align:center;color:#708076;background:#f6faf6;border:1px dashed #d7e7da;border-radius:14px}
+.agrimap-empty span{font-size:28px}.agrimap-empty strong{color:#31543e}.agrimap-empty p{margin:0;font-size:12px;line-height:1.5}
+.agrimap-result-card{padding:13px;border:1px solid #e3ece5;border-radius:13px;background:#fbfdfb}
+.agrimap-result-card h3{margin:0 0 6px;color:#254633;font-size:14px}
+.agrimap-result-card p{margin:0;color:#718076;font-size:11px;line-height:1.5}
+.agrimap-result-actions{display:flex;gap:8px;margin-top:11px}
+.agrimap-result-actions button,.agrimap-result-actions a{border:0;border-radius:8px;padding:7px 10px;color:#176b49;background:#eaf5ed;font-size:11px;font-weight:750;text-decoration:none;cursor:pointer}
+.agrimap-result-actions a{color:#fff;background:#176b49}
+.agrimap-advisory-note{margin-top:auto;padding:12px;border-radius:11px;background:#f2f8f2;color:#526b59;font-size:11px;line-height:1.5}
+.agrimap-advisory-note p{margin:4px 0 0}
+.agrimap-map-panel{position:relative;min-height:650px}
+.agrimap-map-canvas{position:absolute;inset:0;min-height:650px;background:linear-gradient(135deg,#e8f2e9,#f5f8ed)}
+.agrimap-setup-overlay{position:absolute;inset:0;display:grid;place-items:center;padding:24px;background:rgba(240,247,240,.92);z-index:2}
+.agrimap-setup-overlay.hidden{display:none}
+.agrimap-setup-card{width:min(510px,100%);padding:28px;border:1px solid #dceade;border-radius:19px;background:#fff;box-shadow:0 18px 48px rgba(28,68,45,.13)}
+.agrimap-setup-icon{font-size:36px}.agrimap-setup-card h2{margin:10px 0;color:#214532}
+.agrimap-setup-card p,.agrimap-setup-card li{color:#617166;font-size:13px;line-height:1.6}
+.agrimap-setup-card ol{padding-left:20px}
+.agrimap-setup-card a{display:inline-block;margin:8px 0 12px;color:#176b49;font-weight:800}
+.agrimap-setup-card small{display:block;color:#87948a;font-size:11px;line-height:1.5}
+.agrimap-footer-note{margin:12px 0;color:#7a897e;font-size:11px}
+@media(max-width:900px){.agrimap-layout{grid-template-columns:1fr}.agrimap-sidebar{min-height:320px}.agrimap-results{max-height:340px}.agrimap-map-panel,.agrimap-map-canvas{min-height:520px}}
+@media(max-width:600px){.agrimap-shell{width:min(100% - 20px,1480px);margin-top:14px}.agrimap-hero{padding:22px;border-radius:17px}.agrimap-hero-mark{font-size:38px}.agrimap-toolbar{align-items:stretch;flex-direction:column;padding:14px}.agrimap-search-row{flex-wrap:wrap}.agrimap-primary-btn,.agrimap-secondary-btn{min-height:43px}.agrimap-category-row{flex-wrap:nowrap;overflow-x:auto;padding-bottom:5px}.agrimap-category{flex:0 0 auto}.agrimap-area-row{padding:13px}}
