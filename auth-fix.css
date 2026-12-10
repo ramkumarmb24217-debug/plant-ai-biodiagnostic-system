@@ -354,3 +354,62 @@ body:has(#authSection:not(.hidden)) .auth-card form button[type=submit] {
   .farmer-welcome h1 { font-size: 33px !important; }
   .farmer-benefit small { font-size: 11px; }
 }
+
+/* FINAL FARMER LANDING GRID FIX
+   The legacy stylesheet constrains .auth-section to a 460–480px card width.
+   The two-column farmer layout must own the full viewport width instead. */
+html, body {
+  min-height: 100%;
+}
+body:has(#authSection:not(.hidden)) #authSection.auth-section {
+  display: block !important;
+  width: 100% !important;
+  max-width: none !important;
+  min-width: 0 !important;
+  min-height: calc(100vh - 78px) !important;
+  height: auto !important;
+  margin: 0 !important;
+  padding: clamp(30px, 5vh, 58px) 5vw !important;
+  box-sizing: border-box !important;
+  overflow: visible !important;
+}
+body:has(#authSection:not(.hidden)) #authSection .farmer-layout {
+  display: grid !important;
+  width: min(100%, 1120px) !important;
+  max-width: 1120px !important;
+  min-width: 0 !important;
+  margin: 0 auto !important;
+  grid-template-columns: minmax(0, 1fr) minmax(360px, 450px) !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: clamp(36px, 6vw, 82px) !important;
+}
+body:has(#authSection:not(.hidden)) #authSection .farmer-welcome {
+  width: 100% !important;
+  max-width: 570px !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+body:has(#authSection:not(.hidden)) #authSection .auth-card {
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 450px !important;
+  margin: 0 !important;
+  justify-self: end !important;
+}
+@media (max-width: 760px) {
+  body:has(#authSection:not(.hidden)) #authSection .farmer-layout {
+    width: min(100%, 480px) !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 26px !important;
+  }
+  body:has(#authSection:not(.hidden)) #authSection .farmer-welcome {
+    max-width: none !important;
+    text-align: center !important;
+  }
+  body:has(#authSection:not(.hidden)) #authSection .auth-card {
+    max-width: none !important;
+    justify-self: stretch !important;
+  }
+}
