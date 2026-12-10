@@ -747,3 +747,30 @@ body:has(#authSection:not(.hidden)) #authSection .auth-card {
 .weather-advisory-disclaimer { margin:14px 2px; color:#849084; font-size:11px; line-height:1.65; }
 @media(max-width:900px) { .weather-current-summary { grid-template-columns:repeat(3,minmax(0,1fr)); } .weather-forecast-grid { grid-template-columns:repeat(7,110px); } }
 @media(max-width:650px) { .weather-advisory-filters { grid-template-columns:1fr; } .weather-advisory-grid { grid-template-columns:1fr; } .weather-current-summary { grid-template-columns:repeat(2,minmax(0,1fr)); } .weather-advisory-hero { align-items:flex-start; } }
+
+
+/* PERSONALIZED CROP DISEASE EARLY WARNING */
+.early-warning-hero { display:flex; align-items:center; justify-content:space-between; gap:18px; padding:22px; border:1px solid #e0eadc; border-radius:18px; background:linear-gradient(130deg,#fffaf0,#eff7e9); }
+.early-warning-hero h2 { margin:6px 0; color:#244c32; font-size:25px; }
+.early-warning-hero p { margin:0; color:#748273; line-height:1.55; }
+.early-warning-icon { display:grid; place-items:center; width:60px; height:60px; border-radius:18px; background:#e3f2df; font-size:31px; }
+.early-warning-result { margin:14px 0; }
+.early-warning-status-card { padding:19px; border:1px solid #e2eadf; border-left:5px solid #7da77a; border-radius:15px; background:#fff; }
+.early-warning-status-card.watch { border-left-color:#d58a43; background:#fffaf3; }
+.early-warning-status-card.monitor { border-left-color:#d1b45b; background:#fffdf4; }
+.early-warning-status-top { display:flex; justify-content:space-between; flex-wrap:wrap; gap:9px; color:#62765f; font-size:12px; font-weight:850; }
+.early-warning-status-card h3 { margin:12px 0 7px; color:#315b3b; font-size:20px; }
+.early-warning-status-card p { margin:0 0 12px; color:#657665; font-size:13px; line-height:1.65; }
+.early-warning-status-card>small { color:#849084; font-size:10px; line-height:1.5; }
+.early-warning-columns { display:grid; grid-template-columns:1fr 1fr; gap:13px; margin:14px 0; }
+.early-warning-columns .weather-advisory-card { min-width:0; }
+.early-warning-history-note { color:#6e7d6e; font-size:12px; line-height:1.55; }
+.early-warning-history-count { color:#657665; font-size:12px; }
+.early-warning-disease-list { display:grid; gap:8px; padding:0; list-style:none; }
+.early-warning-disease-list li { display:flex; justify-content:space-between; gap:10px; padding:9px 10px; border-radius:9px; background:#f5f8f2; color:#48634b; font-size:12px; }
+.early-warning-disease-list li strong { color:#287345; }
+.early-warning-weather-summary { display:flex; justify-content:space-between; gap:10px; padding:8px 0; border-bottom:1px solid #edf1eb; color:#69796a; font-size:12px; }
+.early-warning-weather-summary strong { color:#2f6d44; }
+.early-warning-day { display:grid; grid-template-columns:1fr 1.2fr auto; align-items:center; gap:8px; padding:9px 0; border-bottom:1px solid #edf1eb; color:#657665; font-size:10px; }
+.early-warning-day strong { color:#4c7891; text-align:right; }
+@media(max-width:650px) { .early-warning-columns { grid-template-columns:1fr; } .early-warning-hero { align-items:flex-start; } .early-warning-day { grid-template-columns:1fr auto; } .early-warning-day span:nth-child(2) { grid-column:1/-1; grid-row:2; } }
