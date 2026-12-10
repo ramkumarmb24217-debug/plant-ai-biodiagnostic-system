@@ -1,6 +1,7 @@
 import os
 import requests
 import statistics
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import timedelta
 import uuid
 from pathlib import Path
@@ -461,41 +462,53 @@ def get_market_insights(
     # Collect recent reported daily modal prices. Only reported observations are used.
     today = datetime.now().date()
     daily = {}
+    dated_requests = {}
     for offset in range(14):
         day = today - timedelta(days=offset)
         day_params = dict(params)
         day_params["date"] = day.isoformat()
-        try:
-            rows = _fetch_mandi_rows(day_params)
-        except HTTPException:
-            continue
-        values = []
-        for raw in rows:
-            if not isinstance(raw, dict):
+        dated_requests[day.isoformat()] = day_params
+    # Fetch recent reporting dates concurrently to keep dashboard loading time bounded.
+    with ThreadPoolExecutor(max_workers=7) as executor:
+        futures = {
+            executor.submit(_fetch_mandi_rows, day_params): date
+            for date, day_params in dated_requests.items()
+        }
+        for future in as_completed(futures):
+            date = futures[future]
+            try:
+                rows = future.result()
+            except HTTPException:
                 continue
-            item = _normalise_mandi_row(raw)
-            if item["modal_price"] is not None:
-                values.append(item["modal_price"])
-        if values:
-            daily[day.isoformat()] = round(statistics.mean(values), 2)
+            values = []
+            for raw in rows:
+                if not isinstance(raw, dict):
+                    continue
+                item = _normalise_mandi_row(raw)
+                if item["modal_price"] is not None:
+                    values.append(item["modal_price"])
+            if values:
+                daily[date] = round(statistics.mean(values), 2)
 
     history = [{"date": date, "average_modal_price": price} for date, price in sorted(daily.items())]
     forecast = None
     if len(history) >= 5:
         # Transparent linear trend estimate; this is not a trained ML model.
-        xs = list(range(len(history)))
+        xs = [datetime.strptime(point["date"], "%Y-%m-%d").date().toordinal() for point in history]
         ys = [point["average_modal_price"] for point in history]
         x_mean = statistics.mean(xs)
         y_mean = statistics.mean(ys)
         denominator = sum((x - x_mean) ** 2 for x in xs)
         slope = sum((x - x_mean) * (y - y_mean) for x, y in zip(xs, ys)) / denominator if denominator else 0
-        estimate = max(0, y_mean + slope * (len(history) + 6))
+        target_date = today + timedelta(days=7)
+        estimate = max(0, y_mean + slope * (target_date.toordinal() - x_mean))
         forecast = {
             "estimated_modal_price": round(estimate, 2),
+            "target_date": target_date.isoformat(),
             "trend": "rising" if slope > 0.5 else "falling" if slope < -0.5 else "stable",
             "daily_change_estimate": round(slope, 2),
             "observations": len(history),
-            "method": "7-day linear trend estimate from recent reported mandi modal prices",
+            "method": "7-calendar-day linear trend estimate from recent reported mandi modal prices",
             "confidence": "Low — short and potentially incomplete price history"
         }
 
