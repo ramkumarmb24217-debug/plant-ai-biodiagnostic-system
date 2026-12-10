@@ -12160,3 +12160,94 @@ label { color:#52675a; font-weight:650; }
   #historyPage table { min-width:680px !important; }
   #historyPage .history-pagination { flex-wrap:wrap !important; }
 }
+
+
+/* Analytics page — friendly light dashboard */
+#analyticsPage .dashboard-heading h1 { color:#1e4931 !important; }
+#analyticsPage .dashboard-heading p { color:#687d70 !important; }
+#analyticsPage .dashboard-stats .metric-card {
+  color:#294333 !important;
+  border:1px solid #deeadf !important;
+  border-radius:18px !important;
+  box-shadow:0 10px 26px rgba(36,76,49,.06) !important;
+  min-height:124px !important;
+}
+#analyticsPage .dashboard-stats .metric-card:nth-child(1) { background:#e6f4e9 !important; }
+#analyticsPage .dashboard-stats .metric-card:nth-child(2) { background:#e9f2ff !important; }
+#analyticsPage .dashboard-stats .metric-card:nth-child(3) { background:#fff4dc !important; }
+#analyticsPage .dashboard-stats .metric-card:nth-child(4) { background:#f1eaff !important; }
+#analyticsPage .dashboard-stats .metric-card span {
+  color:#5e7465 !important;
+  font-size:12px !important;
+  font-weight:650 !important;
+}
+#analyticsPage #analyticsTotal { color:#287449 !important; -webkit-text-fill-color:#287449 !important; }
+#analyticsPage #analyticsConfident { color:#326fb0 !important; -webkit-text-fill-color:#326fb0 !important; }
+#analyticsPage #analyticsInconclusive { color:#a66a13 !important; -webkit-text-fill-color:#a66a13 !important; }
+#analyticsPage #analyticsAverage { color:#7854a6 !important; -webkit-text-fill-color:#7854a6 !important; }
+#analyticsPage .dashboard-panel {
+  background:#ffffff !important;
+  background-image:none !important;
+  color:#20352a !important;
+  border:1px solid #e2ebe2 !important;
+  border-radius:20px !important;
+  box-shadow:0 12px 32px rgba(36,76,49,.07) !important;
+  padding:24px !important;
+}
+#analyticsPage .dashboard-panel h2 {
+  color:#244b33 !important;
+  font-size:18px !important;
+  margin:0 0 22px !important;
+}
+#analyticsPage #analyticsDiseaseChart {
+  display:flex !important;
+  flex-direction:column !important;
+  gap:17px !important;
+}
+#analyticsPage .disease-bar-row {
+  display:grid !important;
+  grid-template-columns:minmax(145px, 220px) minmax(80px, 1fr) 34px !important;
+  align-items:center !important;
+  gap:14px !important;
+}
+#analyticsPage .disease-bar-label {
+  color:#526b5b !important;
+  font-size:13px !important;
+  font-weight:600 !important;
+  line-height:1.4 !important;
+}
+#analyticsPage .disease-bar-track {
+  height:11px !important;
+  background:#edf3ed !important;
+  border:1px solid #e0e9e0 !important;
+  border-radius:999px !important;
+  overflow:hidden !important;
+}
+#analyticsPage .disease-bar-fill {
+  height:100% !important;
+  background:linear-gradient(90deg,#31945b,#8bc77d) !important;
+  border-radius:999px !important;
+  transition:width .35s ease !important;
+}
+#analyticsPage .disease-bar-count {
+  color:#287449 !important;
+  font-size:13px !important;
+  font-weight:800 !important;
+  text-align:right !important;
+}
+#analyticsPage .empty-state { color:#748579 !important; }
+@media (max-width: 700px) {
+  #analyticsPage .dashboard-stats { grid-template-columns:repeat(2,minmax(0,1fr)) !important; }
+  #analyticsPage .dashboard-panel { padding:17px !important; }
+  #analyticsPage .disease-bar-row {
+    grid-template-columns:minmax(100px, 130px) minmax(55px,1fr) 25px !important;
+    gap:8px !important;
+  }
+  #analyticsPage .disease-bar-label,
+  #analyticsPage .disease-bar-count { font-size:11px !important; }
+}
+@media (max-width: 420px) {
+  #analyticsPage .dashboard-stats { grid-template-columns:1fr !important; }
+  #analyticsPage .disease-bar-row { grid-template-columns:1fr 28px !important; }
+  #analyticsPage .disease-bar-label { grid-column:1 / -1; }
+}
