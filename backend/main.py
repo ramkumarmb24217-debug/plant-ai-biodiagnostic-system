@@ -96,6 +96,14 @@ def serve_css():
     )
 
 
+@app.get("/auth-fix.css")
+def serve_auth_fix_css():
+    return FileResponse(
+        os.path.join(FRONTEND_DIR, "auth-fix.css"),
+        media_type="text/css"
+    )
+
+
 @app.get("/app.js")
 def serve_js():
     return FileResponse(
