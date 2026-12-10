@@ -4981,7 +4981,7 @@ function communityDate(value) {
 
 function setCommunityTab(tab) {
     document.querySelectorAll("[data-community-tab]").forEach(b => b.classList.toggle("active", b.dataset.communityTab === tab));
-    ["feed", "discover", "groups", "messages"].forEach(name => {
+    ["feed", "discover", "groups", "messages", "marketplace"].forEach(name => {
         const panel = communityNode("community" + name.charAt(0).toUpperCase() + name.slice(1) + "Panel");
         if (panel) panel.classList.toggle("hidden", name !== tab);
     });
@@ -4989,6 +4989,7 @@ function setCommunityTab(tab) {
     if (tab === "discover") searchCommunityFarmers();
     if (tab === "groups") loadFarmerGroups();
     if (tab === "messages") loadCommunityInbox();
+    if (tab === "marketplace") loadMarketplaceListings();
 }
 
 async function loadCommunityFeed() {
@@ -5239,4 +5240,130 @@ document.addEventListener("submit", async event => {
         renderFarmerGroupPosts((await response.json()).posts);
     } catch (error) { status.textContent = error.message; }
     finally { button.disabled = false; }
+});
+
+
+// ============================================================
+// FARMER MARKETPLACE: browse, publish and manage listings
+// ============================================================
+let marketplaceMineOnly = false;
+
+function marketplaceMoney(value) {
+    return new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 2 }).format(Number(value || 0));
+}
+
+async function loadMarketplaceListings() {
+    const grid = communityNode("marketplaceListingGrid");
+    if (!grid) return;
+    grid.innerHTML = '<p class="community-empty">Loading marketplace listings...</p>';
+    try {
+        const params = new URLSearchParams({
+            q: communityNode("marketplaceSearch")?.value.trim() || "",
+            category: communityNode("marketplaceCategory")?.value || "",
+            district: communityNode("marketplaceDistrict")?.value.trim() || "",
+            mine: marketplaceMineOnly ? "true" : "false"
+        });
+        const response = await authenticatedFetch("/community/marketplace/listings?" + params.toString());
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.detail || "Could not load marketplace listings.");
+        if (!data.listings.length) {
+            grid.innerHTML = '<div class="community-empty-card"><div>🧺</div><h3>No listings found</h3><p>Try another filter or create the first listing in your community.</p></div>';
+            return;
+        }
+        grid.innerHTML = data.listings.map(item => `
+            <article class="marketplace-card">
+                <div class="marketplace-card-top"><span class="marketplace-category-tag">${communityEscapeHtml(item.category)}</span><small>${communityEscapeHtml(communityDate(item.created_at))}</small></div>
+                <h3>${communityEscapeHtml(item.title)}</h3>
+                <p class="marketplace-description">${communityEscapeHtml(item.description)}</p>
+                <div class="marketplace-price">${marketplaceMoney(item.price)}</div>
+                <div class="marketplace-quantity">Available: <strong>${communityEscapeHtml(item.quantity)} ${communityEscapeHtml(item.unit)}</strong></div>
+                <div class="marketplace-location">📍 ${communityEscapeHtml([item.district, item.state].filter(Boolean).join(", ") || "Location not added")}</div>
+                <div class="marketplace-seller">${communityAvatar(item.seller_name, item.seller_photo)}<div><strong>${communityEscapeHtml(item.seller_name)}</strong><small>Seller</small></div></div>
+                <div class="marketplace-card-actions">
+                    ${item.is_mine ? '<button type="button" class="marketplace-remove" data-remove-listing="' + item.id + '">Remove listing</button>' : (item.connected ? '<button type="button" class="community-chat-open" data-open-chat="' + item.seller_id + '" data-farmer-name="' + communityEscapeHtml(item.seller_name) + '">Message seller</button>' : '<button type="button" class="community-follow-button ' + (item.following ? 'following' : '') + '" data-market-follow="' + item.seller_id + '">' + (item.following ? 'Following' : 'Follow seller') + '</button>')}
+                </div>
+            </article>`).join("");
+    } catch (error) {
+        grid.innerHTML = '<p class="community-error">' + communityEscapeHtml(error.message) + '</p>';
+    }
+}
+
+communityNode("marketplaceCreateToggle")?.addEventListener("click", () => {
+    const form = communityNode("marketplaceListingForm");
+    form.classList.toggle("hidden");
+    communityNode("marketplaceCreateToggle").textContent = form.classList.contains("hidden") ? "＋ Create listing" : "Close form";
+});
+communityNode("marketplaceSearchButton")?.addEventListener("click", () => {
+    marketplaceMineOnly = false;
+    loadMarketplaceListings();
+});
+communityNode("marketplaceMyListings")?.addEventListener("click", () => {
+    marketplaceMineOnly = !marketplaceMineOnly;
+    communityNode("marketplaceMyListings").classList.toggle("active", marketplaceMineOnly);
+    loadMarketplaceListings();
+});
+["marketplaceSearch", "marketplaceDistrict"].forEach(id => communityNode(id)?.addEventListener("keydown", event => {
+    if (event.key === "Enter") { event.preventDefault(); marketplaceMineOnly = false; loadMarketplaceListings(); }
+}));
+communityNode("marketplaceCategory")?.addEventListener("change", () => {
+    marketplaceMineOnly = false;
+    loadMarketplaceListings();
+});
+
+communityNode("marketplaceListingForm")?.addEventListener("submit", async event => {
+    event.preventDefault();
+    const form = event.target;
+    const status = communityNode("marketplaceFormStatus");
+    const button = form.querySelector('button[type="submit"]');
+    const values = Object.fromEntries(new FormData(form).entries());
+    values.quantity = Number(values.quantity);
+    values.price = Number(values.price);
+    button.disabled = true;
+    status.textContent = "Publishing your listing...";
+    try {
+        const response = await authenticatedFetch("/community/marketplace/listings", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(values)
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.detail || "Could not publish listing.");
+        form.reset();
+        status.textContent = "Your listing is now live.";
+        marketplaceMineOnly = true;
+        await loadMarketplaceListings();
+    } catch (error) {
+        status.textContent = error.message;
+    } finally {
+        button.disabled = false;
+    }
+});
+
+document.addEventListener("click", async event => {
+    const remove = event.target.closest("[data-remove-listing]");
+    if (remove) {
+        if (!confirm("Remove this marketplace listing?")) return;
+        remove.disabled = true;
+        try {
+            const response = await authenticatedFetch("/community/marketplace/listings/" + remove.dataset.removeListing, { method: "DELETE" });
+            const data = await response.json();
+            if (!response.ok) throw new Error(data.detail || "Could not remove listing.");
+            await loadMarketplaceListings();
+        } catch (error) {
+            alert(error.message);
+            remove.disabled = false;
+        }
+        return;
+    }
+    const follow = event.target.closest("[data-market-follow]");
+    if (follow) {
+        follow.disabled = true;
+        try {
+            await authenticatedFetch("/community/farmers/" + follow.dataset.marketFollow + "/follow", { method: "POST" });
+            await loadMarketplaceListings();
+        } catch (error) {
+            alert(error.message);
+            follow.disabled = false;
+        }
+    }
 });
