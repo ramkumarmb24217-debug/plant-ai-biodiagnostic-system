@@ -402,3 +402,71 @@ label { color:#52675a; font-weight:650; }
   #scannerPage .viewport { min-height:260px; }
   #scannerPage .dropzone { min-height:260px; padding:18px !important; }
 }
+
+
+/* Final cascade fix: neutralize the legacy dark glass overlay on scanner */
+#scannerPage .glass-card::before,
+#scannerPage .left-col > .glass-card::before,
+#scannerPage .right-col > .glass-card::before,
+#scannerPage #resultContainer .glass-card::before {
+  content:none !important;
+  display:none !important;
+  background:transparent !important;
+  opacity:0 !important;
+}
+#scannerPage .left-col > .glass-card,
+#scannerPage .right-col > .glass-card,
+#scannerPage #resultContainer .glass-card,
+#scannerPage .result-placeholder,
+#scannerPage .result-scanning {
+  background:#ffffff !important;
+  background-image:none !important;
+  color:#20352a !important;
+  border:1px solid #e2ebe2 !important;
+}
+#scannerPage .left-col > .glass-card *,
+#scannerPage .right-col > .glass-card *,
+#scannerPage #resultContainer .glass-card * {
+  text-shadow:none !important;
+}
+#scannerPage .card-header h2,
+#scannerPage .dropzone-title,
+#scannerPage .result-placeholder h3,
+#scannerPage .result-scanning h3,
+#scannerPage #resultContainer h2,
+#scannerPage #resultContainer h3 {
+  color:#20352a !important;
+  opacity:1 !important;
+}
+#scannerPage .dropzone {
+  background:#f1f8f1 !important;
+  background-image:none !important;
+  color:#20352a !important;
+  border:2px dashed #b9d7bd !important;
+}
+#scannerPage .dropzone::before,
+#scannerPage .dropzone::after { display:none !important; content:none !important; }
+#scannerPage .dropzone-sub,
+#scannerPage .result-placeholder p,
+#scannerPage .result-scanning p,
+#scannerPage .samples-label {
+  color:#64796b !important;
+  opacity:1 !important;
+}
+#scannerPage .samples-section {
+  background:#f7fbf6 !important;
+  background-image:none !important;
+  border:1px solid #e2ebe2 !important;
+  border-radius:16px !important;
+}
+#scannerPage .samples-grid button,
+#scannerPage .samples-grid .sample-card {
+  color:#355442 !important;
+  text-shadow:none !important;
+}
+#scannerPage .hero-content > p {
+  color:#5c7164 !important;
+  opacity:1 !important;
+  filter:none !important;
+  text-shadow:none !important;
+}
