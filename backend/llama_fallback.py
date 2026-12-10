@@ -7,11 +7,14 @@ import base64
 import json
 import os
 import re
+from pathlib import Path
 
 import requests
 from dotenv import load_dotenv
 
-load_dotenv()
+# Resolve .env relative to the repository root, not the shell's current folder.
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+load_dotenv(dotenv_path=PROJECT_ROOT / ".env", override=False)
 
 
 def classify_with_llama(image_bytes: bytes, mime_type: str = "image/jpeg", cnn_candidates=None):
