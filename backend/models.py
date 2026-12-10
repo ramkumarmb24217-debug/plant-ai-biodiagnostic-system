@@ -381,3 +381,36 @@ class FarmerMessage(Base):
     content = Column(String(4000), nullable=False)
     created_at = Column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), nullable=False, index=True)
     read_at = Column(DateTime(timezone=True), nullable=True)
+
+
+# ============================================================
+# CROP-BASED FARMER GROUPS
+# ============================================================
+class FarmerGroup(Base):
+    __tablename__ = "farmer_groups"
+
+    id = Column(Integer, primary_key=True, index=True)
+    name = Column(String(100), unique=True, nullable=False)
+    crop = Column(String(80), nullable=False, index=True)
+    description = Column(String(500), nullable=False)
+    created_at = Column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), nullable=False)
+
+
+class FarmerGroupMembership(Base):
+    __tablename__ = "farmer_group_memberships"
+    __table_args__ = (UniqueConstraint("group_id", "user_id", name="uq_farmer_group_member"),)
+
+    id = Column(Integer, primary_key=True, index=True)
+    group_id = Column(Integer, ForeignKey("farmer_groups.id", ondelete="CASCADE"), nullable=False, index=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    joined_at = Column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), nullable=False)
+
+
+class FarmerGroupPost(Base):
+    __tablename__ = "farmer_group_posts"
+
+    id = Column(Integer, primary_key=True, index=True)
+    group_id = Column(Integer, ForeignKey("farmer_groups.id", ondelete="CASCADE"), nullable=False, index=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    content = Column(String(2000), nullable=False)
+    created_at = Column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), nullable=False, index=True)
