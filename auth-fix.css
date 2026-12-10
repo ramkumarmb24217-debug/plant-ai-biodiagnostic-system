@@ -175,3 +175,182 @@ body:has(#authSection:not(.hidden)) .auth-section {
     place-items: start center !important;
   }
 }
+
+/* FARMER-FIRST LANDING EXPERIENCE */
+body:has(#authSection:not(.hidden)) {
+  background: #f4f8ef !important;
+}
+body:has(#authSection:not(.hidden)) .auth-section {
+  min-height: calc(100vh - 78px) !important;
+  padding: clamp(30px, 5vh, 58px) 5vw !important;
+  background:
+    radial-gradient(ellipse at 7% 18%, rgba(117, 164, 91, .17), transparent 32%),
+    radial-gradient(ellipse at 90% 80%, rgba(211, 169, 101, .14), transparent 34%),
+    linear-gradient(120deg, #f5f8ed 0%, #edf5e8 48%, #f8f7ed 100%) !important;
+}
+body:has(#authSection:not(.hidden)) .farmer-layout {
+  width: min(100%, 1120px);
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(360px, 450px);
+  align-items: center;
+  gap: clamp(38px, 6vw, 88px);
+  position: relative;
+  z-index: 1;
+}
+.farmer-welcome {
+  max-width: 570px;
+  padding: 12px 0;
+  color: #234b32;
+}
+.farmer-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 14px;
+  border: 1px solid #d8e7ce;
+  border-radius: 999px;
+  background: rgba(255,255,255,.72);
+  color: #557747;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .12em;
+}
+.farmer-kicker-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #6b9c4b;
+  box-shadow: 0 0 0 4px rgba(107,156,75,.13);
+}
+.farmer-welcome h1 {
+  margin: 25px 0 16px !important;
+  color: #244a31 !important;
+  font-size: clamp(38px, 5vw, 62px) !important;
+  line-height: 1.08 !important;
+  letter-spacing: -.055em !important;
+  font-weight: 850 !important;
+}
+.farmer-welcome h1 span { color: #659447 !important; }
+.farmer-lead {
+  max-width: 510px;
+  margin: 0 !important;
+  color: #687968 !important;
+  font-size: clamp(15px, 1.5vw, 17px) !important;
+  line-height: 1.8 !important;
+}
+.farmer-benefits {
+  display: grid;
+  gap: 13px;
+  margin-top: 30px;
+}
+.farmer-benefit {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 13px 16px;
+  border: 1px solid rgba(211,226,202,.85);
+  border-radius: 17px;
+  background: rgba(255,255,255,.66);
+  box-shadow: 0 5px 18px rgba(57,87,48,.035);
+}
+.benefit-icon {
+  width: 46px;
+  height: 46px;
+  flex: 0 0 46px;
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  background: #edf5e6;
+  font-size: 22px;
+}
+.farmer-benefit strong {
+  display: block;
+  color: #34583b;
+  font-size: 14px;
+  font-weight: 800;
+}
+.farmer-benefit small {
+  display: block;
+  margin-top: 4px;
+  color: #788777;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.farmer-language-note {
+  margin-top: 24px;
+  color: #71836d;
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: .02em;
+}
+body:has(#authSection:not(.hidden)) .auth-card {
+  width: 100% !important;
+  max-width: 450px !important;
+  padding: clamp(28px, 3.2vw, 40px) !important;
+  border-radius: 27px !important;
+  box-shadow: 0 24px 65px rgba(48,77,39,.12), 0 4px 14px rgba(48,77,39,.045) !important;
+}
+body:has(#authSection:not(.hidden)) .auth-heading .placeholder-icon {
+  width: 64px !important;
+  height: 64px !important;
+  border-radius: 21px !important;
+  font-size: 30px !important;
+}
+body:has(#authSection:not(.hidden)) .auth-heading h2 {
+  font-size: clamp(25px, 2.6vw, 29px) !important;
+}
+body:has(#authSection:not(.hidden)) .auth-card form label {
+  font-size: 13px !important;
+}
+body:has(#authSection:not(.hidden)) .auth-card form input:not([type=checkbox]):not([type=radio]) {
+  min-height: 54px !important;
+  border-radius: 13px !important;
+  font-size: 15px !important;
+}
+body:has(#authSection:not(.hidden)) .auth-card form button[type=submit] {
+  min-height: 55px !important;
+  border-radius: 14px !important;
+  font-size: 15px !important;
+  letter-spacing: .01em;
+}
+.auth-reassurance {
+  margin: 17px 0 0 !important;
+  color: #879482 !important;
+  text-align: center;
+  font-size: 11px !important;
+}
+@media (max-width: 850px) {
+  body:has(#authSection:not(.hidden)) .farmer-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(320px, 420px);
+    gap: 25px;
+  }
+  .farmer-welcome h1 { font-size: 40px !important; }
+  .farmer-benefit { padding: 11px; }
+}
+@media (max-width: 700px) {
+  body:has(#authSection:not(.hidden)) .auth-section {
+    padding: 28px 16px 40px !important;
+  }
+  body:has(#authSection:not(.hidden)) .farmer-layout {
+    grid-template-columns: 1fr;
+    max-width: 460px;
+    gap: 25px;
+  }
+  .farmer-welcome { text-align: center; }
+  .farmer-welcome h1 {
+    margin-top: 18px !important;
+    font-size: 38px !important;
+  }
+  .farmer-lead { margin: 0 auto !important; font-size: 14px !important; }
+  .farmer-benefits { text-align: left; margin-top: 21px; }
+  .farmer-language-note { margin-top: 17px; }
+  body:has(#authSection:not(.hidden)) .auth-card {
+    max-width: none !important;
+    padding: 28px 23px !important;
+  }
+}
+@media (max-width: 390px) {
+  .farmer-welcome h1 { font-size: 33px !important; }
+  .farmer-benefit small { font-size: 11px; }
+}
