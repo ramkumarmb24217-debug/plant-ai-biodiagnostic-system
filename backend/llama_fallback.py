@@ -31,7 +31,7 @@ def classify_with_llama(image_bytes: bytes, mime_type: str = "image/jpeg", cnn_c
     ).strip()
     model = os.getenv(
         "LLAMA_MODEL",
-        "meta-llama/llama-4-scout-17b-16e-instruct",
+        "qwen/qwen3.8-27b",
     ).strip()
 
     candidates = cnn_candidates or []
@@ -55,7 +55,7 @@ def classify_with_llama(image_bytes: bytes, mime_type: str = "image/jpeg", cnn_c
     payload = {
         "model": model,
         "temperature": 0.1,
-        "max_tokens": 700,
+        "max_completion_tokens": 700,
         "messages": [{
             "role": "user",
             "content": [
@@ -80,7 +80,10 @@ def classify_with_llama(image_bytes: bytes, mime_type: str = "image/jpeg", cnn_c
             json=payload,
             timeout=(10, 45),
         )
-        response.raise_for_status()
+        if not response.ok:
+            # Log provider error details without exposing the API key.
+            print(f"[LLAMA FALLBACK] HTTP {response.status_code}: {response.text[:1200]}")
+            response.raise_for_status()
         body = response.json()
         content = body["choices"][0]["message"]["content"]
         if isinstance(content, list):
