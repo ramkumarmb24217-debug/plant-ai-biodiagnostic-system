@@ -4981,7 +4981,7 @@ function communityDate(value) {
 
 function setCommunityTab(tab) {
     document.querySelectorAll("[data-community-tab]").forEach(b => b.classList.toggle("active", b.dataset.communityTab === tab));
-    ["feed", "discover", "groups", "messages", "marketplace", "market-insights", "weather"].forEach(name => {
+    ["feed", "discover", "groups", "messages", "marketplace", "market-insights", "weather", "early-warning"].forEach(name => {
         const panel = communityNode("community" + name.charAt(0).toUpperCase() + name.slice(1) + "Panel");
         if (panel) panel.classList.toggle("hidden", name !== tab);
     });
@@ -4992,6 +4992,7 @@ function setCommunityTab(tab) {
     if (tab === "marketplace") loadMarketplaceListings();
     if (tab === "market-insights") loadMarketInsights();
     if (tab === "weather") loadWeatherAdvisory();
+    if (tab === "early-warning") loadEarlyWarning();
 }
 
 async function loadCommunityFeed() {
@@ -5523,4 +5524,62 @@ async function loadWeatherAdvisory() {
 communityNode("weatherAdvisoryForm")?.addEventListener("submit", event => {
     event.preventDefault();
     loadWeatherAdvisory();
+});
+
+
+// ============================================================
+// PERSONALIZED CROP DISEASE EARLY WARNING
+// ============================================================
+async function loadEarlyWarning() {
+    const status = communityNode("earlyWarningStatus");
+    if (!status) return;
+    const location = communityNode("earlyWarningLocation")?.value.trim() || "";
+    const crop = communityNode("earlyWarningCrop")?.value || "General";
+    if (!location) {
+        status.textContent = "Enter your district or nearest town to check early-warning signals.";
+        return;
+    }
+    status.textContent = "Checking weather conditions and your recent PlantAI scan history...";
+    communityNode("earlyWarningResult").innerHTML = "";
+    communityNode("earlyWarningHistory").innerHTML = '<p class="community-empty">Loading your recent scan history...</p>';
+    communityNode("earlyWarningWeather").innerHTML = '<p class="community-empty">Loading local forecast...</p>';
+    try {
+        const params = new URLSearchParams({ location, crop });
+        const response = await authenticatedFetch("/community/early-warning?" + params.toString());
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.detail || "Could not generate early-warning information.");
+        const level = data.alert_level || "normal";
+        const label = level === "watch" ? "Weather watch" : level === "monitor" ? "Monitor conditions" : "Routine scouting";
+        const icon = level === "watch" ? "⚠️" : level === "monitor" ? "👀" : "✓";
+        const place = [data.location?.name, data.location?.admin1].filter(Boolean).join(", ");
+        communityNode("earlyWarningResult").innerHTML = `
+            <article class="early-warning-status-card ${level}">
+                <div class="early-warning-status-top"><span>${icon} ${communityEscapeHtml(label)}</span><small>${communityEscapeHtml(place)}</small></div>
+                <h3>${communityEscapeHtml(data.headline || "Field monitoring guidance")}</h3>
+                <p>${communityEscapeHtml(data.action || "")}</p>
+                <small>Selected crop: ${communityEscapeHtml(data.crop || crop)} · Based on current forecast and your recent scan history.</small>
+            </article>`;
+        const diagnoses = data.frequent_diagnoses || [];
+        communityNode("earlyWarningHistory").innerHTML = `
+            <p class="early-warning-history-note">${communityEscapeHtml(data.personal_history_note || "")}</p>
+            <p class="early-warning-history-count">Recent confident scans considered: <strong>${Number(data.recent_diagnosis_count || 0)}</strong></p>
+            ${diagnoses.length ? '<ul class="early-warning-disease-list">' + diagnoses.map(item => '<li><span>' + communityEscapeHtml(item.disease_name) + '</span><strong>' + Number(item.count) + '</strong></li>').join("") + '</ul>' : '<p class="community-empty">No recurring disease labels in your recent confident scans.</p>'}`;
+        const days = data.daily_forecast || [];
+        communityNode("earlyWarningWeather").innerHTML = `
+            <div class="early-warning-weather-summary"><span>Humidity now</span><strong>${data.current_weather?.humidity_percent == null ? "—" : Number(data.current_weather.humidity_percent) + "%"}</strong></div>
+            <div class="early-warning-weather-summary"><span>Rain alert</span><strong>${data.rain_alert ? "Yes" : "No"}</strong></div>
+            <div class="early-warning-weather-summary"><span>Heat alert</span><strong>${data.heat_alert ? "Yes" : "No"}</strong></div>
+            ${days.slice(0, 5).map(day => '<div class="early-warning-day"><span>' + communityEscapeHtml(day.date) + '</span><span>' + communityEscapeHtml(day.condition || "—") + '</span><strong>' + (day.rain_probability == null ? "—" : Number(day.rain_probability) + "% rain") + '</strong></div>').join("")}`;
+        status.textContent = "Early-warning information loaded for " + (place || location) + ".";
+    } catch (error) {
+        status.textContent = error.message;
+        communityNode("earlyWarningResult").innerHTML = '<p class="community-error">' + communityEscapeHtml(error.message) + '</p>';
+        communityNode("earlyWarningHistory").innerHTML = '<p class="community-empty">No early-warning data available.</p>';
+        communityNode("earlyWarningWeather").innerHTML = '<p class="community-empty">Forecast unavailable. Try again later.</p>';
+    }
+}
+
+communityNode("earlyWarningForm")?.addEventListener("submit", event => {
+    event.preventDefault();
+    loadEarlyWarning();
 });
