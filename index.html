@@ -1014,6 +1014,7 @@
                 <button class="community-tab" data-community-tab="market-insights">📈 Market Insights</button>
                 <button class="community-tab" data-community-tab="weather">🌦️ Weather Advisory</button>
                 <button class="community-tab" data-community-tab="early-warning">🚨 Disease Early Warning</button>
+                <button class="community-tab" data-community-tab="treatment">🩺 Treatment Guide</button>
             </div>
             <section id="communityFeedPanel" class="community-panel">
                 <form id="communityPostForm" class="community-compose">
@@ -1119,6 +1120,16 @@
                     <section class="weather-advisory-card"><span class="weather-card-eyebrow">🌦️ WEATHER CONDITIONS</span><h3>Next 7 days</h3><div id="earlyWarningWeather"><p class="community-empty">Load an early warning to view forecast signals.</p></div></section>
                 </div>
                 <p class="weather-advisory-disclaimer">This feature does not predict or diagnose infection. Weather and previous scans only help prioritize field scouting. Always inspect plants and use Plant Scanner for a fresh image-based assessment. Seek local agricultural expert advice before treatment.</p>
+            </section>
+            <section id="communityTreatmentPanel" class="community-panel hidden">
+                <div class="treatment-guide-hero"><div><span class="community-eyebrow">🌿 PATHOLOGY KNOWLEDGE BASE</span><h2>Crop Treatment & Recovery Guide</h2><p>Explore PlantAI's reviewed first-response guidance for the 71 supported diagnosis classes.</p></div><span class="treatment-guide-icon">🩺</span></div>
+                <form id="treatmentGuideForm" class="treatment-guide-search">
+                    <label>Choose the exact diagnosis class<input id="treatmentClassSearch" list="treatmentClassOptions" maxlength="160" placeholder="Start typing, e.g. Early blight (Tomato)" required><datalist id="treatmentClassOptions"></datalist></label>
+                    <button type="submit" class="community-primary">View guidance</button>
+                </form>
+                <p id="treatmentGuideStatus" class="community-status" role="status">Choose the diagnosis class from your PlantAI scan result.</p>
+                <div id="treatmentGuideResult" class="treatment-guide-result"><div class="community-empty-card"><div>🌱</div><h3>Crop care guidance</h3><p>Select a diagnosis class to see symptoms, prevention and recovery steps.</p></div></div>
+                <p class="weather-advisory-disclaimer">Guidance is general first-response information from PlantAI's pathology database. Image classification is not a laboratory diagnosis. No pesticide product or dose is prescribed. Confirm the disease and consult a local agricultural expert before any chemical treatment.</p>
             </section>
         </div>
     </main>
