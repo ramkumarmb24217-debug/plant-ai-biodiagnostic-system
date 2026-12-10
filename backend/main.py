@@ -186,6 +186,17 @@ def startup_application():
 
 
 # --------------------------------------------------
+# GOOGLE MAPS PUBLIC BROWSER CONFIGURATION
+# --------------------------------------------------
+
+@app.get("/api/config/maps")
+def get_maps_configuration():
+    # Maps JavaScript API keys are browser-visible by design. Restrict this
+    # key by HTTP referrer and API in Google Cloud Console.
+    return {"google_maps_api_key": os.getenv("GOOGLE_MAPS_API_KEY", "").strip()}
+
+
+# --------------------------------------------------
 # HEALTH CHECK
 # --------------------------------------------------
 
