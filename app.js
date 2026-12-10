@@ -2117,18 +2117,26 @@ async function loadProfile() {
             <form id="profileEditForm" class="profile-edit-form">
                 <label for="profileNameInput">Full name</label>
                 <input id="profileNameInput" name="name" type="text" maxlength="100" required>
-                <p class="profile-form-hint">Your email address and account ID are kept unchanged.</p>
+                <label for="profileDistrictInput">District</label>
+                <input id="profileDistrictInput" name="district" type="text" maxlength="100" placeholder="e.g. Ballari">
+                <label for="profileStateInput">State</label>
+                <input id="profileStateInput" name="state" type="text" maxlength="100" placeholder="e.g. Karnataka">
+                <p class="profile-form-hint">Adding your district and state helps nearby farmers find you. You can leave them blank.</p>
                 <div class="profile-edit-actions">
                     <span id="profileEditStatus" role="status"></span>
                     <button type="submit" class="primary-btn" id="saveProfileBtn">Save changes</button>
                 </div>
             </form>`;
         editCard.querySelector("#profileNameInput").value = user.name || "";
+        editCard.querySelector("#profileDistrictInput").value = user.district || "";
+        editCard.querySelector("#profileStateInput").value = user.state || "";
         container.append(details, editCard);
 
         editCard.querySelector("#profileEditForm").addEventListener("submit", async (event) => {
             event.preventDefault();
             const name = editCard.querySelector("#profileNameInput").value.trim();
+            const district = editCard.querySelector("#profileDistrictInput").value.trim();
+            const state = editCard.querySelector("#profileStateInput").value.trim();
             const status = editCard.querySelector("#profileEditStatus");
             const saveButton = editCard.querySelector("#saveProfileBtn");
             if (!name) { status.textContent = "Please enter your name."; return; }
@@ -2138,7 +2146,7 @@ async function loadProfile() {
                 const update = await authenticatedFetch("/auth/profile", {
                     method: "PATCH",
                     headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ name })
+                    body: JSON.stringify({ name, district, state })
                 });
                 const result = await update.json();
                 if (!update.ok) throw new Error(result.detail || "Profile update failed.");
@@ -5010,13 +5018,16 @@ async function searchCommunityFarmers() {
     const list = communityNode("communityFarmerList");
     if (!list) return;
     const q = communityNode("communityFarmerSearch")?.value.trim() || "";
+    const district = communityNode("communityDistrictSearch")?.value.trim() || "";
+    const state = communityNode("communityStateSearch")?.value.trim() || "";
     list.innerHTML = '<p class="community-empty">Finding farmers...</p>';
     try {
-        const response = await authenticatedFetch("/community/farmers?q=" + encodeURIComponent(q));
+        const params = new URLSearchParams({ q, district, state });
+        const response = await authenticatedFetch("/community/farmers?" + params.toString());
         const data = await response.json();
         if (!data.farmers.length) { list.innerHTML = '<p class="community-empty">No farmers found yet. Invite another farmer to join PlantAI.</p>'; return; }
         list.innerHTML = data.farmers.map(f => `
-            <article class="community-person">${communityAvatar(f.name, f.profile_photo)}<div class="community-person-info"><strong>${communityEscapeHtml(f.name)}</strong><small>${f.connected ? "Connected farmer" : f.follows_me ? "Follows you" : f.following ? "Following" : "PlantAI farmer"}</small></div>
+            <article class="community-person">${communityAvatar(f.name, f.profile_photo)}<div class="community-person-info"><strong>${communityEscapeHtml(f.name)}</strong><small>${[f.district, f.state].filter(Boolean).map(communityEscapeHtml).join(", ") || "Location not added"} · ${f.connected ? "Connected farmer" : f.follows_me ? "Follows you" : f.following ? "Following" : "PlantAI farmer"}</small></div>
             <button type="button" class="community-follow-button ${f.following ? "following" : ""}" data-follow-farmer="${f.id}">${f.following ? "Following" : "Follow"}</button>
             ${f.connected ? '<button type="button" class="community-chat-open" data-open-chat="' + f.id + '" data-farmer-name="' + communityEscapeHtml(f.name) + '">Message</button>' : ""}</article>`).join("");
     } catch (error) { list.innerHTML = '<p class="community-error">' + communityEscapeHtml(error.message) + '</p>'; }
@@ -5132,6 +5143,8 @@ document.addEventListener("submit", async event => {
 
 communityNode("communitySearchButton")?.addEventListener("click", searchCommunityFarmers);
 communityNode("communityFarmerSearch")?.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); searchCommunityFarmers(); } });
+communityNode("communityDistrictSearch")?.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); searchCommunityFarmers(); } });
+communityNode("communityStateSearch")?.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); searchCommunityFarmers(); } });
 communityNode("communityPostPhoto")?.addEventListener("change", e => { communityNode("communityPhotoName").textContent = e.target.files[0]?.name || "No photo selected"; });
 
 
