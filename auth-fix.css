@@ -609,3 +609,27 @@ body:has(#authSection:not(.hidden)) #authSection .auth-card {
  .community-comment-form { flex-wrap:wrap; }
  .community-comment-form input { flex-basis:100%; }
 }
+
+
+/* CROP-BASED FARMER GROUPS */
+.community-groups-intro h2 { margin:4px 0 6px; color:#315a3b; }
+.community-groups-intro p { margin:0 0 18px; color:#788879; line-height:1.6; }
+.community-group-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:14px; }
+.community-group-card { display:flex; flex-direction:column; align-items:flex-start; gap:12px; padding:19px; border:1px solid #e0eadc; border-radius:18px; background:linear-gradient(145deg,#fff,#f8fcf5); box-shadow:0 5px 20px rgba(38,75,45,.035); }
+.community-group-icon { display:grid; place-items:center; width:48px; height:48px; border-radius:15px; background:#eaf4e5; font-size:25px; }
+.community-group-copy { flex:1; }
+.community-group-copy>span { color:#7c9a63; font-size:11px; font-weight:850; text-transform:uppercase; letter-spacing:.08em; }
+.community-group-copy h3 { margin:5px 0 7px; color:#315a3b; }
+.community-group-copy p { margin:0 0 10px; color:#718071; font-size:13px; line-height:1.6; }
+.community-group-copy small { color:#819080; }
+.community-group-join { width:100%; border:1px solid #286e45; border-radius:10px; padding:10px; background:#286e45; color:white; font-weight:800; cursor:pointer; }
+.community-group-join.joined { background:#edf5e9; color:#386344; border-color:#dce8d8; }
+.community-group-room { margin-top:18px; }
+.community-group-room-head { display:flex; align-items:flex-start; gap:15px; margin-bottom:17px; }
+.community-group-room-head h2 { margin:0 0 5px; color:#315a3b; }
+.community-group-room-head p { margin:0; color:#788879; line-height:1.5; }
+.community-back-button { flex:0 0 auto; border:1px solid #dce8d8; background:#fff; color:#386344; border-radius:10px; padding:9px 12px; font-weight:750; cursor:pointer; }
+.community-group-posts { display:grid; gap:12px; max-width:790px; margin-top:16px; }
+.community-group-post { padding:18px; border:1px solid #e2ebe0; background:#fff; border-radius:16px; }
+.community-group-post>p { color:#435b48; white-space:pre-wrap; line-height:1.65; overflow-wrap:anywhere; }
+@media(max-width:600px) { .community-group-room-head { flex-direction:column; } }
