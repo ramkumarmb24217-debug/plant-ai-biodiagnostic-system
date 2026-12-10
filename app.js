@@ -2217,7 +2217,7 @@ if (removeProfilePhotoBtn) {
 
     removeProfilePhotoBtn.addEventListener("click", async() => {
 
-        if (!currentUser && currentUser.profile_photo) {
+        if (!currentUser || !currentUser.profile_photo) {
             profilePhotoStatus.textContent =
                 "No profile photo to remove.";
 
