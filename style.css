@@ -12041,3 +12041,122 @@ label { color:#52675a; font-weight:650; }
 #scannerPage #highConfCard .info-col h4 {
   color:#294d36 !important;
 }
+
+
+/* Diagnosis History — consistent light theme */
+#historyPage .dashboard-panel,
+#historyPage .glass-card,
+#historyPage .history-panel,
+#historyPage #historyTable {
+  background:#ffffff !important;
+  background-image:none !important;
+  color:#20352a !important;
+  border:1px solid #e2ebe2 !important;
+  border-radius:20px !important;
+  box-shadow:0 12px 32px rgba(36,76,49,.07) !important;
+}
+#historyPage .history-filters {
+  display:flex !important;
+  align-items:end !important;
+  gap:12px !important;
+  padding:18px !important;
+  margin:0 0 16px !important;
+  background:#f7fbf6 !important;
+  border:1px solid #e2ebe2 !important;
+  border-radius:15px !important;
+}
+#historyPage .history-filters label {
+  color:#52675a !important;
+  font-size:12px !important;
+}
+#historyPage .history-filters input,
+#historyPage input[type="search"],
+#historyPage input[type="date"] {
+  background:#ffffff !important;
+  color:#20352a !important;
+  border:1px solid #d6e5d8 !important;
+  border-radius:11px !important;
+  min-height:43px !important;
+}
+#historyPage input::placeholder { color:#91a196 !important; }
+#historyPage input[type="date"]::-webkit-calendar-picker-indicator { filter:none !important; }
+#historyPage .history-data-table,
+#historyPage #historyTable table,
+#historyPage table {
+  width:100% !important;
+  background:#ffffff !important;
+  color:#20352a !important;
+  border:1px solid #e2ebe2 !important;
+  border-collapse:separate !important;
+  border-spacing:0 !important;
+  border-radius:14px !important;
+  overflow:hidden !important;
+}
+#historyPage .history-data-table thead th,
+#historyPage #historyTable thead th,
+#historyPage table thead th {
+  background:#eaf4eb !important;
+  color:#285b3a !important;
+  border-bottom:1px solid #d9e8da !important;
+  padding:15px 14px !important;
+  font-size:11px !important;
+  font-weight:800 !important;
+  letter-spacing:.07em !important;
+  text-align:left !important;
+}
+#historyPage .history-data-table tbody td,
+#historyPage #historyTable tbody td,
+#historyPage table tbody td {
+  background:#ffffff !important;
+  color:#52675a !important;
+  border-bottom:1px solid #edf2ed !important;
+  padding:14px !important;
+  font-size:12px !important;
+}
+#historyPage .history-data-table tbody tr:nth-child(even) td,
+#historyPage #historyTable tbody tr:nth-child(even) td,
+#historyPage table tbody tr:nth-child(even) td {
+  background:#f8fbf7 !important;
+}
+#historyPage .history-data-table tbody tr:hover td,
+#historyPage #historyTable tbody tr:hover td,
+#historyPage table tbody tr:hover td {
+  background:#edf7ee !important;
+}
+#historyPage .history-action-btn {
+  background:#e6f3e8 !important;
+  color:#246640 !important;
+  border:1px solid #cfe4d2 !important;
+  border-radius:999px !important;
+  padding:7px 12px !important;
+  font-weight:700 !important;
+}
+#historyPage .history-action-btn.delete-action {
+  background:#fff0ed !important;
+  color:#a3473d !important;
+  border-color:#f0d4ce !important;
+}
+#historyPage #historyPrevious,
+#historyPage #historyNext,
+#historyPage #clearHistoryFilters {
+  background:#ffffff !important;
+  color:#246640 !important;
+  border:1px solid #d6e5d8 !important;
+  border-radius:11px !important;
+  padding:9px 14px !important;
+}
+#historyPage #historyPageInfo { color:#687b70 !important; }
+#historyPage .history-pagination {
+  display:flex !important;
+  justify-content:center !important;
+  align-items:center !important;
+  gap:14px !important;
+  padding-top:18px !important;
+}
+@media (max-width: 760px) {
+  #historyPage .history-filters { align-items:stretch !important; flex-direction:column !important; }
+  #historyPage .history-filters input { width:100% !important; }
+  #historyPage #historyTable { overflow-x:auto !important; }
+  #historyPage table { min-width:680px !important; }
+  #historyPage .history-pagination { flex-wrap:wrap !important; }
+}
