@@ -78,6 +78,11 @@ const el = {
     highConfCard: $('highConfCard'),
 
     lowConfMsg: $('lowConfMsg'),
+    llamaFallbackCard: $('llamaFallbackCard'),
+    llamaFallbackTitle: $('llamaFallbackTitle'),
+    llamaFallbackMessage: $('llamaFallbackMessage'),
+    llamaFallbackEvidence: $('llamaFallbackEvidence'),
+    llamaFallbackNextSteps: $('llamaFallbackNextSteps'),
     lowConfScore: $('lowConfScore'),
     tagPlant: $('tagPlant'),
     tagLatency: $('tagLatency'),
@@ -1020,12 +1025,48 @@ function renderResult(data) {
         0
     );
 
+    // Show the Llama second opinion separately from the CNN score.
+    if (el.llamaFallbackCard) {
+        const fallback = data.llama_fallback;
+        toggle(el.llamaFallbackCard, Boolean(fallback));
+        if (fallback) {
+            const identified = fallback.status === 'identified';
+            if (el.llamaFallbackTitle) {
+                el.llamaFallbackTitle.textContent = identified
+                    ? 'Possible condition identified by Llama Vision'
+                    : fallback.status === 'unavailable'
+                        ? 'Llama Vision is unavailable'
+                        : 'Llama Vision could not identify the condition';
+            }
+            if (el.llamaFallbackMessage) {
+                el.llamaFallbackMessage.textContent = identified
+                    ? 'Possible identification: ' + (fallback.disease_name || 'Unknown condition') +
+                      ' (' + (fallback.plant_name || 'Plant not identified') + '). AI confidence: ' +
+                      (fallback.confidence || 'low') + '.'
+                    : (fallback.message || 'The image needs a closer expert review.');
+            }
+            const listHtml = (items, title) => {
+                const safe = (items || []).map(item => '<li>' + communityEscapeHtml(String(item)) + '</li>').join('');
+                return safe ? '<h4>' + title + '</h4><ul>' + safe + '</ul>' : '';
+            };
+            if (el.llamaFallbackEvidence) {
+                el.llamaFallbackEvidence.innerHTML =
+                    listHtml(fallback.visual_evidence, 'Visual observations') +
+                    listHtml(fallback.differential_diagnoses, 'Other possibilities');
+            }
+            if (el.llamaFallbackNextSteps) {
+                el.llamaFallbackNextSteps.innerHTML =
+                    listHtml(fallback.next_steps, 'Suggested field checks');
+            }
+        }
+    }
+
     // LOW CONFIDENCE OR INVALID IMAGE
 
     if (
         data.status_code === 'INVALID_IMAGE' ||
         data.status_code === 'UNKNOWN_IMAGE' ||
-        !data.is_confident
+        (!data.is_confident && data.status_code !== 'LLAMA_FALLBACK')
     ) {
 
         hide(el.highConfCard);
