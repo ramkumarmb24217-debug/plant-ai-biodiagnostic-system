@@ -1,8 +1,10 @@
-import base64
-import binascii
+import os
+import uuid
+from io import BytesIO
 
+from PIL import Image, UnidentifiedImageError
 from fastapi import APIRouter, Depends, HTTPException, UploadFile, File
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi.responses import FileResponse
 from sqlalchemy.orm import Session
 from sqlalchemy.exc import IntegrityError
 
@@ -97,8 +99,19 @@ def get_my_profile(
 ):
     return current_user
 # =============================================
-# UPLOAD / UPDATE PROFILE PHOTO
+# PROFILE PHOTO STORAGE (100 MB MAXIMUM)
 # =============================================
+
+PROFILE_UPLOAD_DIR = os.path.join(
+    os.path.dirname(__file__), "profile_uploads"
+)
+MAX_PROFILE_PHOTO_BYTES = 100 * 1024 * 1024
+ALLOWED_IMAGE_FORMATS = {
+    "image/jpeg": ("JPEG", ".jpg"),
+    "image/png": ("PNG", ".png"),
+    "image/webp": ("WEBP", ".webp"),
+}
+
 
 @router.post("/profile-photo")
 async def update_profile_photo(
@@ -106,71 +119,52 @@ async def update_profile_photo(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
-    allowed_types = {
-        "image/jpeg": "jpeg",
-        "image/png": "png",
-        "image/webp": "webp"
-    }
-
-    if file.content_type not in allowed_types:
+    if file.content_type not in ALLOWED_IMAGE_FORMATS:
         raise HTTPException(
             status_code=400,
             detail="Only JPG, PNG and WEBP images are allowed."
         )
 
-    image_data = await file.read()
-
+    image_data = await file.read(MAX_PROFILE_PHOTO_BYTES + 1)
     if not image_data:
-        raise HTTPException(
-            status_code=400,
-            detail="Please select an image."
-        )
-
-    if len(image_data) > 5 * 1024 * 1024:
+        raise HTTPException(status_code=400, detail="Please select an image.")
+    if len(image_data) > MAX_PROFILE_PHOTO_BYTES:
         raise HTTPException(
             status_code=413,
-            detail="Image must be smaller than 5 MB."
+            detail="Profile photo must not exceed 100 MB."
         )
 
-    # Verify actual image content rather than trusting MIME type.
+    expected_format, extension = ALLOWED_IMAGE_FORMATS[file.content_type]
     try:
-        from PIL import Image
-        from io import BytesIO
-
         image = Image.open(BytesIO(image_data))
         image.verify()
-
-        image_format = image.format
-
-        if image_format not in {"JPEG", "PNG", "WEBP"}:
-            raise ValueError("Unsupported image format.")
-
+        if image.format != expected_format:
+            raise ValueError("Image format mismatch")
     except Exception:
         raise HTTPException(
             status_code=400,
             detail="The uploaded file is not a valid JPG, PNG or WEBP image."
         )
 
-    extension = allowed_types[file.content_type]
+    os.makedirs(PROFILE_UPLOAD_DIR, exist_ok=True)
+    filename = f"user_{current_user.id}_{uuid.uuid4().hex}{extension}"
+    destination = os.path.join(PROFILE_UPLOAD_DIR, filename)
+    with open(destination, "wb") as output:
+        output.write(image_data)
 
-    if (
-        (extension == "jpeg" and image_format != "JPEG")
-        or (extension == "png" and image_format != "PNG")
-        or (extension == "webp" and image_format != "WEBP")
-    ):
-        raise HTTPException(
-            status_code=400,
-            detail="Image format does not match its file type."
-        )
-
-    encoded = base64.b64encode(image_data).decode("utf-8")
-
-    current_user.profile_photo = (
-        f"data:{file.content_type};base64,{encoded}"
-    )
-
+    old_photo = current_user.profile_photo
+    current_user.profile_photo = f"/auth/profile-photo/{filename}"
     db.commit()
     db.refresh(current_user)
+
+    if old_photo and old_photo.startswith("/auth/profile-photo/"):
+        old_name = os.path.basename(old_photo)
+        old_path = os.path.join(PROFILE_UPLOAD_DIR, old_name)
+        if os.path.isfile(old_path):
+            try:
+                os.remove(old_path)
+            except OSError:
+                pass
 
     return {
         "message": "Profile photo updated successfully.",
@@ -178,19 +172,50 @@ async def update_profile_photo(
     }
 
 
-# =============================================
-# REMOVE PROFILE PHOTO
-# =============================================
+@router.get("/profile-photo/{filename}")
+def get_profile_photo(filename: str):
+    safe_name = os.path.basename(filename)
+    path = os.path.join(PROFILE_UPLOAD_DIR, safe_name)
+    if not os.path.isfile(path):
+        raise HTTPException(status_code=404, detail="Profile photo not found.")
+    return FileResponse(path)
+
 
 @router.delete("/profile-photo")
 def remove_profile_photo(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
+    old_photo = current_user.profile_photo
     current_user.profile_photo = None
-
     db.commit()
 
-    return {
-        "message": "Profile photo removed successfully."
-    }
+    if old_photo and old_photo.startswith("/auth/profile-photo/"):
+        old_path = os.path.join(
+            PROFILE_UPLOAD_DIR, os.path.basename(old_photo)
+        )
+        if os.path.isfile(old_path):
+            try:
+                os.remove(old_path)
+            except OSError:
+                pass
+
+    return {"message": "Profile photo removed successfully."}
+
+
+@router.patch("/profile")
+def update_profile(
+    data: dict,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    name = str(data.get("name", "")).strip()
+    if not name or len(name) > 100:
+        raise HTTPException(
+            status_code=400,
+            detail="Name must contain 1 to 100 characters."
+        )
+    current_user.name = name
+    db.commit()
+    db.refresh(current_user)
+    return {"message": "Profile updated successfully.", "user": current_user}
