@@ -240,51 +240,77 @@ if (loginForm) {
     loginForm.addEventListener('submit', async function(event) {
         event.preventDefault();
 
-        setAuthMessage('Signing in...', false);
+        const submitButton = loginForm.querySelector('button[type="submit"]');
+        const email = $('loginEmail')?.value.trim() || '';
+        const password = $('loginPassword')?.value || '';
+
+        if (!email || !password) {
+            setAuthMessage('Enter both your email address and password.', true);
+            return;
+        }
+
+        if (submitButton) {
+            submitButton.disabled = true;
+            submitButton.textContent = 'Signing in…';
+        }
+        setAuthMessage('Signing in securely…', false);
 
         try {
-            const response = await fetch(
-                API_BASE + '/auth/login', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify({
-                        email: $('loginEmail').value.trim(),
-                        password: $('loginPassword').value
-                    })
-                }
-            );
+            const response = await fetch(API_BASE + '/auth/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email, password }),
+                cache: 'no-store'
+            });
 
-            const data = await response.json();
+            const data = await response.json().catch(() => ({}));
 
             if (!response.ok) {
-                throw new Error(
-                    data.detail || 'Login failed.'
-                );
+                const detail = Array.isArray(data.detail)
+                    ? data.detail.map(item => item.msg || 'Invalid input').join(', ')
+                    : data.detail;
+                throw new Error(detail || `Login failed (HTTP ${response.status}).`);
             }
 
+            if (!data.access_token) {
+                throw new Error('The server accepted the login but did not return an access token. Please try again.');
+            }
+
+            // Verify the returned token before changing the visible application state.
+            const previousToken = authToken;
             authToken = data.access_token;
 
-            sessionStorage.setItem(
-                'plantai_token',
-                authToken
-            );
+            const profileResponse = await fetch(API_BASE + '/auth/me', {
+                headers: { Authorization: 'Bearer ' + authToken },
+                cache: 'no-store'
+            });
 
+            if (!profileResponse.ok) {
+                authToken = previousToken;
+                throw new Error('Login succeeded, but the session could not be verified. Please try again.');
+            }
+
+            const profile = await profileResponse.json();
+            currentUser = profile;
+
+            sessionStorage.setItem('plantai_token', authToken);
             loginForm.reset();
-
-            setAuthMessage('', false);
             clearError();
+            setAuthMessage('', false);
 
+            // Use the authenticated app's page router, then reveal the dashboard.
             showScanner();
+            openPlantAIPage('dashboard');
 
-            console.log('PlantAI login successful.');
-
+            console.info('PlantAI login and session verification successful.');
         } catch (error) {
-            setAuthMessage(
-                error.message || 'Login failed.',
-                true
-            );
+            console.error('PlantAI login failed:', error);
+            setAuthMessage(error.message || 'Unable to sign in. Please try again.', true);
+        } finally {
+            if (submitButton) {
+                submitButton.disabled = false;
+                submitButton.textContent = 'Login';
+            }
         }
     });
 }
