@@ -42,6 +42,7 @@ from backend.routes_reports import router as reports_router
 from backend.routes_chatbot import router as chatbot_router
 from backend.routes_tracker import router as tracker_router
 from backend.routes_community import router as community_router
+from backend.llama_fallback import classify_with_llama
 
 
 app = FastAPI(
@@ -398,6 +399,47 @@ async def predict_plant_disease(
         image,
         filename=file.filename or ""
     )
+
+    # --------------------------------------------------
+    # OPTIONAL LLAMA VISION FALLBACK FOR UNCERTAIN CNN SCANS
+    # The trained CNN remains untouched for confident predictions.
+    # Invalid/non-leaf images are never sent to the vision provider.
+    # --------------------------------------------------
+    if (
+        result.get("status_code") == "LOW_CONFIDENCE"
+        and result.get("is_leaf_detected") is not False
+    ):
+        fallback = classify_with_llama(
+            contents,
+            mime_type=file.content_type or "image/jpeg",
+            cnn_candidates=result.get("top3_predictions", [])
+        )
+        result["llama_fallback"] = fallback
+
+        if fallback.get("status") == "identified" and fallback.get("is_leaf"):
+            result["cnn_prediction"] = {
+                "raw_class": result.get("raw_class"),
+                "disease_name": result.get("disease_name"),
+                "plant_name": result.get("plant_name"),
+                "confidence_score": result.get("confidence_score"),
+                "top3_predictions": result.get("top3_predictions", [])
+            }
+            result["fallback_used"] = True
+            result["diagnosis_source"] = "llama_vision_fallback"
+            result["disease_name"] = fallback.get("disease_name", "Possible condition")
+            result["plant_name"] = fallback.get("plant_name", "Unknown")
+            result["status"] = "AI-assisted suggestion — needs confirmation"
+            result["status_code"] = "LLAMA_FALLBACK"
+            result["message"] = (
+                "The CNN was uncertain. Llama Vision suggests a possible condition. "
+                "This is not a confirmed diagnosis; verify the symptoms in the field."
+            )
+            # Keep is_confident false so this AI suggestion is never counted
+            # as a confirmed/high-confidence CNN diagnosis.
+            result["is_confident"] = False
+        else:
+            result["fallback_used"] = True
+            result["diagnosis_source"] = "cnn_plus_llama_review"
 
     # --------------------------------------------------
     # SAVE DIAGNOSIS TO USER HISTORY
