@@ -1011,6 +1011,7 @@
                 <button class="community-tab" data-community-tab="groups">🌿 Crop Groups</button>
                 <button class="community-tab" data-community-tab="messages">💬 Messages</button>
                 <button class="community-tab" data-community-tab="marketplace">🛒 Marketplace</button>
+                <button class="community-tab" data-community-tab="market-insights">📈 Market Insights</button>
             </div>
             <section id="communityFeedPanel" class="community-panel">
                 <form id="communityPostForm" class="community-compose">
@@ -1063,6 +1064,27 @@
                 </div>
                 <div id="marketplaceListingGrid" class="marketplace-listing-grid"><p class="community-empty">Loading marketplace...</p></div>
                 <p class="marketplace-disclaimer">PlantAI only displays farmer listings. Buyers and sellers must verify product quality, quantity, price and delivery terms directly. No payments are processed in this MVP.</p>
+            </section>
+            <section id="communityMarket-insightsPanel" class="community-panel hidden">
+                <div class="market-insights-hero">
+                    <div><span class="community-eyebrow">📊 AGMARKNET MARKET DATA</span><h2>Crop Price Insights</h2><p>Explore reported mandi prices and recent price movement for your selected crop.</p></div>
+                    <span class="market-insights-mark">₹</span>
+                </div>
+                <form id="marketInsightsForm" class="market-insights-filters">
+                    <label>Crop / commodity<input id="marketCommodity" list="marketCommodityOptions" value="Tomato" maxlength="80" required placeholder="e.g. Tomato, Onion, Potato"></label>
+                    <datalist id="marketCommodityOptions"><option value="Tomato"><option value="Onion"><option value="Potato"><option value="Paddy(Dhan)(Common)"><option value="Maize"><option value="Cotton"><option value="Wheat"><option value="Ragi"><option value="Groundnut"><option value="Soyabean"></datalist>
+                    <label>State<input id="marketState" value="Karnataka" maxlength="100" placeholder="e.g. Karnataka"></label>
+                    <label>District (optional)<input id="marketDistrict" maxlength="100" placeholder="e.g. Ballari"></label>
+                    <button class="community-primary" type="submit">Get market prices</button>
+                </form>
+                <div id="marketInsightsStatus" class="community-status" role="status">Select a crop and load market prices.</div>
+                <div id="marketInsightsSummary" class="market-insights-summary"></div>
+                <div class="market-insights-content">
+                    <section class="market-insights-card"><div class="market-insights-card-heading"><div><span>RECENT PRICE MOVEMENT</span><h3>Reported modal price trend</h3></div></div><div id="marketTrendChart" class="market-trend-chart"><p class="community-empty">Load market prices to view the trend.</p></div></section>
+                    <section class="market-insights-card"><div class="market-insights-card-heading"><div><span>ESTIMATE, NOT A GUARANTEE</span><h3>7-day trend estimate</h3></div></div><div id="marketForecastCard" class="market-forecast-card"><p class="community-empty">A trend estimate appears when enough recent observations are available.</p></div></section>
+                </div>
+                <section class="market-insights-card market-reports-card"><div class="market-insights-card-heading"><div><span>REPORTED MARKET DATA</span><h3>Mandi prices</h3></div><small id="marketLatestDate"></small></div><div class="market-table-wrap"><table class="market-price-table"><thead><tr><th>Market</th><th>District</th><th>Min ₹/qtl</th><th>Modal ₹/qtl</th><th>Max ₹/qtl</th><th>Reported date</th></tr></thead><tbody id="marketPriceRows"><tr><td colspan="6">No data loaded yet.</td></tr></tbody></table></div></section>
+                <p class="market-insights-disclaimer">Source: Agmarknet market reports via data.gov.in. Prices are wholesale mandi reports in ₹ per quintal, not guaranteed farm-gate offers. Data may be delayed or missing. Trend estimates are simple statistical projections, not trained AI predictions or financial advice. Confirm rates with the market before selling.</p>
             </section>
         </div>
     </main>
