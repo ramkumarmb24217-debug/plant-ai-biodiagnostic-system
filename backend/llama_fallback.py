@@ -9,6 +9,9 @@ import os
 import re
 
 import requests
+from dotenv import load_dotenv
+
+load_dotenv()
 
 
 def classify_with_llama(image_bytes: bytes, mime_type: str = "image/jpeg", cnn_candidates=None):
