@@ -5433,7 +5433,7 @@ async function loadMarketInsights() {
             communityNode("marketForecastCard").innerHTML = `
                 <span class="market-forecast-trend">${trendLabel}</span>
                 <strong class="market-forecast-price">${marketRupees(data.forecast.estimated_modal_price)}</strong>
-                <small>Estimated modal price per quintal in about 7 days</small>
+                <small>Estimated modal price per quintal around ${communityEscapeHtml(data.forecast.target_date || "7 days from now")}</small>
                 <p>${communityEscapeHtml(data.forecast.method)}. Based on ${Number(data.forecast.observations)} reported daily observations.</p>
                 <p class="market-forecast-warning">${communityEscapeHtml(data.forecast.confidence)}. This is not a guaranteed market price.</p>`;
         } else {
