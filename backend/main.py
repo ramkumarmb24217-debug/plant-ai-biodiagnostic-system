@@ -41,6 +41,7 @@ from backend.routes_history import router as history_router
 from backend.routes_reports import router as reports_router
 from backend.routes_chatbot import router as chatbot_router
 from backend.routes_tracker import router as tracker_router
+from backend.routes_community import router as community_router
 
 
 app = FastAPI(
@@ -127,6 +128,7 @@ app.include_router(history_router)
 app.include_router(reports_router)
 app.include_router(chatbot_router)
 app.include_router(tracker_router)
+app.include_router(community_router)
 
 
 # --------------------------------------------------
