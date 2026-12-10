@@ -11,7 +11,8 @@ from backend.database import get_db
 from backend.dependencies import get_current_user
 from backend.models import (
     User, FarmerFollow, CommunityPost, CommunityPostLike,
-    CommunityPostComment, FarmerMessage
+    CommunityPostComment, FarmerMessage,
+    FarmerGroup, FarmerGroupMembership, FarmerGroupPost
 )
 
 router = APIRouter(prefix="/community", tags=["Farmer Community"])
