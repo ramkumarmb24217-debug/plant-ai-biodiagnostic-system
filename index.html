@@ -1013,6 +1013,7 @@
                 <button class="community-tab" data-community-tab="marketplace">🛒 Marketplace</button>
                 <button class="community-tab" data-community-tab="market-insights">📈 Market Insights</button>
                 <button class="community-tab" data-community-tab="weather">🌦️ Weather Advisory</button>
+                <button class="community-tab" data-community-tab="early-warning">🚨 Disease Early Warning</button>
             </div>
             <section id="communityFeedPanel" class="community-panel">
                 <form id="communityPostForm" class="community-compose">
@@ -1103,6 +1104,21 @@
                 </div>
                 <section class="weather-forecast-card"><div class="market-insights-card-heading"><div><span>7-DAY OUTLOOK</span><h3>Daily forecast</h3></div><small id="weatherTimezone"></small></div><div id="weatherForecastGrid" class="weather-forecast-grid"><p class="community-empty">Load a location to see the 7-day forecast.</p></div></section>
                 <p class="weather-advisory-disclaimer">Weather data: Open-Meteo. Advisory rules are general estimates, not crop-specific agronomic prescriptions. Check local soil moisture, crop stage and field conditions. Disease-risk indicators do not diagnose disease; consult an agricultural expert if symptoms appear.</p>
+            </section>
+            <section id="communityEarly-warningPanel" class="community-panel hidden">
+                <div class="early-warning-hero"><div><span class="community-eyebrow">🚨 PERSONALIZED FIELD WATCH</span><h2>Crop Disease Early Warning</h2><p>Combine local weather signals with your own recent PlantAI scan history to plan field inspections.</p></div><span class="early-warning-icon">🌿</span></div>
+                <form id="earlyWarningForm" class="weather-advisory-filters">
+                    <label>District or nearest town<input id="earlyWarningLocation" maxlength="120" placeholder="e.g. Ballari, Karnataka" required></label>
+                    <label>Crop<select id="earlyWarningCrop"><option>General</option><option>Tomato</option><option>Potato</option><option>Onion</option><option>Rice</option><option>Maize</option><option>Cotton</option><option>Groundnut</option><option>Ragi</option><option>Sugarcane</option><option>Chilli</option></select></label>
+                    <button class="community-primary" type="submit">Check early warning</button>
+                </form>
+                <p id="earlyWarningStatus" class="community-status" role="status">Enter your farm location to check weather signals and your recent scan history.</p>
+                <div id="earlyWarningResult" class="early-warning-result"></div>
+                <div class="early-warning-columns">
+                    <section class="weather-advisory-card"><span class="weather-card-eyebrow">🧪 YOUR RECENT PLANTAI SCANS</span><h3>Inspection watchlist</h3><div id="earlyWarningHistory"><p class="community-empty">Your recent confident diagnoses will appear here.</p></div></section>
+                    <section class="weather-advisory-card"><span class="weather-card-eyebrow">🌦️ WEATHER CONDITIONS</span><h3>Next 7 days</h3><div id="earlyWarningWeather"><p class="community-empty">Load an early warning to view forecast signals.</p></div></section>
+                </div>
+                <p class="weather-advisory-disclaimer">This feature does not predict or diagnose infection. Weather and previous scans only help prioritize field scouting. Always inspect plants and use Plant Scanner for a fresh image-based assessment. Seek local agricultural expert advice before treatment.</p>
             </section>
         </div>
     </main>
