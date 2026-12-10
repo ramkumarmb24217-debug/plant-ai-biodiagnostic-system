@@ -416,3 +416,23 @@ class FarmerGroupPost(Base):
     user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
     content = Column(String(2000), nullable=False)
     created_at = Column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), nullable=False, index=True)
+
+
+# ============================================================
+# FARMER MARKETPLACE LISTINGS
+# ============================================================
+class FarmerMarketplaceListing(Base):
+    __tablename__ = "farmer_marketplace_listings"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    title = Column(String(140), nullable=False)
+    category = Column(String(40), nullable=False, index=True)
+    description = Column(Text, nullable=False)
+    quantity = Column(Float, nullable=False)
+    unit = Column(String(30), nullable=False)
+    price = Column(Float, nullable=False)
+    district = Column(String(100), nullable=True, index=True)
+    state = Column(String(100), nullable=True, index=True)
+    is_active = Column(Boolean, default=True, nullable=False, index=True)
+    created_at = Column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), nullable=False, index=True)
