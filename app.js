@@ -1462,7 +1462,8 @@ function openPlantAIPage(page) {
         analytics: "analyticsPage",
         tracker: "trackerPage",
         profile: "profilePage",
-        chatbot: "chatbotPage"
+        chatbot: "chatbotPage",
+        manual: "manualPage"
     };
 
     Object.values(pages).forEach(id => {
