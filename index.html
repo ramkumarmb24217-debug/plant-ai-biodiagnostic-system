@@ -15,7 +15,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
 
     <link rel="stylesheet" href="style.css?v=auth-contrast-2" />
-    <link rel="stylesheet" href="auth-fix.css?v=llama-fallback-1" />
+    <link rel="stylesheet" href="auth-fix.css?v=agrimap-1" />
 </head>
 
 <body>
@@ -143,7 +143,77 @@
         <button class="nav-item" data-page="chatbot">🤖 AI Agricultural Assistant</button>
         <button class="nav-item" data-page="manual">📘 Farmer Help</button>
         <button class="nav-item" data-page="community">🌾 Farmer Community</button>
+        <button class="nav-item" data-page="agrimap">🗺️ AgriMap</button>
     </nav>
+
+
+    <!-- PLANTAI AGRIMAP -->
+    <main class="dashboard-page hidden" id="agriMapPage">
+        <div class="agrimap-shell">
+            <section class="agrimap-hero">
+                <div>
+                    <span class="agrimap-eyebrow">🌍 PLANTAI LOCATION INTELLIGENCE</span>
+                    <h1>AgriMap</h1>
+                    <p>Find agricultural support nearby, explore your farm area and get directions.</p>
+                </div>
+                <div class="agrimap-hero-mark">🧭</div>
+            </section>
+
+            <section class="agrimap-toolbar">
+                <div class="agrimap-search-wrap">
+                    <label for="agriMapSearch">Search agricultural services or places</label>
+                    <div class="agrimap-search-row">
+                        <input id="agriMapSearch" type="search" placeholder="e.g. Krishi Vigyan Kendra, soil testing lab..." autocomplete="off">
+                        <button type="button" id="agriMapSearchBtn" class="agrimap-primary-btn">Search</button>
+                    </div>
+                </div>
+                <button type="button" id="agriMapLocateBtn" class="agrimap-secondary-btn">◎ Use my location</button>
+            </section>
+
+            <section class="agrimap-category-row" aria-label="Agricultural service categories">
+                <button type="button" class="agrimap-category active" data-agri-query="Krishi Vigyan Kendra">🏫 KVKs</button>
+                <button type="button" class="agrimap-category" data-agri-query="soil testing laboratory">🧪 Soil testing</button>
+                <button type="button" class="agrimap-category" data-agri-query="agriculture department office">🏢 Agriculture offices</button>
+                <button type="button" class="agrimap-category" data-agri-query="agricultural university">🎓 Universities</button>
+                <button type="button" class="agrimap-category" data-agri-query="plant nursery">🌱 Nurseries</button>
+                <button type="button" class="agrimap-category" data-agri-query="irrigation equipment supplier">💧 Irrigation</button>
+            </section>
+
+            <div class="agrimap-layout">
+                <aside class="agrimap-sidebar">
+                    <div class="agrimap-sidebar-heading">
+                        <div><span class="agrimap-small-label">DISCOVER NEARBY</span><h2>Local farm support</h2></div>
+                        <span id="agriMapResultCount" class="agrimap-count">0</span>
+                    </div>
+                    <p id="agriMapStatus" class="agrimap-status" role="status">Choose a service category, search for a place or share your location to begin.</p>
+                    <div id="agriMapResults" class="agrimap-results">
+                        <div class="agrimap-empty"><span>📍</span><strong>Your map starts here</strong><p>Search for nearby agricultural services. Location access is optional.</p></div>
+                    </div>
+                    <div class="agrimap-advisory-note"><strong>🌿 PlantAI note</strong><p>Nearby listings and directions are provided by Google Maps. Verify service availability and contact details before travelling.</p></div>
+                </aside>
+                <section class="agrimap-map-panel">
+                    <div id="agriMapCanvas" class="agrimap-map-canvas" aria-label="Interactive Google Map"></div>
+                    <div id="agriMapSetup" class="agrimap-setup-overlay">
+                        <div class="agrimap-setup-card">
+                            <span class="agrimap-setup-icon">🗺️</span>
+                            <h2>Connect Google Maps</h2>
+                            <p>AgriMap is ready. Add your restricted Google Maps API key to enable the interactive map and nearby place search.</p>
+                            <ol>
+                                <li>Create a Google Cloud project and enable Maps JavaScript API and Places API (New).</li>
+                                <li>Create an API key and restrict it to your local website origin and the APIs you enabled.</li>
+                                <li>Add the key as <code>GOOGLE_MAPS_API_KEY</code> in your project-root <code>.env</code>.</li>
+                                <li>Restart FastAPI and reopen AgriMap.</li>
+                            </ol>
+                            <a href="https://console.cloud.google.com/google/maps-apis/credentials" target="_blank" rel="noopener noreferrer">Open Google Maps credentials ↗</a>
+                            <small>Your key is served to the browser for Maps JavaScript and must be protected with HTTP-referrer and API restrictions.</small>
+                        </div>
+                    </div>
+                </section>
+            </div>
+            <p class="agrimap-footer-note">AgriMap Phase 1 · Interactive map, optional current location, agricultural place search and Google Maps directions.</p>
+        </div>
+    </main>
+
 
     <!-- DASHBOARD -->
     <main class="dashboard-page hidden" id="dashboardPage">
@@ -1253,7 +1323,7 @@
     </footer>
 
     <!-- EXISTING APPLICATION JAVASCRIPT -->
-    <script src="app.js?v=llama-fallback-1"></script>
+    <script src="app.js?v=agrimap-1"></script>
     <script src="language.js?v=farmer-community-1"></script>
 
 </body>
