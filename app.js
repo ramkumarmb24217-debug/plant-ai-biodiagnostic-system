@@ -1505,8 +1505,7 @@ function openPlantAIPage(page) {
         profile: "profilePage",
         chatbot: "chatbotPage",
         manual: "manualPage",
-        community: "communityPage",
-        agrimap: "agriMapPage"
+        community: "communityPage"
     };
 
     Object.values(pages).forEach(id => {
@@ -1557,9 +1556,6 @@ function openPlantAIPage(page) {
     }
     if (page === "community") {
         loadCommunityFeed();
-    }
-    if (page === "agrimap") {
-        initializeAgriMap();
     }
 }
 
