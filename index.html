@@ -142,6 +142,7 @@
         <button class="nav-logout" id="logoutButton">Logout ↗</button>
         <button class="nav-item" data-page="chatbot">🤖 AI Agricultural Assistant</button>
         <button class="nav-item" data-page="manual">📘 Farmer Help</button>
+        <button class="nav-item" data-page="community">🌾 Farmer Community</button>
     </nav>
 
     <!-- DASHBOARD -->
@@ -996,6 +997,39 @@
     </section>
 
 
+
+    <!-- FARMER COMMUNITY -->
+    <main class="dashboard-page hidden" id="communityPage">
+        <div class="community-shell">
+            <section class="community-heading">
+                <div><span class="community-eyebrow">🌱 GROW TOGETHER</span><h1>Farmer Community</h1><p>Share your field stories, learn from other farmers and build local connections.</p></div>
+                <div class="community-heading-mark">🌾</div>
+            </section>
+            <div class="community-tabs">
+                <button class="community-tab active" data-community-tab="feed">📰 Feed</button>
+                <button class="community-tab" data-community-tab="discover">🤝 Find Farmers</button>
+                <button class="community-tab" data-community-tab="messages">💬 Messages</button>
+            </div>
+            <section id="communityFeedPanel" class="community-panel">
+                <form id="communityPostForm" class="community-compose">
+                    <label for="communityPostText">Share something with farmers</label>
+                    <textarea id="communityPostText" maxlength="2000" placeholder="Ask a question, share a crop update or tell other farmers what worked in your field..."></textarea>
+                    <div class="community-compose-actions"><label class="community-upload-label" for="communityPostPhoto">📷 Add crop photo</label><input id="communityPostPhoto" type="file" accept="image/jpeg,image/png,image/webp" hidden><span id="communityPhotoName">No photo selected</span><button type="submit" class="community-primary">Share post</button></div>
+                    <p id="communityPostStatus" class="community-status" aria-live="polite"></p>
+                </form>
+                <div class="community-feed-filters"><button class="community-filter active" data-feed-scope="all">All farmers</button><button class="community-filter" data-feed-scope="following">People I follow</button></div>
+                <div id="communityFeedList" class="community-feed-list"><p class="community-empty">Loading farmer posts...</p></div>
+            </section>
+            <section id="communityDiscoverPanel" class="community-panel hidden">
+                <div class="community-search"><input id="communityFarmerSearch" type="search" placeholder="Search farmers by name..."><button id="communitySearchButton" class="community-primary" type="button">Search</button></div>
+                <p class="community-hint">Follow a farmer. When you follow each other, you become connected and can start a private chat.</p>
+                <div id="communityFarmerList" class="community-people-list"></div>
+            </section>
+            <section id="communityMessagesPanel" class="community-panel hidden">
+                <div class="community-chat-layout"><aside class="community-inbox"><h3>Your connections</h3><div id="communityInboxList"><p class="community-empty">Loading connections...</p></div></aside><section class="community-chat"><div id="communityChatHeader" class="community-chat-header">Choose a connected farmer to chat</div><div id="communityChatMessages" class="community-chat-messages"><p class="community-empty">Your private conversations will appear here.</p></div><form id="communityMessageForm" class="community-message-form"><input id="communityMessageInput" maxlength="4000" placeholder="Write a message..." disabled><button class="community-primary" type="submit" disabled>Send</button></form></section></div>
+            </section>
+        </div>
+    </main>
 
     <!-- FARMER USER MANUAL -->
     <main class="dashboard-page hidden" id="manualPage">
