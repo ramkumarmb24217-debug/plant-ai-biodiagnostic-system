@@ -1463,7 +1463,8 @@ function openPlantAIPage(page) {
         tracker: "trackerPage",
         profile: "profilePage",
         chatbot: "chatbotPage",
-        manual: "manualPage"
+        manual: "manualPage",
+        community: "communityPage"
     };
 
     Object.values(pages).forEach(id => {
@@ -1511,6 +1512,9 @@ function openPlantAIPage(page) {
 
     if (page === "chatbot") {
         loadChatConversations();
+    }
+    if (page === "community") {
+        loadCommunityFeed();
     }
 }
 
@@ -4941,3 +4945,184 @@ async function loadSmartPlantCareSuggestions(plantId) {
         console.error("Smart suggestions error:", error);
     }
 }
+
+// ============================================================
+// FARMER COMMUNITY: feed, follows and private messages
+// ============================================================
+let communityFeedScope = "all";
+let communityChatFarmerId = null;
+let communityChatRefresh = null;
+
+function communityNode(id) { return document.getElementById(id); }
+
+function communityAvatar(name, photo) {
+    if (photo) return '<img class="community-avatar" src="' + escapeHtml(photo) + '" alt="">';
+    const initial = (name || "F").trim().charAt(0).toUpperCase();
+    return '<span class="community-avatar community-avatar-fallback">' + escapeHtml(initial) + '</span>';
+}
+
+function communityDate(value) {
+    try { return new Date(value).toLocaleString(); } catch (_) { return ""; }
+}
+
+function setCommunityTab(tab) {
+    document.querySelectorAll("[data-community-tab]").forEach(b => b.classList.toggle("active", b.dataset.communityTab === tab));
+    ["feed", "discover", "messages"].forEach(name => {
+        const panel = communityNode("community" + name.charAt(0).toUpperCase() + name.slice(1) + "Panel");
+        if (panel) panel.classList.toggle("hidden", name !== tab);
+    });
+    if (tab === "feed") loadCommunityFeed();
+    if (tab === "discover") searchCommunityFarmers();
+    if (tab === "messages") loadCommunityInbox();
+}
+
+async function loadCommunityFeed() {
+    const list = communityNode("communityFeedList");
+    if (!list) return;
+    list.innerHTML = '<p class="community-empty">Loading farmer posts...</p>';
+    try {
+        const response = await authenticatedFetch("/community/feed?scope=" + encodeURIComponent(communityFeedScope));
+        const data = await response.json();
+        if (!data.posts.length) {
+            list.innerHTML = '<div class="community-empty-card"><div>🌱</div><h3>Be the first to share</h3><p>Post a crop update, ask a farming question or share something useful with the community.</p></div>';
+            return;
+        }
+        list.innerHTML = data.posts.map(post => `
+            <article class="community-post" data-post-id="${post.id}">
+                <div class="community-post-author">${communityAvatar(post.author, post.profile_photo)}<div><strong>${escapeHtml(post.author)}</strong><small>${escapeHtml(communityDate(post.created_at))}</small></div></div>
+                <p class="community-post-text">${escapeHtml(post.content)}</p>
+                ${post.image_url ? '<img class="community-post-image" src="' + escapeHtml(post.image_url) + '" alt="Crop shared by farmer" loading="lazy">' : ""}
+                <div class="community-post-actions"><button type="button" data-like-post="${post.id}" class="${post.liked_by_me ? "liked" : ""}">♥ <span>${post.likes_count}</span> Likes</button><span>💬 ${post.comments_count} comments</span></div>
+                <div class="community-comments">${(post.comments || []).map(c => '<p><strong>' + escapeHtml(c.author) + ':</strong> ' + escapeHtml(c.content) + '</p>').join("")}</div>
+                <form class="community-comment-form" data-comment-post="${post.id}"><input name="comment" maxlength="1200" placeholder="Write a helpful comment..." required><button type="submit">Comment</button></form>
+            </article>`).join("");
+    } catch (error) { list.innerHTML = '<p class="community-error">' + escapeHtml(error.message) + '</p>'; }
+}
+
+async function searchCommunityFarmers() {
+    const list = communityNode("communityFarmerList");
+    if (!list) return;
+    const q = communityNode("communityFarmerSearch")?.value.trim() || "";
+    list.innerHTML = '<p class="community-empty">Finding farmers...</p>';
+    try {
+        const response = await authenticatedFetch("/community/farmers?q=" + encodeURIComponent(q));
+        const data = await response.json();
+        if (!data.farmers.length) { list.innerHTML = '<p class="community-empty">No farmers found yet. Invite another farmer to join PlantAI.</p>'; return; }
+        list.innerHTML = data.farmers.map(f => `
+            <article class="community-person">${communityAvatar(f.name, f.profile_photo)}<div class="community-person-info"><strong>${escapeHtml(f.name)}</strong><small>${f.connected ? "Connected farmer" : f.follows_me ? "Follows you" : f.following ? "Following" : "PlantAI farmer"}</small></div>
+            <button type="button" class="community-follow-button ${f.following ? "following" : ""}" data-follow-farmer="${f.id}">${f.following ? "Following" : "Follow"}</button>
+            ${f.connected ? '<button type="button" class="community-chat-open" data-open-chat="' + f.id + '" data-farmer-name="' + escapeHtml(f.name) + '">Message</button>' : ""}</article>`).join("");
+    } catch (error) { list.innerHTML = '<p class="community-error">' + escapeHtml(error.message) + '</p>'; }
+}
+
+async function loadCommunityInbox() {
+    const list = communityNode("communityInboxList");
+    if (!list) return;
+    try {
+        const response = await authenticatedFetch("/community/connections");
+        const data = await response.json();
+        if (!data.connections.length) {
+            list.innerHTML = '<p class="community-empty">No connections yet. Follow farmers and connect when they follow you back.</p>';
+            return;
+        }
+        list.innerHTML = data.connections.map(f => '<button type="button" class="community-inbox-person ' + (communityChatFarmerId === f.id ? "active" : "") + '" data-open-chat="' + f.id + '" data-farmer-name="' + escapeHtml(f.name) + '">' + communityAvatar(f.name, f.profile_photo) + '<span>' + escapeHtml(f.name) + '</span></button>').join("");
+    } catch (error) { list.innerHTML = '<p class="community-error">' + escapeHtml(error.message) + '</p>'; }
+}
+
+async function openCommunityChat(farmerId, farmerName) {
+    communityChatFarmerId = Number(farmerId);
+    const header = communityNode("communityChatHeader");
+    const messages = communityNode("communityChatMessages");
+    const form = communityNode("communityMessageForm");
+    header.textContent = "Chat with " + farmerName;
+    communityNode("communityMessageInput").disabled = false;
+    form.querySelector("button").disabled = false;
+    await loadCommunityMessages();
+    loadCommunityInbox();
+    if (communityChatRefresh) clearInterval(communityChatRefresh);
+    communityChatRefresh = setInterval(loadCommunityMessages, 10000);
+}
+
+async function loadCommunityMessages() {
+    if (!communityChatFarmerId) return;
+    const box = communityNode("communityChatMessages");
+    try {
+        const response = await authenticatedFetch("/community/messages/" + communityChatFarmerId);
+        const data = await response.json();
+        box.innerHTML = data.messages.map(m => '<div class="community-bubble ' + (m.sender_id === currentUser?.id ? "mine" : "theirs") + '"><p>' + escapeHtml(m.content) + '</p><small>' + escapeHtml(communityDate(m.created_at)) + '</small></div>').join("");
+        box.scrollTop = box.scrollHeight;
+    } catch (error) { box.innerHTML = '<p class="community-error">' + escapeHtml(error.message) + '</p>'; }
+}
+
+document.addEventListener("click", async event => {
+    const tab = event.target.closest("[data-community-tab]");
+    if (tab) { setCommunityTab(tab.dataset.communityTab); return; }
+    const scope = event.target.closest("[data-feed-scope]");
+    if (scope) {
+        communityFeedScope = scope.dataset.feedScope;
+        document.querySelectorAll("[data-feed-scope]").forEach(b => b.classList.toggle("active", b === scope));
+        loadCommunityFeed(); return;
+    }
+    const like = event.target.closest("[data-like-post]");
+    if (like) {
+        try { await authenticatedFetch("/community/posts/" + like.dataset.likePost + "/like", {method:"POST"}); await loadCommunityFeed(); }
+        catch (error) { alert(error.message); }
+        return;
+    }
+    const follow = event.target.closest("[data-follow-farmer]");
+    if (follow) {
+        try { await authenticatedFetch("/community/farmers/" + follow.dataset.followFarmer + "/follow", {method:"POST"}); await searchCommunityFarmers(); }
+        catch (error) { alert(error.message); }
+        return;
+    }
+    const chat = event.target.closest("[data-open-chat]");
+    if (chat) {
+        document.querySelector('[data-community-tab="messages"]')?.click();
+        await openCommunityChat(chat.dataset.openChat, chat.dataset.farmerName);
+    }
+});
+
+document.addEventListener("submit", async event => {
+    if (event.target.id === "communityPostForm") {
+        event.preventDefault();
+        const status = communityNode("communityPostStatus");
+        const text = communityNode("communityPostText").value.trim();
+        const file = communityNode("communityPostPhoto").files[0];
+        if (!text && !file) { status.textContent = "Write a message or choose a crop photo first."; return; }
+        const button = event.target.querySelector('button[type="submit"]');
+        button.disabled = true; status.textContent = "Sharing your post...";
+        try {
+            if (file) {
+                const form = new FormData(); form.append("caption", text); form.append("file", file);
+                await authenticatedFetch("/community/posts/photo", {method:"POST", body:form});
+            } else {
+                await authenticatedFetch("/community/posts", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({content:text})});
+            }
+            event.target.reset(); communityNode("communityPhotoName").textContent = "No photo selected"; status.textContent = "Your post is shared!";
+            await loadCommunityFeed();
+        } catch (error) { status.textContent = error.message; }
+        finally { button.disabled = false; }
+    }
+    if (event.target.matches("[data-comment-post]")) {
+        event.preventDefault();
+        const form = event.target; const input = form.querySelector("input");
+        try {
+            await authenticatedFetch("/community/posts/" + form.dataset.commentPost + "/comments", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({content:input.value.trim()})});
+            await loadCommunityFeed();
+        } catch (error) { alert(error.message); }
+    }
+    if (event.target.id === "communityMessageForm") {
+        event.preventDefault();
+        if (!communityChatFarmerId) return;
+        const input = communityNode("communityMessageInput"); const content = input.value.trim();
+        if (!content) return;
+        try {
+            await authenticatedFetch("/community/messages/" + communityChatFarmerId, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({content})});
+            input.value = ""; await loadCommunityMessages(); await loadCommunityInbox();
+        } catch (error) { alert(error.message); }
+    }
+});
+
+communityNode("communitySearchButton")?.addEventListener("click", searchCommunityFarmers);
+communityNode("communityFarmerSearch")?.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); searchCommunityFarmers(); } });
+communityNode("communityPostPhoto")?.addEventListener("change", e => { communityNode("communityPhotoName").textContent = e.target.files[0]?.name || "No photo selected"; });
