@@ -12483,3 +12483,421 @@ label { color:#52675a; font-weight:650; }
   #trackerPage .dashboard-stats,
   #trackerPage .tracker-detail-grid { grid-template-columns:1fr !important; }
 }
+
+
+/* =========================================================
+   PLANT TRACKER DETAIL — care, reminders, suggestions
+   Polished responsive layout for all dynamically-rendered panels
+========================================================= */
+#trackerPage #trackerPlantDetail {
+  display:block;
+  min-width:0;
+}
+#trackerPage #trackerPlantDetail > .card-header {
+  align-items:center !important;
+  flex-wrap:wrap !important;
+}
+#trackerPage #trackerPlantDetail > .card-header > button {
+  flex:0 0 auto !important;
+  min-width:110px !important;
+}
+#trackerPage #trackerTimelineList {
+  display:grid !important;
+  gap:18px !important;
+  color:#52675a !important;
+}
+#trackerPage .tracker-recovery-graph,
+#trackerPage #trackerTimelineList > .tracker-recovery-graph {
+  background:#ffffff !important;
+  border:1px solid #e2ebe1 !important;
+  border-radius:18px !important;
+  padding:22px !important;
+  margin:8px 0 18px !important;
+  box-shadow:0 8px 22px rgba(39,91,52,.045) !important;
+  color:#52675a !important;
+  overflow:hidden !important;
+}
+#trackerPage .tracker-recovery-graph h3 { color:#285b3a !important; font-size:18px !important; }
+#trackerPage .tracker-recovery-graph p { color:#77877b !important; }
+#trackerPage .tracker-recovery-graph canvas {
+  display:block !important;
+  width:100% !important;
+  max-width:100% !important;
+  height:auto !important;
+  margin-top:12px !important;
+}
+#trackerPage #trackerTimelineList > div:not(.tracker-recovery-graph):not(.tracker-timeline) {
+  min-width:0 !important;
+}
+#trackerPage #trackerTimelineList > div[style*="grid"] {
+  gap:14px !important;
+}
+#trackerPage #trackerTimelineList > div > div[style*="border"] {
+  border-color:#e1ebe0 !important;
+  border-radius:16px !important;
+}
+#trackerPage #trackerTimelineList img {
+  border-radius:12px !important;
+  background:#f3f7f2 !important;
+}
+#trackerPage .tracker-timeline {
+  margin:4px 0 12px !important;
+}
+#trackerPage .tracker-timeline-content {
+  line-height:1.65 !important;
+}
+#trackerPage .tracker-timeline-header {
+  display:flex !important;
+  align-items:center !important;
+  justify-content:space-between !important;
+  flex-wrap:wrap !important;
+  gap:8px !important;
+  margin-bottom:10px !important;
+}
+#trackerPage .tracker-status-row {
+  display:flex !important;
+  flex-wrap:wrap !important;
+  gap:5px !important;
+  margin:7px 0 !important;
+}
+#trackerPage .tracker-label { font-weight:650 !important; }
+#trackerPage .tracker-observations {
+  margin-top:10px !important;
+  padding:12px 14px !important;
+  line-height:1.6 !important;
+  overflow-wrap:anywhere !important;
+}
+#trackerPage #plantCareSection,
+#trackerPage #plantCareReminderSection,
+#trackerPage #smartPlantCareSection,
+#trackerPage #careSummaryDashboard {
+  width:100% !important;
+  box-sizing:border-box !important;
+  margin:20px 0 !important;
+  padding:23px !important;
+  background:#ffffff !important;
+  color:#52675a !important;
+  border:1px solid #e1ebe1 !important;
+  border-radius:20px !important;
+  box-shadow:0 10px 28px rgba(39,91,52,.055) !important;
+  overflow:hidden !important;
+}
+#trackerPage #plantCareSection h2,
+#trackerPage #plantCareReminderSection h2,
+#trackerPage #smartPlantCareSection h2,
+#trackerPage #careSummaryDashboard h3 {
+  color:#285b3a !important;
+  font-size:19px !important;
+  font-weight:800 !important;
+  margin:0 0 9px !important;
+}
+#trackerPage #plantCareSection > p,
+#trackerPage #plantCareReminderSection > p {
+  color:#7a897e !important;
+  margin:0 0 19px !important;
+  font-size:13px !important;
+}
+#trackerPage #plantCareForm,
+#trackerPage #plantReminderForm {
+  display:grid !important;
+  grid-template-columns: minmax(130px,.32fr) minmax(0,1fr) !important;
+  align-items:center !important;
+  column-gap:16px !important;
+  row-gap:12px !important;
+  padding:18px !important;
+  background:#f7fbf6 !important;
+  border:1px solid #e5eee3 !important;
+  border-radius:16px !important;
+}
+#trackerPage #plantCareForm label,
+#trackerPage #plantReminderForm label {
+  color:#45634e !important;
+  font-size:12px !important;
+  font-weight:750 !important;
+  line-height:1.4 !important;
+}
+#trackerPage #plantCareForm input,
+#trackerPage #plantCareForm select,
+#trackerPage #plantCareForm textarea,
+#trackerPage #plantReminderForm input,
+#trackerPage #plantReminderForm select,
+#trackerPage #plantReminderForm textarea {
+  display:block !important;
+  width:100% !important;
+  min-width:0 !important;
+  min-height:45px !important;
+  box-sizing:border-box !important;
+  margin:0 !important;
+  padding:11px 13px !important;
+  background:#ffffff !important;
+  color:#294333 !important;
+  border:1px solid #dce8dc !important;
+  border-radius:11px !important;
+  font:inherit !important;
+  font-size:13px !important;
+}
+#trackerPage #plantCareForm textarea,
+#trackerPage #plantReminderForm textarea {
+  min-height:82px !important;
+  resize:vertical !important;
+}
+#trackerPage #plantCareForm input:focus,
+#trackerPage #plantCareForm select:focus,
+#trackerPage #plantCareForm textarea:focus,
+#trackerPage #plantReminderForm input:focus,
+#trackerPage #plantReminderForm select:focus,
+#trackerPage #plantReminderForm textarea:focus {
+  outline:none !important;
+  border-color:#72ad7d !important;
+  box-shadow:0 0 0 3px rgba(70,145,85,.12) !important;
+}
+#trackerPage #plantCareForm button[type="submit"],
+#trackerPage #plantReminderForm button[type="submit"] {
+  grid-column:1 / -1 !important;
+  width:100% !important;
+  min-height:45px !important;
+  margin:4px 0 0 !important;
+  background:linear-gradient(135deg,#278453,#43a36c) !important;
+  color:#ffffff !important;
+  border:0 !important;
+  border-radius:11px !important;
+  font-weight:800 !important;
+}
+#trackerPage #careStatus,
+#trackerPage #reminderStatus {
+  color:#287449 !important;
+  font-size:13px !important;
+  font-weight:700 !important;
+  margin:12px 0 !important;
+}
+#trackerPage #plantCareSection h3,
+#trackerPage #plantCareReminderSection h3,
+#trackerPage #smartPlantCareSection h3 {
+  color:#315d3e !important;
+  font-size:16px !important;
+  font-weight:800 !important;
+  margin:22px 0 12px !important;
+}
+#trackerPage #plantCareHistory {
+  display:grid !important;
+  gap:11px !important;
+}
+#trackerPage #plantCareHistory > select {
+  width:min(260px,100%) !important;
+  min-height:42px !important;
+  padding:9px 12px !important;
+  margin:0 0 5px !important;
+  background:#ffffff !important;
+  color:#345943 !important;
+  border:1px solid #dce8dc !important;
+  border-radius:10px !important;
+}
+#trackerPage #plantCareHistory > div[data-care-type] {
+  display:grid !important;
+  grid-template-columns:minmax(0,1fr) auto !important;
+  gap:5px 14px !important;
+  align-items:start !important;
+  padding:17px 18px !important;
+  margin:0 !important;
+  background:#f7fbf6 !important;
+  border:1px solid #e2ebe1 !important;
+  border-radius:15px !important;
+}
+#trackerPage #plantCareHistory > div[data-care-type] h4 {
+  grid-column:1 / -1 !important;
+  color:#285b3a !important;
+  font-size:15px !important;
+  margin:0 0 3px !important;
+}
+#trackerPage #plantCareHistory > div[data-care-type] p {
+  grid-column:1 / -1 !important;
+  color:#687b6d !important;
+  margin:0 !important;
+  font-size:13px !important;
+  line-height:1.55 !important;
+  overflow-wrap:anywhere !important;
+}
+#trackerPage #plantCareHistory > div[data-care-type] small {
+  align-self:center !important;
+  color:#859287 !important;
+  font-size:11px !important;
+}
+#trackerPage #plantCareHistory > div[data-care-type] button {
+  grid-column:2 !important;
+  grid-row:2 / span 4 !important;
+  align-self:center !important;
+  margin:0 !important;
+  padding:9px 12px !important;
+  background:#fff1ef !important;
+  color:#b64c42 !important;
+  border:1px solid #f3d5d1 !important;
+  border-radius:9px !important;
+  font-size:12px !important;
+  font-weight:750 !important;
+}
+#trackerPage #careSummaryDashboard {
+  padding:20px !important;
+  margin:0 0 20px !important;
+  background:#f9fcf8 !important;
+  box-shadow:none !important;
+}
+#trackerPage #careSummaryDashboard > div {
+  display:grid !important;
+  grid-template-columns:repeat(5,minmax(0,1fr)) !important;
+  gap:10px !important;
+}
+#trackerPage #careSummaryDashboard > div > div {
+  background:#eaf7ed !important;
+  border:1px solid #dcefe0 !important;
+  border-radius:13px !important;
+  padding:15px 10px !important;
+  min-width:0 !important;
+}
+#trackerPage #careSummaryDashboard h4 {
+  color:#64806a !important;
+  font-size:11px !important;
+  margin:0 0 7px !important;
+}
+#trackerPage #careSummaryDashboard h2 {
+  color:#267449 !important;
+  font-size:23px !important;
+  margin:0 !important;
+}
+#trackerPage #careSummaryDashboard > p {
+  color:#7a897e !important;
+  font-size:12px !important;
+  margin:14px 0 0 !important;
+}
+#trackerPage #plantCareReminderSection form {
+  margin-bottom:15px !important;
+}
+#trackerPage #plantReminderList {
+  display:grid !important;
+  gap:11px !important;
+}
+#trackerPage #plantReminderList > div {
+  display:grid !important;
+  grid-template-columns:minmax(0,1fr) auto auto !important;
+  align-items:center !important;
+  gap:8px 12px !important;
+  padding:16px 18px !important;
+  margin:0 !important;
+  background:#f7fbf6 !important;
+  border:1px solid #e2ebe1 !important;
+  border-radius:15px !important;
+}
+#trackerPage #plantReminderList h4 {
+  grid-column:1 / -1 !important;
+  color:#285b3a !important;
+  font-size:15px !important;
+  margin:0 !important;
+}
+#trackerPage #plantReminderList p {
+  color:#718176 !important;
+  font-size:12px !important;
+  margin:0 !important;
+  overflow-wrap:anywhere !important;
+}
+#trackerPage #plantReminderList strong {
+  color:#287449 !important;
+  font-size:12px !important;
+}
+#trackerPage #plantReminderList button {
+  margin:0 !important;
+  padding:9px 12px !important;
+  border-radius:9px !important;
+  font-size:11px !important;
+  font-weight:750 !important;
+}
+#trackerPage #plantReminderList button:first-of-type {
+  background:#fff1ef !important;
+  color:#b64c42 !important;
+  border:1px solid #f3d5d1 !important;
+}
+#trackerPage #plantReminderList button:last-of-type {
+  background:#e7f5e9 !important;
+  color:#287449 !important;
+  border:1px solid #d2e9d6 !important;
+}
+#trackerPage #smartPlantCareSection {
+  background:linear-gradient(145deg,#ffffff,#f8fcf7) !important;
+}
+#trackerPage #smartPlantCareSection > p {
+  color:#687b6d !important;
+  font-size:13px !important;
+  line-height:1.65 !important;
+  margin:8px 0 !important;
+}
+#trackerPage #smartPlantCareSection > p strong {
+  color:#315d3e !important;
+}
+#trackerPage #smartPlantCareSection > div {
+  margin:14px 0 0 !important;
+  padding:15px 17px !important;
+  background:#f4faf3 !important;
+  border:1px solid #e3eee1 !important;
+  border-radius:14px !important;
+}
+#trackerPage #smartPlantCareSection > div h3 {
+  margin:0 0 9px !important;
+}
+#trackerPage #smartPlantCareSection ul {
+  margin:0 !important;
+  padding-left:20px !important;
+  color:#607467 !important;
+}
+#trackerPage #smartPlantCareSection li {
+  padding:3px 0 !important;
+  font-size:13px !important;
+  line-height:1.6 !important;
+}
+#trackerPage #smartPlantCareSection > h3 {
+  margin-top:20px !important;
+}
+#trackerPage #smartPlantCareSection > ul {
+  padding:12px 18px 12px 35px !important;
+  background:#f4faf3 !important;
+  border-radius:13px !important;
+}
+#trackerPage #smartPlantCareSection > p:last-child {
+  padding:12px 14px !important;
+  background:#fff8e8 !important;
+  border:1px solid #f3e6c7 !important;
+  border-radius:12px !important;
+}
+#trackerPage #plantCareReminderSection hr {
+  border:0 !important;
+  border-top:1px solid #e8eee7 !important;
+  margin:22px 0 !important;
+}
+@media (max-width: 700px) {
+  #trackerPage #plantCareSection,
+  #trackerPage #plantCareReminderSection,
+  #trackerPage #smartPlantCareSection,
+  #trackerPage #careSummaryDashboard { padding:16px !important; }
+  #trackerPage #plantCareForm,
+  #trackerPage #plantReminderForm {
+    grid-template-columns:1fr !important;
+    gap:7px !important;
+    padding:14px !important;
+  }
+  #trackerPage #plantCareForm label,
+  #trackerPage #plantReminderForm label { margin-top:7px !important; }
+  #trackerPage #careSummaryDashboard > div { grid-template-columns:repeat(2,minmax(0,1fr)) !important; }
+  #trackerPage #plantReminderList > div {
+    grid-template-columns:1fr 1fr !important;
+  }
+  #trackerPage #plantReminderList h4,
+  #trackerPage #plantReminderList p,
+  #trackerPage #plantReminderList strong { grid-column:1 / -1 !important; }
+  #trackerPage #plantReminderList button { width:100% !important; }
+  #trackerPage #plantCareHistory > div[data-care-type] {
+    grid-template-columns:1fr !important;
+  }
+  #trackerPage #plantCareHistory > div[data-care-type] button {
+    grid-column:1 !important;
+    grid-row:auto !important;
+    width:fit-content !important;
+    margin-top:6px !important;
+  }
+}
