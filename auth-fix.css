@@ -149,3 +149,29 @@
 @media (prefers-reduced-motion: reduce) {
   .auth-card *, .auth-card *::before, .auth-card *::after { transition: none !important; }
 }
+
+/* AUTH FORM TOGGLE FIX
+   A later body:has(...) selector in style.css forces every auth form
+   to display:flex. This more-specific rule preserves the .hidden state. */
+body:has(#authSection:not(.hidden)) #authSection .auth-card form.hidden {
+  display: none !important;
+}
+
+body:has(#authSection:not(.hidden)) #authSection .auth-card form:not(.hidden) {
+  display: flex !important;
+}
+
+/* Keep the complete card in view without clipping its top on shorter screens. */
+body:has(#authSection:not(.hidden)) .auth-section {
+  min-height: calc(100vh - 78px) !important;
+  height: auto !important;
+  overflow: visible !important;
+  padding-top: 28px !important;
+  padding-bottom: 32px !important;
+}
+
+@media (max-height: 760px) {
+  body:has(#authSection:not(.hidden)) .auth-section {
+    place-items: start center !important;
+  }
+}
