@@ -18,6 +18,8 @@ class UserResponse(BaseModel):
     name: str
     email: EmailStr
     profile_photo: str | None = None
+    district: str | None = None
+    state: str | None = None
 
     class Config:
         from_attributes = True
