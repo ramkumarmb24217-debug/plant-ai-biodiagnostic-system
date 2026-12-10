@@ -2023,7 +2023,7 @@ function updateProfilePhotoDisplay(photo, name = "") {
     if (!preview || !initials) return;
 
     if (photo) {
-        preview.src = photo;
+        preview.src = photo.startsWith("data:") ? photo : photo + (photo.includes("?") ? "&" : "?") + "v=" + Date.now();
         preview.hidden = false;
         initials.hidden = true;
     } else {
@@ -2047,43 +2047,84 @@ function updateProfilePhotoDisplay(photo, name = "") {
 async function loadProfile() {
     const container = dashboardElement("profileDetails");
     if (!container) return;
-
     container.textContent = "Loading profile...";
 
     try {
         const response = await authenticatedFetch("/auth/me");
+        if (!response.ok) throw new Error("Could not load profile.");
         const user = await response.json();
-
         currentUser = user;
-
-        updateProfilePhotoDisplay(
-            user.profile_photo,
-            user.name
-        );
-
+        updateProfilePhotoDisplay(user.profile_photo || "", user.name || "");
         container.replaceChildren();
 
+        const details = document.createElement("div");
+        details.className = "profile-account-summary";
         [
-            ["Full Name", user.name],
             ["Email Address", user.email],
             ["Account ID", user.id]
         ].forEach(([label, value]) => {
             const row = document.createElement("div");
             row.className = "profile-detail-row";
-
             row.append(
                 createTextElement("span", "", label),
                 createTextElement("strong", "", value)
             );
+            details.appendChild(row);
+        });
 
-            container.appendChild(row);
+        const editCard = document.createElement("section");
+        editCard.className = "profile-edit-card";
+        editCard.innerHTML = `
+            <div class="profile-edit-heading">
+                <div>
+                    <span class="profile-section-kicker">PERSONAL INFORMATION</span>
+                    <h2>Edit profile</h2>
+                    <p>Update the name shown on your PlantAI account.</p>
+                </div>
+                <span class="profile-edit-icon">✎</span>
+            </div>
+            <form id="profileEditForm" class="profile-edit-form">
+                <label for="profileNameInput">Full name</label>
+                <input id="profileNameInput" name="name" type="text" maxlength="100" required>
+                <p class="profile-form-hint">Your email address and account ID are kept unchanged.</p>
+                <div class="profile-edit-actions">
+                    <span id="profileEditStatus" role="status"></span>
+                    <button type="submit" class="primary-btn" id="saveProfileBtn">Save changes</button>
+                </div>
+            </form>`;
+        editCard.querySelector("#profileNameInput").value = user.name || "";
+        container.append(details, editCard);
+
+        editCard.querySelector("#profileEditForm").addEventListener("submit", async (event) => {
+            event.preventDefault();
+            const name = editCard.querySelector("#profileNameInput").value.trim();
+            const status = editCard.querySelector("#profileEditStatus");
+            const saveButton = editCard.querySelector("#saveProfileBtn");
+            if (!name) { status.textContent = "Please enter your name."; return; }
+            saveButton.disabled = true;
+            status.textContent = "Saving...";
+            try {
+                const update = await authenticatedFetch("/auth/profile", {
+                    method: "PATCH",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ name })
+                });
+                const result = await update.json();
+                if (!update.ok) throw new Error(result.detail || "Profile update failed.");
+                currentUser = result.user;
+                updateProfilePhotoDisplay(currentUser.profile_photo || "", currentUser.name);
+                status.textContent = "Profile updated successfully.";
+                await loadProfile();
+            } catch (error) {
+                status.textContent = error.message;
+                saveButton.disabled = false;
+            }
         });
 
     } catch (error) {
         container.textContent = error.message;
     }
 }
-
 
 // =====================================================
 // PROFILE PHOTO UPLOAD
@@ -2121,9 +2162,9 @@ if (uploadProfilePhotoBtn && profilePhotoInput) {
             return;
         }
 
-        if (file.size > 5 * 1024 * 1024) {
+        if (file.size > 100 * 1024 * 1024) {
             profilePhotoStatus.textContent =
-                "Image must be smaller than 5 MB.";
+                "Image must not exceed 100 MB.";
 
             profilePhotoInput.value = "";
             return;
