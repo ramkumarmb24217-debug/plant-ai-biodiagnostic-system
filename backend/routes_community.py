@@ -125,17 +125,27 @@ def add_comment(post_id: int, data: CommentText, db: Session = Depends(get_db), 
     return {"id": comment.id, "author": me.name, "content": comment.content, "created_at": comment.created_at.isoformat()}
 
 @router.get("/farmers")
-def find_farmers(q: str = "", db: Session = Depends(get_db), me: User = Depends(get_current_user)):
+def find_farmers(
+    q: str = "",
+    district: str = "",
+    state: str = "",
+    db: Session = Depends(get_db),
+    me: User = Depends(get_current_user)
+):
     query = db.query(User).filter(User.id != me.id)
     if q.strip():
         term = "%" + q.strip()[:80] + "%"
         query = query.filter(User.name.ilike(term))
+    if district.strip():
+        query = query.filter(User.district.ilike("%" + district.strip()[:100] + "%"))
+    if state.strip():
+        query = query.filter(User.state.ilike("%" + state.strip()[:100] + "%"))
     users = query.order_by(User.name.asc()).limit(50).all()
     results = []
     for user in users:
         following = db.query(FarmerFollow.id).filter_by(follower_id=me.id, following_id=user.id).first() is not None
         follows_me = db.query(FarmerFollow.id).filter_by(follower_id=user.id, following_id=me.id).first() is not None
-        results.append({"id": user.id, "name": user.name, "profile_photo": user.profile_photo, "following": following, "follows_me": follows_me, "connected": following and follows_me})
+        results.append({"id": user.id, "name": user.name, "profile_photo": user.profile_photo, "district": user.district, "state": user.state, "following": following, "follows_me": follows_me, "connected": following and follows_me})
     return {"farmers": results}
 
 @router.post("/farmers/{farmer_id}/follow")
