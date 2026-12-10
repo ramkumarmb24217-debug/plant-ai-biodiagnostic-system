@@ -1,6 +1,7 @@
 import os
 import requests
 import statistics
+from urllib.parse import urlencode
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import timedelta
 import uuid
@@ -518,4 +519,129 @@ def get_market_insights(
         "latest_report_date": max((row["date"] for row in latest if row["date"]), default=""),
         "message": "" if latest else "No price records available.",
         "source": MANDI_API_SOURCE, "unit": "₹ / quintal"
+    }
+
+
+# ============================================================
+# WEATHER-BASED FARMING ADVISORY (Open-Meteo)
+# ============================================================
+WEATHER_SOURCE = "Open-Meteo Forecast API and Geocoding API"
+
+
+def _weather_get(url, params):
+    try:
+        response = requests.get(url, params=params, timeout=12)
+        response.raise_for_status()
+        return response.json()
+    except requests.RequestException as exc:
+        raise HTTPException(status_code=502, detail="Weather service is temporarily unavailable. Please try again.") from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=502, detail="Weather service returned invalid data.") from exc
+
+
+def _weather_description(code):
+    descriptions = {
+        0: "Clear sky", 1: "Mainly clear", 2: "Partly cloudy", 3: "Overcast",
+        45: "Fog", 48: "Depositing rime fog",
+        51: "Light drizzle", 53: "Moderate drizzle", 55: "Dense drizzle",
+        56: "Freezing drizzle", 57: "Dense freezing drizzle",
+        61: "Slight rain", 63: "Moderate rain", 65: "Heavy rain",
+        66: "Freezing rain", 67: "Heavy freezing rain",
+        71: "Slight snowfall", 73: "Moderate snowfall", 75: "Heavy snowfall",
+        77: "Snow grains", 80: "Rain showers", 81: "Moderate rain showers",
+        82: "Violent rain showers", 85: "Snow showers", 86: "Heavy snow showers",
+        95: "Thunderstorm", 96: "Thunderstorm with hail", 99: "Thunderstorm with heavy hail"
+    }
+    return descriptions.get(int(code), "Weather conditions unavailable")
+
+
+@router.get("/weather-advisory")
+def get_weather_advisory(
+    location: str = "",
+    crop: str = "General",
+    db: Session = Depends(get_db),
+    me: User = Depends(get_current_user)
+):
+    location = (location.strip() or ", ".join(part for part in [me.district, me.state] if part))[:120]
+    if not location:
+        raise HTTPException(status_code=400, detail="Enter your district or nearest town to get a local forecast.")
+    crop = crop.strip()[:60] or "General"
+
+    geo = _weather_get(
+        "https://geocoding-api.open-meteo.com/v1/search",
+        {"name": location, "count": 5, "language": "en", "format": "json", "countryCode": "IN"}
+    )
+    places = geo.get("results") or []
+    if not places:
+        raise HTTPException(status_code=404, detail="We could not find that place. Try a nearby town or district name.")
+    # Prefer exact district/city name match; otherwise use the first Indian result.
+    place = next((p for p in places if str(p.get("name", "")).casefold() == location.split(",")[0].strip().casefold()), places[0])
+    forecast = _weather_get(
+        "https://api.open-meteo.com/v1/forecast",
+        {
+            "latitude": place["latitude"], "longitude": place["longitude"],
+            "current": "temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,rain,weather_code,wind_speed_10m",
+            "daily": "weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,et0_fao_evapotranspiration",
+            "forecast_days": 7, "timezone": "auto"
+        }
+    )
+    current = forecast.get("current") or {}
+    daily = forecast.get("daily") or {}
+    times = daily.get("time") or []
+    days = []
+    for i, day in enumerate(times):
+        def at(key):
+            values = daily.get(key) or []
+            return values[i] if i < len(values) else None
+        days.append({
+            "date": day, "weather_code": at("weather_code"),
+            "condition": _weather_description(at("weather_code") or -1),
+            "temperature_max": at("temperature_2m_max"),
+            "temperature_min": at("temperature_2m_min"),
+            "rain_probability": at("precipitation_probability_max"),
+            "rainfall_mm": at("precipitation_sum"),
+            "et0_mm": at("et0_fao_evapotranspiration")
+        })
+
+    humidity = current.get("relative_humidity_2m")
+    rain_now = current.get("precipitation") or 0
+    next_two = days[:2]
+    near_rain = any((d.get("rain_probability") or 0) >= 60 or (d.get("rainfall_mm") or 0) >= 5 for d in next_two)
+    high_et0 = any((d.get("et0_mm") or 0) >= 5 for d in next_two)
+    if near_rain:
+        irrigation = {"level": "Delay and reassess", "message": "Rain is forecast soon. Check soil moisture and avoid unnecessary irrigation; heavy rain can cause waterlogging."}
+    elif high_et0:
+        irrigation = {"level": "Check soil moisture", "message": "Higher evaporative demand is forecast. Check soil moisture and crop stage before deciding whether to irrigate."}
+    else:
+        irrigation = {"level": "Monitor soil moisture", "message": "No strong rainfall signal is shown for the next two days. Check soil moisture before scheduling irrigation."}
+
+    if (humidity is not None and humidity >= 85) and (rain_now > 0 or near_rain):
+        disease = {"level": "Elevated weather-related fungal pressure", "message": "High humidity with wet conditions can favor some fungal diseases. Inspect leaves and stems for spots, mildew or rot; this is a weather-risk signal, not a diagnosis."}
+    elif (humidity is not None and humidity >= 75) or near_rain:
+        disease = {"level": "Moderate weather-related disease pressure", "message": "Humidity or rain may create favorable conditions for some diseases. Monitor the crop and maintain field airflow where appropriate."}
+    else:
+        disease = {"level": "No strong weather signal", "message": "Current weather does not show a strong humidity-and-wetness signal. Continue routine crop scouting."}
+
+    rain_alert = any((d.get("rain_probability") or 0) >= 70 for d in days)
+    heat_alert = any((d.get("temperature_max") or 0) >= 38 for d in days)
+    return {
+        "location": {
+            "name": place.get("name"), "admin1": place.get("admin1"),
+            "country": place.get("country"), "latitude": place.get("latitude"),
+            "longitude": place.get("longitude"), "timezone": forecast.get("timezone")
+        },
+        "crop": crop,
+        "current": {
+            "temperature_c": current.get("temperature_2m"),
+            "feels_like_c": current.get("apparent_temperature"),
+            "humidity_percent": humidity, "rainfall_mm": current.get("precipitation"),
+            "wind_kmh": current.get("wind_speed_10m"),
+            "condition": _weather_description(current.get("weather_code", -1)),
+            "time": current.get("time")
+        },
+        "daily": days,
+        "alerts": {"rain": rain_alert, "heat": heat_alert},
+        "advisories": {"irrigation": irrigation, "disease_weather_risk": disease},
+        "source": WEATHER_SOURCE,
+        "disclaimer": "Weather-based general guidance only. Local field conditions, soil type, crop stage and irrigation method must guide farm decisions. Disease risk is not a plant diagnosis."
     }
