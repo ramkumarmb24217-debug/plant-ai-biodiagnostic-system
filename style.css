@@ -13091,3 +13091,78 @@ label { color:#52675a; font-weight:650; }
   .site-header .language-selector select { min-width:82px !important; }
   #appNavigation { top:70px !important; }
 }
+
+
+/* Profile page: light, readable account cards */
+#profilePage .profile-photo-panel,
+#profilePage > .glass-card.dashboard-panel {
+  background: #ffffff !important;
+  color: #244333 !important;
+  border: 1px solid #e1ece3 !important;
+  border-radius: 22px !important;
+  box-shadow: 0 12px 30px rgba(36,91,61,.07) !important;
+}
+#profilePage .profile-photo-panel {
+  padding: 28px !important;
+}
+#profilePage .profile-photo-section {
+  display: flex !important;
+  align-items: center !important;
+  gap: 24px !important;
+}
+#profilePage .profile-photo-info h2 {
+  color: #214b34 !important;
+  font-size: 19px !important;
+  font-weight: 750 !important;
+  margin: 0 0 7px !important;
+}
+#profilePage .profile-photo-info p {
+  color: #718276 !important;
+}
+#profilePage .profile-avatar {
+  border: 3px solid #d8eee0 !important;
+  box-shadow: 0 5px 16px rgba(36,91,61,.12) !important;
+}
+#profilePage #profileDetails {
+  display: grid !important;
+  gap: 12px !important;
+}
+#profilePage .profile-detail-row {
+  min-height: 64px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 20px !important;
+  padding: 16px 20px !important;
+  background: #f5faf6 !important;
+  border: 1px solid #e5efe7 !important;
+  border-radius: 14px !important;
+}
+#profilePage .profile-detail-row span {
+  color: #718276 !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+}
+#profilePage .profile-detail-row strong {
+  color: #214b34 !important;
+  font-size: 14px !important;
+  font-weight: 700 !important;
+  text-align: right !important;
+  overflow-wrap: anywhere !important;
+}
+#profilePage .profile-photo-hint {
+  font-size: 11px !important;
+}
+@media (max-width:640px) {
+  #profilePage .profile-photo-panel { padding: 20px !important; }
+  #profilePage .profile-photo-section {
+    align-items: flex-start !important;
+    flex-direction: column !important;
+  }
+  #profilePage .profile-detail-row {
+    align-items: flex-start !important;
+    flex-direction: column !important;
+    gap: 5px !important;
+  }
+  #profilePage .profile-detail-row strong { text-align: left !important; }
+}
