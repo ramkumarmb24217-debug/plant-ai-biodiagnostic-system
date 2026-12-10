@@ -3176,14 +3176,14 @@ if (chatMicButton) {
 
 function formatChatResponse(content, container) {
 
-    // Convert compact local-model Markdown into readable blocks.
-    // Split inline numbered steps and bullets even when the model emits one long paragraph.
+    // Normalize compact local-model output into separate Markdown blocks.
+    // This handles numbered points and bullets even when the model sends one paragraph.
     const normalizedContent = String(content || "")
-        .replace(/\\r\\n?/g, "\\n")
-        .replace(/([^\\n])\\s+(?=(?:\\d{1,2}[.)])\\s+)/g, "$1\\n")
-        .replace(/([^\\n])\\s+(?=[•*-]\\s+)/g, "$1\\n")
-        .replace(/\\s+(#{1,3}\\s+)/g, "\\n$1");
-    const lines = normalizedContent.split(/\\n+/);
+        .replace(/\r\n?/g, "\n")
+        .replace(/([^\n])\s+(?=\d{1,2}[.)]\s+)/g, "$1\n")
+        .replace(/([^\n])\s+(?=[•*-]\s+)/g, "$1\n")
+        .replace(/\s+(#{1,3}\s+)/g, "\n$1");
+    const lines = normalizedContent.split(/\n+/);
     let currentList = null;
     let currentListType = null;
 
