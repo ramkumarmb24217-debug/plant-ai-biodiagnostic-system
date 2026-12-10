@@ -1012,6 +1012,7 @@
                 <button class="community-tab" data-community-tab="messages">💬 Messages</button>
                 <button class="community-tab" data-community-tab="marketplace">🛒 Marketplace</button>
                 <button class="community-tab" data-community-tab="market-insights">📈 Market Insights</button>
+                <button class="community-tab" data-community-tab="weather">🌦️ Weather Advisory</button>
             </div>
             <section id="communityFeedPanel" class="community-panel">
                 <form id="communityPostForm" class="community-compose">
@@ -1085,6 +1086,23 @@
                 </div>
                 <section class="market-insights-card market-reports-card"><div class="market-insights-card-heading"><div><span>REPORTED MARKET DATA</span><h3>Mandi prices</h3></div><small id="marketLatestDate"></small></div><div class="market-table-wrap"><table class="market-price-table"><thead><tr><th>Market</th><th>District</th><th>Min ₹/qtl</th><th>Modal ₹/qtl</th><th>Max ₹/qtl</th><th>Reported date</th></tr></thead><tbody id="marketPriceRows"><tr><td colspan="6">No data loaded yet.</td></tr></tbody></table></div></section>
                 <p class="market-insights-disclaimer">Source: Agmarknet market reports via data.gov.in. Prices are wholesale mandi reports in ₹ per quintal, not guaranteed farm-gate offers. Data may be delayed or missing. Trend estimates are simple statistical projections, not trained AI predictions or financial advice. Confirm rates with the market before selling.</p>
+            </section>
+            <section id="communityWeatherPanel" class="community-panel hidden">
+                <div class="weather-advisory-hero"><div><span class="community-eyebrow">🌦️ WEATHER-AWARE FARMING</span><h2>Smart Farming Weather Advisory</h2><p>Local forecast, irrigation checks and weather-related crop risk signals.</p></div><span class="weather-hero-icon">☀️</span></div>
+                <form id="weatherAdvisoryForm" class="weather-advisory-filters">
+                    <label>District or nearest town<input id="weatherLocation" maxlength="120" placeholder="e.g. Ballari, Karnataka" required></label>
+                    <label>Crop<select id="weatherCrop"><option>General</option><option>Tomato</option><option>Potato</option><option>Onion</option><option>Rice</option><option>Maize</option><option>Cotton</option><option>Groundnut</option><option>Ragi</option><option>Sugarcane</option><option>Chilli</option></select></label>
+                    <button class="community-primary" type="submit">Get weather advisory</button>
+                </form>
+                <p id="weatherAdvisoryStatus" class="community-status" role="status">Enter your district or nearest town to load the forecast.</p>
+                <div id="weatherCurrentSummary" class="weather-current-summary"></div>
+                <div id="weatherAlertList" class="weather-alert-list"></div>
+                <div class="weather-advisory-grid">
+                    <article class="weather-advisory-card"><span class="weather-card-eyebrow">💧 IRRIGATION GUIDANCE</span><h3 id="weatherIrrigationLevel">Awaiting forecast</h3><p id="weatherIrrigationText">Load your local forecast for a soil-moisture check recommendation.</p></article>
+                    <article class="weather-advisory-card"><span class="weather-card-eyebrow">🍃 WEATHER-RELATED CROP RISK</span><h3 id="weatherDiseaseLevel">Awaiting forecast</h3><p id="weatherDiseaseText">This signal is based on humidity and wet weather, not a plant diagnosis.</p></article>
+                </div>
+                <section class="weather-forecast-card"><div class="market-insights-card-heading"><div><span>7-DAY OUTLOOK</span><h3>Daily forecast</h3></div><small id="weatherTimezone"></small></div><div id="weatherForecastGrid" class="weather-forecast-grid"><p class="community-empty">Load a location to see the 7-day forecast.</p></div></section>
+                <p class="weather-advisory-disclaimer">Weather data: Open-Meteo. Advisory rules are general estimates, not crop-specific agronomic prescriptions. Check local soil moisture, crop stage and field conditions. Disease-risk indicators do not diagnose disease; consult an agricultural expert if symptoms appear.</p>
             </section>
         </div>
     </main>
