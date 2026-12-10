@@ -800,3 +800,61 @@ body:has(#authSection:not(.hidden)) #authSection .auth-card {
 .treatment-guide-safety p { margin:7px 0 0; font-size:12px; line-height:1.6; }
 .treatment-guide-note { color:#829082; font-size:11px; line-height:1.6; }
 @media(max-width:650px) { .treatment-guide-grid { grid-template-columns:1fr; } .treatment-guide-search { grid-template-columns:1fr; } .treatment-guide-hero { align-items:flex-start; } }
+
+
+/* ============================================================
+   LLAMA VISION SECOND-OPINION PANEL
+   ============================================================ */
+.llama-fallback-card {
+    margin-top: 16px;
+    padding: 22px;
+    border: 1px solid rgba(139, 92, 246, .32);
+    background: linear-gradient(135deg, rgba(139, 92, 246, .10), rgba(16, 185, 129, .06));
+}
+.llama-fallback-heading {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    margin-bottom: 12px;
+}
+.llama-fallback-icon {
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    border-radius: 14px;
+    background: rgba(139, 92, 246, .16);
+    font-size: 25px;
+}
+.llama-fallback-kicker {
+    color: #a78bfa;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: .13em;
+}
+.llama-fallback-heading h3 {
+    margin: 3px 0 0;
+    font-size: 18px;
+}
+.llama-fallback-card > p {
+    line-height: 1.65;
+}
+.llama-fallback-list {
+    margin-top: 14px;
+}
+.llama-fallback-list h4 {
+    margin: 0 0 7px;
+    font-size: 13px;
+}
+.llama-fallback-list ul {
+    margin: 0 0 12px;
+    padding-left: 20px;
+    line-height: 1.7;
+}
+.llama-fallback-disclaimer {
+    padding: 12px 14px;
+    border-radius: 10px;
+    background: rgba(245, 158, 11, .10);
+    border: 1px solid rgba(245, 158, 11, .24);
+    font-size: 12px;
+}
