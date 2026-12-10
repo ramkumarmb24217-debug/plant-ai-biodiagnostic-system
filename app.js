@@ -4981,7 +4981,7 @@ function communityDate(value) {
 
 function setCommunityTab(tab) {
     document.querySelectorAll("[data-community-tab]").forEach(b => b.classList.toggle("active", b.dataset.communityTab === tab));
-    ["feed", "discover", "groups", "messages", "marketplace", "market-insights", "weather", "early-warning"].forEach(name => {
+    ["feed", "discover", "groups", "messages", "marketplace", "market-insights", "weather", "early-warning", "treatment"].forEach(name => {
         const panel = communityNode("community" + name.charAt(0).toUpperCase() + name.slice(1) + "Panel");
         if (panel) panel.classList.toggle("hidden", name !== tab);
     });
@@ -4993,6 +4993,7 @@ function setCommunityTab(tab) {
     if (tab === "market-insights") loadMarketInsights();
     if (tab === "weather") loadWeatherAdvisory();
     if (tab === "early-warning") loadEarlyWarning();
+    if (tab === "treatment") loadTreatmentCatalog();
 }
 
 async function loadCommunityFeed() {
@@ -5582,4 +5583,76 @@ async function loadEarlyWarning() {
 communityNode("earlyWarningForm")?.addEventListener("submit", event => {
     event.preventDefault();
     loadEarlyWarning();
+});
+
+
+// ============================================================
+// CROP TREATMENT & RECOVERY GUIDE
+// ============================================================
+let treatmentCatalogLoaded = false;
+
+async function loadTreatmentCatalog() {
+    const status = communityNode("treatmentGuideStatus");
+    if (!status || treatmentCatalogLoaded) return;
+    status.textContent = "Loading PlantAI diagnosis classes...";
+    try {
+        const response = await authenticatedFetch("/community/treatment-catalog");
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.detail || "Could not load diagnosis classes.");
+        communityNode("treatmentClassOptions").innerHTML = (data.classes || []).map(name => '<option value="' + communityEscapeHtml(name) + '"></option>').join("");
+        treatmentCatalogLoaded = true;
+        status.textContent = "Loaded " + (data.classes || []).length + " diagnosis classes. Select the exact class from your scan result.";
+    } catch (error) {
+        status.textContent = error.message;
+    }
+}
+
+function treatmentList(title, items, icon) {
+    if (!items || !items.length) return "";
+    return `<section class="treatment-guide-section"><h3>${icon} ${title}</h3><ul>${items.map(item => '<li>' + communityEscapeHtml(item) + '</li>').join("")}</ul></section>`;
+}
+
+async function loadTreatmentGuidance(modelClass) {
+    const status = communityNode("treatmentGuideStatus");
+    const result = communityNode("treatmentGuideResult");
+    status.textContent = "Loading crop care guidance...";
+    result.innerHTML = '<p class="community-empty">Loading guidance...</p>';
+    try {
+        const params = new URLSearchParams({ model_class: modelClass });
+        const response = await authenticatedFetch("/community/treatment-guidance?" + params.toString());
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.detail || "No guidance found for this diagnosis class.");
+        result.innerHTML = `
+            <article class="treatment-guide-summary">
+                <div><span class="treatment-guide-tag">${communityEscapeHtml(data.status || "Needs review")}</span><h2>${communityEscapeHtml(data.disease_name)}</h2><p>${communityEscapeHtml(data.plant_name)} · Severity: ${communityEscapeHtml(data.severity || "Undetermined")}</p></div>
+                <div class="treatment-guide-leaf">🌿</div>
+                <p class="treatment-guide-description">${communityEscapeHtml(data.description || "")}</p>
+                <small>Model class: ${communityEscapeHtml(data.model_class)}</small>
+            </article>
+            <div class="treatment-guide-grid">
+                ${treatmentList("What may cause it", data.causes, "🔎")}
+                ${treatmentList("Symptoms to check", data.symptoms, "🍃")}
+                ${treatmentList("Organic and field-care steps", data.organic_treatment, "🌱")}
+                ${treatmentList("Chemical treatment considerations", data.chemical_treatment, "🧪")}
+                ${treatmentList("Fertilizer guidance", data.fertilizers, "🌾")}
+                ${treatmentList("Pest-control considerations", data.pesticides, "🛡️")}
+                ${treatmentList("Prevention", data.prevention, "✓")}
+            </div>
+            <div class="treatment-guide-safety"><strong>⚠️ Safety first</strong><p>${communityEscapeHtml(data.safety_notice || "")}</p></div>
+            <p class="treatment-guide-note">${communityEscapeHtml(data.guidance_note || "")}</p>`;
+        status.textContent = "Guidance loaded for " + data.plant_name + ".";
+    } catch (error) {
+        status.textContent = error.message;
+        result.innerHTML = '<p class="community-error">' + communityEscapeHtml(error.message) + '</p>';
+    }
+}
+
+communityNode("treatmentGuideForm")?.addEventListener("submit", event => {
+    event.preventDefault();
+    const selected = communityNode("treatmentClassSearch").value.trim();
+    if (!selected) {
+        communityNode("treatmentGuideStatus").textContent = "Choose a diagnosis class first.";
+        return;
+    }
+    loadTreatmentGuidance(selected);
 });
