@@ -3176,14 +3176,12 @@ if (chatMicButton) {
 
 function formatChatResponse(content, container) {
 
-    // Some local LLM responses place numbered steps on one long line.
-    // Split those markers before parsing so lists render as readable HTML.
+    // Normalize compact local-LLM output into readable paragraphs and lists.
+    // Keep a single declaration so this formatter does not stop the entire app
+    // with a duplicate-const SyntaxError.
     const normalizedContent = String(content || "")
-        .replace(/\\s+(?=\\d+[.)]\\s+(?:\\*\\*|[A-Z]))/g, "\\n");
-    // Normalize compact LLM output into separate paragraphs/list items.
-    const normalizedContent = String(content || "")
-        .replace(/\\s+(?=\\d{1,2}[.)]\\s+)/g, "\\n")
-        .replace(/\\s+(?=(?:[-*•])\\s+)/g, "\\n");
+        .replace(/\s+(?=\d{1,2}[.)]\s+)/g, "\n")
+        .replace(/\s+(?=(?:[-*•])\s+)/g, "\n");
     const lines = normalizedContent.split(/\\r?\\n/);
     let currentList = null;
     let currentListType = null;
