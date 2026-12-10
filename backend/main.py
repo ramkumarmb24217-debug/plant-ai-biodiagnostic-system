@@ -405,8 +405,32 @@ async def predict_plant_disease(
     # The trained CNN remains untouched for confident predictions.
     # Invalid/non-leaf images are never sent to the vision provider.
     # --------------------------------------------------
-    if (
+    cnn_label_text = " ".join([
+        str(result.get("raw_class", "")),
+        str(result.get("disease_name", "")),
+        str(result.get("status", "")),
+    ]).lower()
+
+    # A catch-all/unknown class must trigger Llama even when its softmax
+    # score is high. Confidence in an "unknown" bucket is not a disease ID.
+    is_unclassified_prediction = any(
+        marker in cnn_label_text
+        for marker in (
+            "unclassified",
+            "unknown disease",
+            "unknown leaf",
+            "unclassified leaf",
+            "unclassified condition",
+        )
+    )
+
+    should_use_llama = (
         result.get("status_code") in {"LOW_CONFIDENCE", "UNKNOWN_IMAGE"}
+        or is_unclassified_prediction
+    )
+
+    if (
+        should_use_llama
         and result.get("is_leaf_detected") is not False
     ):
         fallback = classify_with_llama(
@@ -431,8 +455,9 @@ async def predict_plant_disease(
             result["status"] = "AI-assisted suggestion — needs confirmation"
             result["status_code"] = "LLAMA_FALLBACK"
             result["message"] = (
-                "The CNN was uncertain. Llama Vision suggests a possible condition. "
-                "This is not a confirmed diagnosis; verify the symptoms in the field."
+                "The CNN returned an uncertain or catch-all class. Llama Vision suggests "
+                "a possible condition. This is not a confirmed diagnosis; verify symptoms "
+                "in the field."
             )
             # Keep is_confident false so this AI suggestion is never counted
             # as a confirmed/high-confidence CNN diagnosis.
