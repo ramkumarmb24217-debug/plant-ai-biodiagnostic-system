@@ -11,6 +11,56 @@
     const translations = {
 
         // AUTHENTICATION
+        // FARMER WELCOME PANEL
+        "MADE FOR EVERY FARMER": {
+            kn: "ಪ್ರತಿಯೊಬ್ಬ ರೈತರಿಗಾಗಿ",
+            hi: "हर किसान के लिए"
+        },
+        "Healthy crops.": {
+            kn: "ಆರೋಗ್ಯಕರ ಬೆಳೆಗಳು.",
+            hi: "स्वस्थ फसलें।"
+        },
+        "Better harvests.": {
+            kn: "ಉತ್ತಮ ಫಸಲು.",
+            hi: "बेहतर पैदावार।"
+        },
+        "A helping hand for your fields. Check a plant leaf, understand what may be affecting it, and explore practical care guidance.": {
+            kn: "ನಿಮ್ಮ ಹೊಲಗಳಿಗೆ ಸಹಾಯ. ಎಲೆಯ ಚಿತ್ರವನ್ನು ಪರಿಶೀಲಿಸಿ, ಸಸ್ಯಕ್ಕೆ ಏನು ತೊಂದರೆಯಾಗಿರಬಹುದು ಎಂಬುದನ್ನು ತಿಳಿದು, ಆರೈಕೆ ಸಲಹೆಗಳನ್ನು ನೋಡಿ.",
+            hi: "आपके खेतों के लिए एक मददगार साथी। पत्ती की जाँच करें, पौधे की समस्या समझें और देखभाल के उपयोगी सुझाव देखें।"
+        },
+        "Take a leaf photo": {
+            kn: "ಎಲೆಯ ಫೋಟೋ ತೆಗೆದುಕೊಳ್ಳಿ",
+            hi: "पत्ती की फोटो लें"
+        },
+        "Upload a clear picture from your phone or computer.": {
+            kn: "ನಿಮ್ಮ ಫೋನ್ ಅಥವಾ ಕಂಪ್ಯೂಟರ್‌ನಿಂದ ಸ್ಪಷ್ಟ ಚಿತ್ರವನ್ನು ಅಪ್‌ಲೋಡ್ ಮಾಡಿ.",
+            hi: "अपने फोन या कंप्यूटर से साफ तस्वीर अपलोड करें।"
+        },
+        "Check plant health": {
+            kn: "ಸಸ್ಯದ ಆರೋಗ್ಯ ಪರಿಶೀಲಿಸಿ",
+            hi: "पौधे का स्वास्थ्य जाँचें"
+        },
+        "Get an AI-assisted check for possible plant diseases.": {
+            kn: "ಸಂಭವನೀಯ ಸಸ್ಯ ರೋಗಗಳ ಬಗ್ಗೆ AI ಸಹಾಯದ ಪರಿಶೀಲನೆ ಪಡೆಯಿರಿ.",
+            hi: "संभावित पौधों के रोगों की AI-सहायता से जाँच करें।"
+        },
+        "Understand the next step": {
+            kn: "ಮುಂದಿನ ಕ್ರಮ ತಿಳಿದುಕೊಳ್ಳಿ",
+            hi: "अगला कदम समझें"
+        },
+        "See clear information to help you care for your crop.": {
+            kn: "ನಿಮ್ಮ ಬೆಳೆಯನ್ನು ಆರೈಕೆ ಮಾಡಲು ಸರಳ ಮಾಹಿತಿಯನ್ನು ನೋಡಿ.",
+            hi: "अपनी फसल की देखभाल के लिए आसान जानकारी देखें।"
+        },
+        "Available in English · ಕನ್ನಡ · हिन्दी": {
+            kn: "ಇಂಗ್ಲಿಷ್ · ಕನ್ನಡ · ಹಿಂದಿಯಲ್ಲಿ ಲಭ್ಯ",
+            hi: "अंग्रेज़ी · कन्नड़ · हिंदी में उपलब्ध"
+        },
+        "🌿 Your crop care journey starts here.": {
+            kn: "🌿 ನಿಮ್ಮ ಬೆಳೆ ಆರೈಕೆಯ ಪ್ರಯಾಣ ಇಲ್ಲಿ ಪ್ರಾರಂಭವಾಗುತ್ತದೆ.",
+            hi: "🌿 आपकी फसल की देखभाल की शुरुआत यहाँ से होती है।"
+        },
+
         "Welcome to PlantAI": {
             kn: "PlantAI ಗೆ ಸುಸ್ವಾಗತ",
             hi: "PlantAI में आपका स्वागत है"
