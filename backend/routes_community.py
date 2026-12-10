@@ -595,7 +595,7 @@ def get_weather_advisory(
             return values[i] if i < len(values) else None
         days.append({
             "date": day, "weather_code": at("weather_code"),
-            "condition": _weather_description(at("weather_code") or -1),
+            "condition": _weather_description(at("weather_code") if at("weather_code") is not None else -1),
             "temperature_max": at("temperature_2m_max"),
             "temperature_min": at("temperature_2m_min"),
             "rain_probability": at("precipitation_probability_max"),
@@ -636,7 +636,7 @@ def get_weather_advisory(
             "feels_like_c": current.get("apparent_temperature"),
             "humidity_percent": humidity, "rainfall_mm": current.get("precipitation"),
             "wind_kmh": current.get("wind_speed_10m"),
-            "condition": _weather_description(current.get("weather_code", -1)),
+            "condition": _weather_description(current.get("weather_code") if current.get("weather_code") is not None else -1),
             "time": current.get("time")
         },
         "daily": days,
