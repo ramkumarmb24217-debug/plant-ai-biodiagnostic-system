@@ -56,6 +56,12 @@ def init_db():
                 "ALTER TABLE users ADD COLUMN profile_photo TEXT"
             )
 
+        if "district" not in existing_columns:
+            connection.exec_driver_sql("ALTER TABLE users ADD COLUMN district VARCHAR(100)")
+
+        if "state" not in existing_columns:
+            connection.exec_driver_sql("ALTER TABLE users ADD COLUMN state VARCHAR(100)")
+
         # Check chat_messages table
         result = connection.exec_driver_sql(
             "PRAGMA table_info(chat_messages)"
