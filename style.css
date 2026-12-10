@@ -13351,3 +13351,351 @@ label { color:#52675a; font-weight:650; }
   #profilePage .profile-edit-card { padding: 18px !important; }
   #profilePage .profile-edit-actions { align-items: flex-start !important; flex-direction: column !important; }
 }
+
+
+/* ==========================================================
+   CHATGPT-INSPIRED ASSISTANT WORKSPACE
+   Scoped to the assistant so the rest of PlantAI is unchanged.
+========================================================== */
+body:has(#chatbotPage:not(.hidden)) {
+  margin: 0 !important;
+  background: #212121 !important;
+  overflow: hidden !important;
+}
+body:has(#chatbotPage:not(.hidden)) .site-header {
+  height: 64px !important;
+  min-height: 64px !important;
+  padding: 0 22px !important;
+  background: #171717 !important;
+  border-bottom: 1px solid #303030 !important;
+  box-shadow: none !important;
+  color: #ececec !important;
+}
+body:has(#chatbotPage:not(.hidden)) .header-inner {
+  max-width: none !important;
+  height: 64px !important;
+}
+body:has(#chatbotPage:not(.hidden)) .brand-name,
+body:has(#chatbotPage:not(.hidden)) .brand-sub {
+  color: #ececec !important;
+}
+body:has(#chatbotPage:not(.hidden)) .brand-sub {
+  opacity: .65 !important;
+}
+body:has(#chatbotPage:not(.hidden)) .brand-icon {
+  background: #263b2d !important;
+  border: 1px solid #385b40 !important;
+  border-radius: 12px !important;
+}
+body:has(#chatbotPage:not(.hidden)) #appNavigation,
+body:has(#chatbotPage:not(.hidden)) .site-footer {
+  display: none !important;
+}
+body:has(#chatbotPage:not(.hidden)) .header-actions {
+  gap: 12px !important;
+}
+body:has(#chatbotPage:not(.hidden)) .language-selector,
+body:has(#chatbotPage:not(.hidden)) .status-pill {
+  background: #242424 !important;
+  color: #ececec !important;
+  border: 1px solid #3b3b3b !important;
+  box-shadow: none !important;
+}
+body:has(#chatbotPage:not(.hidden)) .language-selector select {
+  color: #ececec !important;
+  background: transparent !important;
+}
+body:has(#chatbotPage:not(.hidden)) #chatbotPage {
+  display: block !important;
+  width: 100% !important;
+  height: calc(100dvh - 64px) !important;
+  min-height: 0 !important;
+  max-height: calc(100dvh - 64px) !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  background: #212121 !important;
+  overflow: hidden !important;
+}
+body:has(#chatbotPage:not(.hidden)) #chatbotPage .chatbot-layout {
+  display: grid !important;
+  grid-template-columns: 260px minmax(0,1fr) !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  gap: 0 !important;
+  background: #212121 !important;
+}
+body:has(#chatbotPage:not(.hidden)) #chatbotPage .chatbot-sidebar {
+  display: flex !important;
+  flex-direction: column !important;
+  width: 260px !important;
+  min-width: 260px !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  padding: 16px 12px !important;
+  overflow-y: auto !important;
+  background: #171717 !important;
+  border: 0 !important;
+  border-right: 1px solid #303030 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+body:has(#chatbotPage:not(.hidden)) #chatbotPage .chat-sidebar-brand {
+  padding: 4px 8px 22px !important;
+}
+body:has(#chatbotPage:not(.hidden)) #chatbotPage .chatbot-avatar {
+  display: grid !important;
+  place-items: center !important;
+  width: 38px !important;
+  height: 38px !important;
+  min-width: 38px !important;
+  border-radius: 12px !important;
+  background: #263b2d !important;
+  border: 1px solid #3d6245 !important;
+  font-size: 20px !important;
+}
+body:has(#chatbotPage:not(.hidden)) #chatbotPage .chat-sidebar-brand strong {
+  color: #f5f5f5 !important;
+  font-size: 14px !important;
+}
+body:has(#chatbotPage:not(.hidden)) #chatbotPage .chat-sidebar-brand small {
+  color: #9b9b9b !important;
+}
+body:has(#chatbotPage:not(.hidden)) #chatbotPage #newChatBtn {
+  width: 100% !important;
+  min-height: 44px !important;
+  justify-content: flex-start !important;
+  gap: 10px !important;
+  padding: 0 14px !important;
+  color: #f4f4f4 !important;
+  background: transparent !important;
+  border: 1px solid #414141 !important;
+  border-radius: 12px !important;
+  box-shadow: none !important;
+}
+body:has(#chatbotPage:not(.hidden)) #chatbotPage #newChatBtn:hover,
+body:has(#chatbotPage:not(.hidden)) #chatbotPage .chat-history-item:hover {
+  background: #2b2b2b !important;
+}
+body:has(#chatbotPage:not(.hidden)) #chatbotPage .chatbot-sidebar h3 {
+  margin: 25px 9px 10px !important;
+  color: #9b9b9b !important;
+  font-size: 10px !important;
+  letter-spacing: .09em !important;
+  text-transform: uppercase !important;
+}
+body:has(#chatbotPage:not(.hidden)) #chatbotPage #chatConversationList {
+  flex: 1 !important;
+  min-height: 0 !important;
+  overflow-y: auto !important;
+}
+body:has(#chatbotPage:not(.hidden)) #chatbotPage .chat-history-item {
+  display: block !important;
+  width: 100% !important;
+  margin: 2px 0 !important;
+  padding: 10px 11px !important;
+  overflow: hidden !important;
+  color: #d1d1d1 !important;
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 9px !important;
+  text-align: left !important;
+  white-space: nowrap !important;
+  text-overflow: ellipsis !important;
+  font-size: 12px !important;
+}
+body:has(#chatbotPage:not(.hidden)) #chatbotPage .chat-sidebar-footer {
+  color: #8e8e8e !important;
+  border-top: 1px solid #303030 !important;
+}
+body:has(#chatbotPage:not(.hidden)) #chatbotPage .chatbot-main {
+  display: flex !important;
+  flex-direction: column !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  background: #212121 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+body:has(#chatbotPage:not(.hidden)) #chatbotPage .chatbot-topbar {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  min-height: 62px !important;
+  padding: 0 28px !important;
+  background: #212121 !important;
+  border-bottom: 1px solid #303030 !important;
+}
+body:has(#chatbotPage:not(.hidden)) #chatbotPage .chatbot-topbar .chatbot-avatar {
+  display: none !important;
+}
+body:has(#chatbotPage:not(.hidden)) #chatbotPage .chatbot-topbar h2 {
+  margin: 0 !important;
+  color: #f5f5f5 !important;
+  font-size: 15px !important;
+  font-weight: 650 !important;
+}
+body:has(#chatbotPage:not(.hidden)) #chatbotPage .chatbot-topbar p {
+  display: none !important;
+}
+body:has(#chatbotPage:not(.hidden)) #chatbotPage .chatbot-engine-status {
+  padding: 7px 12px !important;
+  color: #c5c5c5 !important;
+  background: #292929 !important;
+  border: 1px solid #3a3a3a !important;
+  border-radius: 999px !important;
+  font-size: 11px !important;
+}
+body:has(#chatbotPage:not(.hidden)) #chatbotPage .chat-messages {
+  flex: 1 1 auto !important;
+  width: 100% !important;
+  min-height: 0 !important;
+  padding: 34px 24px 24px !important;
+  overflow-y: auto !important;
+  background: #212121 !important;
+}
+body:has(#chatbotPage:not(.hidden)) #chatbotPage .chat-welcome {
+  max-width: 700px !important;
+  padding: 24px 16px !important;
+}
+body:has(#chatbotPage:not(.hidden)) #chatbotPage .chat-welcome-icon {
+  display: grid !important;
+  place-items: center !important;
+  width: 56px !important;
+  height: 56px !important;
+  margin: 0 auto 22px !important;
+  color: #d9f99d !important;
+  background: #263b2d !important;
+  border: 1px solid #3c6245 !important;
+  border-radius: 17px !important;
+  font-size: 27px !important;
+}
+body:has(#chatbotPage:not(.hidden)) #chatbotPage .chat-welcome h2 {
+  color: #f4f4f4 !important;
+  font-size: clamp(25px,3vw,32px) !important;
+  font-weight: 650 !important;
+  letter-spacing: -.035em !important;
+}
+body:has(#chatbotPage:not(.hidden)) #chatbotPage .chat-welcome p {
+  max-width: 580px !important;
+  margin: 12px auto 26px !important;
+  color: #a8a8a8 !important;
+  font-size: 14px !important;
+}
+body:has(#chatbotPage:not(.hidden)) #chatbotPage .chat-suggestions {
+  max-width: 680px !important;
+  margin: 24px auto 0 !important;
+  gap: 10px !important;
+}
+body:has(#chatbotPage:not(.hidden)) #chatbotPage .chat-suggestion {
+  min-height: 58px !important;
+  padding: 13px 16px !important;
+  color: #e4e4e4 !important;
+  background: #242424 !important;
+  border: 1px solid #414141 !important;
+  border-radius: 14px !important;
+  text-align: left !important;
+  font-size: 13px !important;
+  transition: background .18s ease,border-color .18s ease !important;
+}
+body:has(#chatbotPage:not(.hidden)) #chatbotPage .chat-suggestion:hover {
+  background: #2d2d2d !important;
+  border-color: #606060 !important;
+}
+body:has(#chatbotPage:not(.hidden)) #chatbotPage .chat-composer-wrapper {
+  flex: 0 0 auto !important;
+  width: min(820px,calc(100% - 48px)) !important;
+  margin: 0 auto 14px !important;
+  padding: 0 !important;
+  background: transparent !important;
+}
+body:has(#chatbotPage:not(.hidden)) #chatbotPage .chat-input-area {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 8px !important;
+  padding: 12px 14px !important;
+  background: #303030 !important;
+  border: 1px solid #484848 !important;
+  border-radius: 25px !important;
+  box-shadow: 0 4px 20px rgba(0,0,0,.16) !important;
+}
+body:has(#chatbotPage:not(.hidden)) #chatbotPage .chat-attachment-controls {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 7px !important;
+}
+body:has(#chatbotPage:not(.hidden)) #chatbotPage .chat-image-btn,
+body:has(#chatbotPage:not(.hidden)) #chatbotPage .chat-attachment-controls input[type="text"] {
+  min-height: 32px !important;
+  padding: 6px 10px !important;
+  color: #dedede !important;
+  background: #3b3b3b !important;
+  border: 1px solid #555 !important;
+  border-radius: 999px !important;
+  font-size: 11px !important;
+}
+body:has(#chatbotPage:not(.hidden)) #chatbotPage .chat-attachment-controls input::placeholder {
+  color: #aaa !important;
+}
+body:has(#chatbotPage:not(.hidden)) #chatbotPage .chat-message-controls {
+  display: flex !important;
+  align-items: flex-end !important;
+  gap: 9px !important;
+}
+body:has(#chatbotPage:not(.hidden)) #chatbotPage #chatInput {
+  min-height: 42px !important;
+  max-height: 180px !important;
+  padding: 11px 10px !important;
+  color: #f3f3f3 !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  font-size: 14px !important;
+  resize: none !important;
+}
+body:has(#chatbotPage:not(.hidden)) #chatbotPage #chatInput::placeholder {
+  color: #a0a0a0 !important;
+}
+body:has(#chatbotPage:not(.hidden)) #chatbotPage .chat-send-btn {
+  width: 38px !important;
+  height: 38px !important;
+  min-width: 38px !important;
+  color: #202020 !important;
+  background: #f3f3f3 !important;
+  border: 0 !important;
+  border-radius: 50% !important;
+  font-size: 16px !important;
+}
+body:has(#chatbotPage:not(.hidden)) #chatbotPage .chat-send-btn:hover {
+  background: #d9f99d !important;
+}
+body:has(#chatbotPage:not(.hidden)) #chatbotPage .chat-disclaimer {
+  margin: 8px 10px 0 !important;
+  color: #858585 !important;
+  font-size: 10px !important;
+  text-align: center !important;
+}
+body:has(#chatbotPage:not(.hidden)) #chatbotPage .chat-message-bubble {
+  color: #ececec !important;
+}
+@media(max-width:760px) {
+  body:has(#chatbotPage:not(.hidden)) #chatbotPage .chatbot-layout {
+    grid-template-columns: 0 minmax(0,1fr) !important;
+  }
+  body:has(#chatbotPage:not(.hidden)) #chatbotPage .chatbot-sidebar {
+    display: none !important;
+  }
+  body:has(#chatbotPage:not(.hidden)) #chatbotPage .chat-composer-wrapper {
+    width: calc(100% - 22px) !important;
+  }
+  body:has(#chatbotPage:not(.hidden)) #chatbotPage .chatbot-topbar {
+    padding: 0 16px !important;
+  }
+}
