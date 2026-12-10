@@ -18,7 +18,7 @@ from backend.models import (
     User, FarmerFollow, CommunityPost, CommunityPostLike,
     CommunityPostComment, FarmerMessage,
     FarmerGroup, FarmerGroupMembership, FarmerGroupPost,
-    FarmerMarketplaceListing
+    FarmerMarketplaceListing, DiagnosisHistory
 )
 
 router = APIRouter(prefix="/community", tags=["Farmer Community"])
@@ -644,4 +644,83 @@ def get_weather_advisory(
         "advisories": {"irrigation": irrigation, "disease_weather_risk": disease},
         "source": WEATHER_SOURCE,
         "disclaimer": "Weather-based general guidance only. Local field conditions, soil type, crop stage and irrigation method must guide farm decisions. Disease risk is not a plant diagnosis."
+    }
+
+
+# ============================================================
+# PERSONALIZED CROP DISEASE EARLY-WARNING
+# Combines forecast weather signals with the signed-in user's
+# own confident diagnosis history. It is not a disease diagnosis.
+# ============================================================
+@router.get("/early-warning")
+def get_disease_early_warning(
+    location: str = "",
+    crop: str = "General",
+    db: Session = Depends(get_db),
+    me: User = Depends(get_current_user)
+):
+    weather = get_weather_advisory(location=location, crop=crop, db=db, me=me)
+
+    recent = (
+        db.query(DiagnosisHistory)
+        .filter(
+            DiagnosisHistory.user_id == me.id,
+            DiagnosisHistory.is_confident == 1
+        )
+        .order_by(DiagnosisHistory.created_at.desc())
+        .limit(20)
+        .all()
+    )
+
+    disease_counts = {}
+    for record in recent:
+        disease = (record.disease_name or "").strip()
+        if not disease or disease.casefold() in {"healthy", "invalid image", "unknown", "no disease"}:
+            continue
+        key = disease
+        disease_counts[key] = disease_counts.get(key, 0) + 1
+
+    ranked = sorted(disease_counts.items(), key=lambda item: (-item[1], item[0].casefold()))
+    humidity = (weather.get("current") or {}).get("humidity_percent")
+    irrigation_message = (weather.get("advisories") or {}).get("irrigation", {}).get("message", "")
+    disease_weather = (weather.get("advisories") or {}).get("disease_weather_risk", {})
+    risk_level = disease_weather.get("level", "No weather signal")
+
+    if "Elevated" in risk_level:
+        alert_level = "watch"
+        headline = "Wet-weather disease watch"
+        action = "Inspect susceptible leaves and stems more frequently, especially after rain. Look for new spots, mildew, lesions or rotting and compare with your recent scan history."
+    elif "Moderate" in risk_level:
+        alert_level = "monitor"
+        headline = "Monitor crop conditions"
+        action = "Check leaf surfaces and lower foliage during routine field visits. Avoid overhead irrigation where practical and maintain airflow."
+    else:
+        alert_level = "normal"
+        headline = "Routine crop scouting"
+        action = "Continue regular field inspections. A low weather signal does not rule out disease; check plants for visible symptoms."
+
+    return {
+        "location": weather.get("location"),
+        "crop": crop,
+        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "alert_level": alert_level,
+        "headline": headline,
+        "action": action,
+        "weather_risk": disease_weather,
+        "current_weather": weather.get("current"),
+        "daily_forecast": weather.get("daily"),
+        "rain_alert": (weather.get("alerts") or {}).get("rain", False),
+        "heat_alert": (weather.get("alerts") or {}).get("heat", False),
+        "irrigation_guidance": (weather.get("advisories") or {}).get("irrigation"),
+        "recent_diagnosis_count": len(recent),
+        "diagnosis_history_basis": "Only your own recent confident PlantAI scans are included.",
+        "frequent_diagnoses": [
+            {"disease_name": name, "count": count}
+            for name, count in ranked[:5]
+        ],
+        "personal_history_note": (
+            "Your recent scan history is available as a field-inspection watchlist."
+            if ranked else "No recent confident disease diagnoses were found in your account. This warning uses weather signals only."
+        ),
+        "disclaimer": "This is an early-warning aid, not a prediction that a disease is present or will occur. Weather and past scans cannot confirm current infection. Inspect plants and use the Plant Scanner for a new image-based assessment. Seek local agricultural expert advice before treatment."
     }
