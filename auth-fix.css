@@ -774,3 +774,29 @@ body:has(#authSection:not(.hidden)) #authSection .auth-card {
 .early-warning-day { display:grid; grid-template-columns:1fr 1.2fr auto; align-items:center; gap:8px; padding:9px 0; border-bottom:1px solid #edf1eb; color:#657665; font-size:10px; }
 .early-warning-day strong { color:#4c7891; text-align:right; }
 @media(max-width:650px) { .early-warning-columns { grid-template-columns:1fr; } .early-warning-hero { align-items:flex-start; } .early-warning-day { grid-template-columns:1fr auto; } .early-warning-day span:nth-child(2) { grid-column:1/-1; grid-row:2; } }
+
+
+/* CROP TREATMENT AND RECOVERY GUIDE */
+.treatment-guide-hero { display:flex; align-items:center; justify-content:space-between; gap:18px; padding:22px; border:1px solid #e0eadc; border-radius:18px; background:linear-gradient(130deg,#f8fff5,#edf6e9); }
+.treatment-guide-hero h2 { margin:6px 0; color:#244c32; font-size:25px; }
+.treatment-guide-hero p { margin:0; color:#748273; line-height:1.55; }
+.treatment-guide-icon,.treatment-guide-leaf { display:grid; place-items:center; width:58px; height:58px; border-radius:17px; background:#e3f2df; color:#287344; font-size:29px; }
+.treatment-guide-search { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:end; gap:11px; margin:17px 0 8px; padding:17px; border:1px solid #e4ece0; border-radius:16px; background:#fff; }
+.treatment-guide-search label { display:grid; gap:7px; color:#4f6752; font-size:12px; font-weight:800; }
+.treatment-guide-search input { width:100%; min-width:0; border:1px solid #dce7d8; border-radius:10px; padding:11px 12px; background:#fff; color:#344b38; font:inherit; }
+#treatmentGuideStatus { min-height:24px; margin:7px 0 13px; color:#718071; }
+.treatment-guide-summary { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:7px 14px; padding:20px; border:1px solid #e2eadf; border-radius:16px; background:#fff; }
+.treatment-guide-tag { display:inline-flex; padding:5px 9px; border-radius:20px; background:#edf6e9; color:#3d7549; font-size:10px; font-weight:850; }
+.treatment-guide-summary h2 { margin:8px 0 4px; color:#2c5938; font-size:22px; }
+.treatment-guide-summary p { margin:0; color:#687969; font-size:12px; line-height:1.6; }
+.treatment-guide-summary>small { grid-column:1/-1; color:#899488; font-size:10px; }
+.treatment-guide-description { grid-column:1/-1; }
+.treatment-guide-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin:13px 0; }
+.treatment-guide-section { min-width:0; padding:17px; border:1px solid #e2eadf; border-radius:15px; background:#fff; }
+.treatment-guide-section h3 { margin:0 0 10px; color:#315d3d; font-size:14px; }
+.treatment-guide-section ul { display:grid; gap:8px; margin:0; padding-left:18px; color:#657665; font-size:12px; line-height:1.6; }
+.treatment-guide-safety { margin:13px 0; padding:15px 17px; border:1px solid #f0dfb9; border-radius:13px; background:#fff9eb; color:#785f2c; }
+.treatment-guide-safety strong { font-size:13px; }
+.treatment-guide-safety p { margin:7px 0 0; font-size:12px; line-height:1.6; }
+.treatment-guide-note { color:#829082; font-size:11px; line-height:1.6; }
+@media(max-width:650px) { .treatment-guide-grid { grid-template-columns:1fr; } .treatment-guide-search { grid-template-columns:1fr; } .treatment-guide-hero { align-items:flex-start; } }
