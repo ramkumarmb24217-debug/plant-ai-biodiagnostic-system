@@ -3186,6 +3186,7 @@ function formatChatResponse(content, container) {
     const lines = normalizedContent.split(/\n+/);
     let currentList = null;
     let currentListType = null;
+    let nextOrderedNumber = 1;
 
     function closeList() {
         currentList = null;
@@ -3333,6 +3334,7 @@ function formatChatResponse(content, container) {
         if (headingMatch) {
 
             closeList();
+            nextOrderedNumber = 1;
 
             const heading = document.createElement(
                 headingMatch[1].length === 1 ? "h3" :
@@ -3350,6 +3352,7 @@ function formatChatResponse(content, container) {
         if (boldHeading) {
 
             closeList();
+            nextOrderedNumber = 1;
 
             const heading = document.createElement("h4");
             addInlineFormatting(heading, boldHeading[1]);
@@ -3371,6 +3374,10 @@ function formatChatResponse(content, container) {
                 currentList = document.createElement(type);
                 currentListType = type;
 
+                if (type === "ol") {
+                    currentList.start = nextOrderedNumber;
+                }
+
                 container.appendChild(currentList);
             }
 
@@ -3382,10 +3389,16 @@ function formatChatResponse(content, container) {
             );
 
             currentList.appendChild(item);
+
+            if (numberMatch) {
+                nextOrderedNumber = Number(numberMatch[0].match(/^\d+/)[0]) + 1;
+            }
+
             continue;
         }
 
         closeList();
+        nextOrderedNumber = 1;
 
         const paragraph = document.createElement("p");
         addInlineFormatting(paragraph, trimmed);
