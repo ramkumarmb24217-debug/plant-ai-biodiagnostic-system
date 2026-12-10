@@ -4973,12 +4973,13 @@ function communityDate(value) {
 
 function setCommunityTab(tab) {
     document.querySelectorAll("[data-community-tab]").forEach(b => b.classList.toggle("active", b.dataset.communityTab === tab));
-    ["feed", "discover", "messages"].forEach(name => {
+    ["feed", "discover", "groups", "messages"].forEach(name => {
         const panel = communityNode("community" + name.charAt(0).toUpperCase() + name.slice(1) + "Panel");
         if (panel) panel.classList.toggle("hidden", name !== tab);
     });
     if (tab === "feed") loadCommunityFeed();
     if (tab === "discover") searchCommunityFarmers();
+    if (tab === "groups") loadFarmerGroups();
     if (tab === "messages") loadCommunityInbox();
 }
 
@@ -5132,3 +5133,97 @@ document.addEventListener("submit", async event => {
 communityNode("communitySearchButton")?.addEventListener("click", searchCommunityFarmers);
 communityNode("communityFarmerSearch")?.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); searchCommunityFarmers(); } });
 communityNode("communityPostPhoto")?.addEventListener("change", e => { communityNode("communityPhotoName").textContent = e.target.files[0]?.name || "No photo selected"; });
+
+
+// ============================================================
+// CROP GROUPS: browse, join and discuss
+// ============================================================
+let activeFarmerGroupId = null;
+
+async function loadFarmerGroups() {
+    const grid = communityNode("communityGroupGrid");
+    if (!grid) return;
+    grid.innerHTML = '<p class="community-empty">Loading crop groups...</p>';
+    try {
+        const response = await authenticatedFetch("/community/groups");
+        const data = await response.json();
+        grid.innerHTML = data.groups.map(group => `
+            <article class="community-group-card">
+                <div class="community-group-icon">${group.crop === "Rice" ? "🌾" : group.crop === "Tomato" ? "🍅" : group.crop === "Sugarcane" ? "🎋" : group.crop === "Cotton" ? "🌿" : group.crop === "Maize" ? "🌽" : group.crop === "Fruits" ? "🍎" : group.crop === "Organic" ? "🌱" : "🥬"}</div>
+                <div class="community-group-copy"><span>${communityEscapeHtml(group.crop)}</span><h3>${communityEscapeHtml(group.name)}</h3><p>${communityEscapeHtml(group.description)}</p><small>👥 ${group.members_count} members</small></div>
+                <button type="button" class="community-group-join ${group.joined ? "joined" : ""}" data-group-action="${group.id}" data-joined="${group.joined}">${group.joined ? "Open group" : "Join group"}</button>
+            </article>`).join("");
+        if (!data.groups.length) grid.innerHTML = '<p class="community-empty">No groups available yet.</p>';
+    } catch (error) {
+        grid.innerHTML = '<p class="community-error">' + communityEscapeHtml(error.message) + '</p>';
+    }
+}
+
+async function openFarmerGroup(groupId) {
+    const response = await authenticatedFetch("/community/groups/" + groupId + "/posts");
+    const data = await response.json();
+    activeFarmerGroupId = Number(groupId);
+    const grid = communityNode("communityGroupGrid");
+    const room = communityNode("communityGroupRoom");
+    const selected = document.querySelector('[data-group-action="' + groupId + '"]')?.closest(".community-group-card");
+    const groupName = selected?.querySelector("h3")?.textContent || "Crop group";
+    const groupDesc = selected?.querySelector(".community-group-copy p")?.textContent || "";
+    communityNode("communityGroupRoomTitle").textContent = groupName;
+    communityNode("communityGroupRoomDescription").textContent = groupDesc;
+    grid.classList.add("hidden");
+    room.classList.remove("hidden");
+    renderFarmerGroupPosts(data.posts);
+}
+
+function renderFarmerGroupPosts(posts) {
+    const box = communityNode("communityGroupPosts");
+    if (!posts.length) {
+        box.innerHTML = '<div class="community-empty-card"><div>🌱</div><h3>Start the first discussion</h3><p>Ask a crop question or share a useful tip with this group.</p></div>';
+        return;
+    }
+    box.innerHTML = posts.map(post => '<article class="community-group-post"><div class="community-post-author"><span class="community-avatar community-avatar-fallback">🌱</span><div><strong>' + communityEscapeHtml(post.author) + '</strong><small>' + communityEscapeHtml(communityDate(post.created_at)) + '</small></div></div><p>' + communityEscapeHtml(post.content) + '</p></article>').join("");
+}
+
+document.addEventListener("click", async event => {
+    const groupButton = event.target.closest("[data-group-action]");
+    if (groupButton) {
+        const id = groupButton.dataset.groupAction;
+        try {
+            if (groupButton.dataset.joined !== "true") {
+                await authenticatedFetch("/community/groups/" + id + "/join", {method:"POST"});
+                await loadFarmerGroups();
+                const updated = document.querySelector('[data-group-action="' + id + '"]');
+                if (updated) updated.dataset.joined = "true";
+            }
+            await openFarmerGroup(id);
+        } catch (error) { alert(error.message); }
+        return;
+    }
+    if (event.target.closest("#communityBackToGroups")) {
+        activeFarmerGroupId = null;
+        communityNode("communityGroupRoom").classList.add("hidden");
+        communityNode("communityGroupGrid").classList.remove("hidden");
+        loadFarmerGroups();
+    }
+});
+
+document.addEventListener("submit", async event => {
+    if (event.target.id !== "communityGroupPostForm") return;
+    event.preventDefault();
+    if (!activeFarmerGroupId) return;
+    const input = communityNode("communityGroupPostText");
+    const status = communityNode("communityGroupPostStatus");
+    const button = event.target.querySelector('button[type="submit"]');
+    const content = input.value.trim();
+    if (!content) return;
+    button.disabled = true;
+    status.textContent = "Publishing discussion...";
+    try {
+        await authenticatedFetch("/community/groups/" + activeFarmerGroupId + "/posts", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({content})});
+        input.value = "";
+        status.textContent = "Discussion posted.";
+        const response = await authenticatedFetch("/community/groups/" + activeFarmerGroupId + "/posts");
+        renderFarmerGroupPosts((await response.json()).posts);
+    } catch (error) { status.textContent = error.message; }
+    finally { button.disabled = false; }
+});
