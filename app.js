@@ -2582,10 +2582,10 @@ function renderTrackerRecoveryGraph(timeline, container) {
 
 
     const canvas = document.createElement("canvas");
-    canvas.width = 700;
-    canvas.height = 260;
+    canvas.width = 900;
+    canvas.height = 320;
     canvas.style.width = "100%";
-    canvas.style.maxWidth = "700px";
+    canvas.style.maxWidth = "none";
     canvas.style.display = "block";
 
     section.appendChild(heading);
@@ -2606,6 +2606,13 @@ function renderTrackerRecoveryGraph(timeline, container) {
 
     const chartWidth = width - left - right;
     const chartHeight = height - top - bottom;
+    const scoreValues = records.map(record => Math.max(0, Math.min(100, Number(record.severity_score))));
+    const scoreMin = Math.min(...scoreValues);
+    const scoreMax = Math.max(...scoreValues);
+    const axisPadding = Math.max(1.5, (scoreMax - scoreMin) * 0.35);
+    const axisMin = Math.max(0, Math.floor((scoreMin - axisPadding) * 2) / 2);
+    const axisMax = Math.min(100, Math.ceil((scoreMax + axisPadding) * 2) / 2);
+    const axisRange = Math.max(1, axisMax - axisMin);
 
     ctx.clearRect(0, 0, width, height);
     ctx.font = "12px Arial";
@@ -2613,9 +2620,10 @@ function renderTrackerRecoveryGraph(timeline, container) {
     ctx.textBaseline = "middle";
 
     // Draw horizontal grid and percentage labels.
-    for (let value = 0; value <= 100; value += 20) {
+    for (let step = 0; step <= 4; step++) {
+        const value = axisMax - (axisRange * step / 4);
         const y = top + chartHeight -
-            (value / 100) * chartHeight;
+            ((value - axisMin) / axisRange) * chartHeight;
 
         ctx.beginPath();
         ctx.strokeStyle = "#e5e7eb";
@@ -2648,7 +2656,7 @@ function renderTrackerRecoveryGraph(timeline, container) {
         );
 
         const y = top + chartHeight -
-            (score / 100) * chartHeight;
+            ((score - axisMin) / axisRange) * chartHeight;
 
         return { x, y, score, day };
     });
@@ -2669,7 +2677,7 @@ function renderTrackerRecoveryGraph(timeline, container) {
     ctx.stroke();
 
     // Draw scan points and labels.
-    points.forEach(point => {
+    points.forEach((point, index) => {
         ctx.beginPath();
         ctx.fillStyle = "#16a34a";
         ctx.arc(point.x, point.y, 5, 0, Math.PI * 2);
@@ -2685,7 +2693,7 @@ function renderTrackerRecoveryGraph(timeline, container) {
 
         ctx.fillStyle = "#555";
         ctx.fillText(
-            "Day " + point.day,
+            new Date(records[index].recorded_at).toLocaleDateString(undefined, { day: "numeric", month: "short" }),
             point.x,
             height - 20
         );
