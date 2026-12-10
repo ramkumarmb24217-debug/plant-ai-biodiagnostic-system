@@ -141,6 +141,7 @@
         <button class="nav-item" data-page="profile">👤 My Profile</button>
         <button class="nav-logout" id="logoutButton">Logout ↗</button>
         <button class="nav-item" data-page="chatbot">🤖 AI Agricultural Assistant</button>
+        <button class="nav-item" data-page="manual">📘 Farmer Help</button>
     </nav>
 
     <!-- DASHBOARD -->
@@ -995,6 +996,102 @@
     </section>
 
 
+
+    <!-- FARMER USER MANUAL -->
+    <main class="dashboard-page hidden" id="manualPage">
+        <div class="farmer-manual">
+            <header class="manual-hero">
+                <span class="manual-eyebrow">🌾 PLANTAI FARMER GUIDE</span>
+                <h1>Farmer Help & User Manual</h1>
+                <p>Simple, step-by-step help to check your crop, understand results and use PlantAI with confidence.</p>
+                <div class="manual-language-tip">Choose English, ಕನ್ನಡ or हिन्दी from the language menu at the top. This guide follows your selected language.</div>
+            </header>
+
+            <section class="manual-section">
+                <h2>🌱 1. Getting started</h2>
+                <ol>
+                    <li>Create an account with your name, email address and a password, or sign in to your existing account.</li>
+                    <li>Choose your preferred language from the top language menu: English, ಕನ್ನಡ (Kannada) or हिन्दी (Hindi).</li>
+                    <li>After signing in, open <strong>Plant Scanner</strong> to begin checking a leaf.</li>
+                </ol>
+            </section>
+
+            <section class="manual-section">
+                <h2>📷 2. How to scan a plant leaf</h2>
+                <ol>
+                    <li>Open <strong>Plant Scanner</strong> from the navigation menu.</li>
+                    <li>Choose the option to upload a leaf image, or use the live camera if your device supports it.</li>
+                    <li>Take a clear, close-up photo of the affected leaf. Keep the leaf in focus and use good natural light.</li>
+                    <li>Try to show the affected area clearly. Avoid blurry, very dark or distant photos. Keep fingers and other objects away from the leaf.</li>
+                    <li>Select the image and press <strong>Analyze Leaf Specimen with AI</strong>. Wait for the result.</li>
+                </ol>
+                <div class="manual-tip"><strong>Photo tip:</strong> If possible, take one photo of the whole plant and one close-up of the affected leaf. Upload a clear leaf image for the scan.</div>
+            </section>
+
+            <section class="manual-section">
+                <h2>🔎 3. Understanding your result</h2>
+                <ul>
+                    <li>Read the possible disease or plant-health result shown by PlantAI.</li>
+                    <li>Check the confidence information, if it is displayed. A confidence score is an estimate from the AI model, not a guarantee.</li>
+                    <li>Read any care information carefully. Compare it with what you can see on your plant.</li>
+                    <li>If the result is unclear, take a better photo and scan again, or ask a local agriculture officer or qualified plant expert.</li>
+                </ul>
+                <div class="manual-warning"><strong>Important:</strong> PlantAI provides AI-assisted information, not a confirmed laboratory diagnosis. Do not apply pesticides or other chemicals based only on an AI result.</div>
+            </section>
+
+            <section class="manual-section">
+                <h2>📋 4. View your previous scans</h2>
+                <ol>
+                    <li>Open <strong>Diagnosis History</strong> to see scans saved to your account.</li>
+                    <li>Choose a record to review the available result and scan details.</li>
+                    <li>Use the history controls to move between pages when many records are saved.</li>
+                </ol>
+            </section>
+
+            <section class="manual-section">
+                <h2>🌿 5. Use Plant Tracker</h2>
+                <ol>
+                    <li>Open <strong>Plant Tracker</strong> from the navigation menu.</li>
+                    <li>Add or select a plant using the fields provided in the tracker.</li>
+                    <li>Record progress and care notes when those options are available.</li>
+                    <li>Check your saved plant information when you return to the tracker.</li>
+                </ol>
+            </section>
+
+            <section class="manual-section">
+                <h2>💬 6. Ask the AI Agricultural Assistant</h2>
+                <ol>
+                    <li>Open <strong>AI Agricultural Assistant</strong>.</li>
+                    <li>Type a clear question about your crop or describe the symptoms you have noticed.</li>
+                    <li>Include useful details such as the crop name, which part is affected and how long the symptoms have been visible.</li>
+                    <li>Review the answer carefully. Confirm important treatment decisions with a local agricultural expert.</li>
+                </ol>
+            </section>
+
+            <section class="manual-section">
+                <h2>👤 7. Language and account settings</h2>
+                <ul>
+                    <li>Use the language selector in the top header to switch between English, Kannada and Hindi.</li>
+                    <li>Open <strong>My Profile</strong> to view the account information and profile options available to you.</li>
+                    <li>Use <strong>Logout</strong> when you finish using PlantAI on a shared phone or computer.</li>
+                </ul>
+            </section>
+
+            <section class="manual-section manual-faq">
+                <h2>❓ 8. Common problems</h2>
+                <details><summary>The photo is not uploading. What can I do?</summary><p>Check your internet connection and try a JPG, PNG or WebP image. Choose a smaller, clear image if the file is very large.</p></details>
+                <details><summary>The scan result looks wrong or unclear.</summary><p>Take another photo in good light, keep the leaf in focus and scan again. AI results can be mistaken, so ask an agricultural expert before treatment.</p></details>
+                <details><summary>I cannot sign in.</summary><p>Check that your email and password are entered correctly. If you have not created an account, use Register first.</p></details>
+                <details><summary>The page or assistant is not loading.</summary><p>Check your internet connection and try refreshing the page. If the problem continues, contact the person who manages your PlantAI installation.</p></details>
+            </section>
+
+            <section class="manual-safety">
+                <h2>🛡️ Safe farming reminder</h2>
+                <p>Always read and follow the product label and local rules when using farm chemicals. Wear the recommended protective equipment. Keep chemicals away from children, animals, food and drinking water. When unsure, speak with your local agriculture department or a qualified expert.</p>
+            </section>
+            <p class="manual-footer-note">PlantAI is a support tool. Your field observations and advice from local agricultural experts remain important.</p>
+        </div>
+    </main>
 
     <!-- FOOTER -->
     <footer class="site-footer">
