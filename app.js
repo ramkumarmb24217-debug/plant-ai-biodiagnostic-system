@@ -4981,7 +4981,7 @@ function communityDate(value) {
 
 function setCommunityTab(tab) {
     document.querySelectorAll("[data-community-tab]").forEach(b => b.classList.toggle("active", b.dataset.communityTab === tab));
-    ["feed", "discover", "groups", "messages", "marketplace", "market-insights"].forEach(name => {
+    ["feed", "discover", "groups", "messages", "marketplace", "market-insights", "weather"].forEach(name => {
         const panel = communityNode("community" + name.charAt(0).toUpperCase() + name.slice(1) + "Panel");
         if (panel) panel.classList.toggle("hidden", name !== tab);
     });
@@ -4991,6 +4991,7 @@ function setCommunityTab(tab) {
     if (tab === "messages") loadCommunityInbox();
     if (tab === "marketplace") loadMarketplaceListings();
     if (tab === "market-insights") loadMarketInsights();
+    if (tab === "weather") loadWeatherAdvisory();
 }
 
 async function loadCommunityFeed() {
@@ -5451,4 +5452,75 @@ async function loadMarketInsights() {
 communityNode("marketInsightsForm")?.addEventListener("submit", event => {
     event.preventDefault();
     loadMarketInsights();
+});
+
+
+// ============================================================
+// WEATHER-BASED FARMING ADVISORY
+// ============================================================
+function weatherIcon(code) {
+    if ([0, 1].includes(Number(code))) return "☀️";
+    if ([2, 3].includes(Number(code))) return "☁️";
+    if ([45, 48].includes(Number(code))) return "🌫️";
+    if ([51, 53, 55, 56, 57].includes(Number(code))) return "🌦️";
+    if ([61, 63, 65, 66, 67, 80, 81, 82].includes(Number(code))) return "🌧️";
+    if ([95, 96, 99].includes(Number(code))) return "⛈️";
+    if ([71, 73, 75, 77, 85, 86].includes(Number(code))) return "❄️";
+    return "🌤️";
+}
+
+async function loadWeatherAdvisory() {
+    const status = communityNode("weatherAdvisoryStatus");
+    if (!status) return;
+    const location = communityNode("weatherLocation")?.value.trim() || "";
+    const crop = communityNode("weatherCrop")?.value || "General";
+    if (!location) {
+        status.textContent = "Enter your district or nearest town, then select Get weather advisory.";
+        return;
+    }
+    status.textContent = "Finding your location and loading the 7-day forecast...";
+    communityNode("weatherCurrentSummary").innerHTML = "";
+    communityNode("weatherAlertList").innerHTML = "";
+    communityNode("weatherForecastGrid").innerHTML = '<p class="community-empty">Loading forecast...</p>';
+    try {
+        const params = new URLSearchParams({ location, crop });
+        const response = await authenticatedFetch("/community/weather-advisory?" + params.toString());
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.detail || "Could not load weather advisory.");
+        const current = data.current || {};
+        const placeName = [data.location?.name, data.location?.admin1, data.location?.country].filter(Boolean).join(", ");
+        communityNode("weatherCurrentSummary").innerHTML = `
+            <article class="weather-current-card weather-current-main"><span>📍 ${communityEscapeHtml(placeName)}</span><strong>${current.temperature_c == null ? "—" : Number(current.temperature_c).toFixed(1) + "°C"}</strong><small>${communityEscapeHtml(current.condition || "Weather unavailable")}</small></article>
+            <article class="weather-current-card"><span>FEELS LIKE</span><strong>${current.feels_like_c == null ? "—" : Number(current.feels_like_c).toFixed(1) + "°C"}</strong><small>Apparent temperature</small></article>
+            <article class="weather-current-card"><span>HUMIDITY</span><strong>${current.humidity_percent == null ? "—" : current.humidity_percent + "%"}</strong><small>Relative humidity</small></article>
+            <article class="weather-current-card"><span>WIND</span><strong>${current.wind_kmh == null ? "—" : Number(current.wind_kmh).toFixed(1) + " km/h"}</strong><small>Current wind speed</small></article>
+            <article class="weather-current-card"><span>RAINFALL</span><strong>${current.rainfall_mm == null ? "—" : Number(current.rainfall_mm).toFixed(1) + " mm"}</strong><small>Current precipitation</small></article>`;
+        const alerts = [];
+        if (data.alerts?.rain) alerts.push('<span class="weather-alert-chip rain">🌧️ High rain probability in the 7-day forecast</span>');
+        if (data.alerts?.heat) alerts.push('<span class="weather-alert-chip heat">🌡️ High temperature (38°C or above) expected</span>');
+        communityNode("weatherAlertList").innerHTML = alerts.join("") || '<span class="weather-alert-chip calm">✓ No high rain-probability or heat threshold alert in this forecast</span>';
+        communityNode("weatherIrrigationLevel").textContent = data.advisories?.irrigation?.level || "Unavailable";
+        communityNode("weatherIrrigationText").textContent = data.advisories?.irrigation?.message || "No advisory available.";
+        communityNode("weatherDiseaseLevel").textContent = data.advisories?.disease_weather_risk?.level || "Unavailable";
+        communityNode("weatherDiseaseText").textContent = data.advisories?.disease_weather_risk?.message || "No advisory available.";
+        communityNode("weatherTimezone").textContent = data.location?.timezone || "";
+        communityNode("weatherForecastGrid").innerHTML = (data.daily || []).map(day => `
+            <article class="weather-day-card">
+                <span class="weather-day-date">${communityEscapeHtml(day.date)}</span>
+                <span class="weather-day-icon">${weatherIcon(day.weather_code)}</span>
+                <strong>${day.temperature_max == null ? "—" : Math.round(day.temperature_max) + "°"} <small>/ ${day.temperature_min == null ? "—" : Math.round(day.temperature_min) + "°"}</small></strong>
+                <span class="weather-day-condition">${communityEscapeHtml(day.condition || "—")}</span>
+                <span class="weather-day-rain">💧 ${day.rain_probability == null ? "—" : day.rain_probability + "%"} rain chance</span>
+                <span class="weather-day-rainfall">${day.rainfall_mm == null ? "—" : Number(day.rainfall_mm).toFixed(1) + " mm"} expected</span>
+            </article>`).join("");
+        status.textContent = "Forecast loaded for " + placeName + ". Crop selected: " + crop + ".";
+    } catch (error) {
+        status.textContent = error.message;
+        communityNode("weatherForecastGrid").innerHTML = '<p class="community-empty">Forecast unavailable. Check the location name or try again later.</p>';
+    }
+}
+
+communityNode("weatherAdvisoryForm")?.addEventListener("submit", event => {
+    event.preventDefault();
+    loadWeatherAdvisory();
 });
