@@ -66,5 +66,35 @@ def init_db():
             connection.exec_driver_sql(
                 "ALTER TABLE chat_messages ADD COLUMN image_path VARCHAR(500)"
             )
+                # Check tracked_plants table
+        result = connection.exec_driver_sql(
+            "PRAGMA table_info(tracked_plants)"
+        )
+        existing_columns = [row[1] for row in result.fetchall()]
 
+        if "diagnosis_id" not in existing_columns:
+            connection.exec_driver_sql(
+                """
+                ALTER TABLE tracked_plants
+                ADD COLUMN diagnosis_id INTEGER
+                REFERENCES diagnosis_history(id)
+                ON DELETE SET NULL
+                """
+            )
+
+        # Check plant_progress table
+        result = connection.exec_driver_sql(
+            "PRAGMA table_info(plant_progress)"
+        )
+        existing_columns = [row[1] for row in result.fetchall()]
+
+        if "diagnosis_id" not in existing_columns:
+            connection.exec_driver_sql(
+                """
+                ALTER TABLE plant_progress
+                ADD COLUMN diagnosis_id INTEGER
+                REFERENCES diagnosis_history(id)
+                ON DELETE SET NULL
+                """
+            )
         connection.commit()

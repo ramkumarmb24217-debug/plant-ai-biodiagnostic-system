@@ -10257,860 +10257,1193 @@
                                 .error-text {
                                     color: #a94444 !important;
                                 }
-/* ==========================================================
+                                /* ==========================================================
    PLANTAI BIODIAGNOSTIC TECHNOLOGIES
    COMPLETE iOS 26 INSPIRED LIQUID GLASS DESIGN SYSTEM
    Theme: Sage • Mint • Ivory • Forest • Champagne Gold
    VISUAL STYLING ONLY — NO JAVASCRIPT CHANGES
 ========================================================== */
-
-
-/* ==========================================================
+                                /* ==========================================================
    01. GLOBAL COLOUR VARIABLES
 ========================================================== */
-
-:root {
-    color-scheme: light;
-
-    --ios-bg: #e5ecdf;
-    --ios-bg-light: #f0f3e9;
-
-    --ios-forest: #315f43;
-    --ios-forest-dark: #20452f;
-    --ios-green: #487957;
-    --ios-sage: #a9c5aa;
-    --ios-mint: #dce9d9;
-
-    --ios-gold: #c5a66b;
-    --ios-gold-light: #e2d1a7;
-
-    --ios-heading: #244b34;
-    --ios-text: #344d3b;
-    --ios-secondary: #647d69;
-    --ios-muted: #849486;
-
-    --ios-danger: #a94d4d;
-    --ios-warning: #a77b35;
-    --ios-success: #34754d;
-    --ios-info: #477c85;
-
-    --ios-glass: rgba(255,255,255,0.52);
-    --ios-glass-strong: rgba(255,255,255,0.72);
-    --ios-glass-soft: rgba(255,255,255,0.36);
-
-    --ios-border: rgba(255,255,255,0.78);
-    --ios-border-green: rgba(87,133,95,0.20);
-
-    --ios-shadow:
-        0 12px 35px rgba(43,76,49,0.09);
-
-    --ios-shadow-hover:
-        0 18px 42px rgba(43,76,49,0.15);
-
-    --ios-radius: 24px;
-    --ios-radius-small: 16px;
-}
-
-
-/* ==========================================================
+                                
+                                 :root {
+                                    color-scheme: light;
+                                    --ios-bg: #e5ecdf;
+                                    --ios-bg-light: #f0f3e9;
+                                    --ios-forest: #315f43;
+                                    --ios-forest-dark: #20452f;
+                                    --ios-green: #487957;
+                                    --ios-sage: #a9c5aa;
+                                    --ios-mint: #dce9d9;
+                                    --ios-gold: #c5a66b;
+                                    --ios-gold-light: #e2d1a7;
+                                    --ios-heading: #244b34;
+                                    --ios-text: #344d3b;
+                                    --ios-secondary: #647d69;
+                                    --ios-muted: #849486;
+                                    --ios-danger: #a94d4d;
+                                    --ios-warning: #a77b35;
+                                    --ios-success: #34754d;
+                                    --ios-info: #477c85;
+                                    --ios-glass: rgba(255, 255, 255, 0.52);
+                                    --ios-glass-strong: rgba(255, 255, 255, 0.72);
+                                    --ios-glass-soft: rgba(255, 255, 255, 0.36);
+                                    --ios-border: rgba(255, 255, 255, 0.78);
+                                    --ios-border-green: rgba(87, 133, 95, 0.20);
+                                    --ios-shadow: 0 12px 35px rgba(43, 76, 49, 0.09);
+                                    --ios-shadow-hover: 0 18px 42px rgba(43, 76, 49, 0.15);
+                                    --ios-radius: 24px;
+                                    --ios-radius-small: 16px;
+                                }
+                                /* ==========================================================
    02. BACKGROUND AND GLOBAL BODY
 ========================================================== */
-
-html {
-    scroll-behavior: smooth;
-    color-scheme: light;
-}
-
-body {
-    background:
-        radial-gradient(
-            ellipse at 12% 8%,
-            rgba(179,210,174,0.48),
-            transparent 36%
-        ),
-        radial-gradient(
-            ellipse at 88% 18%,
-            rgba(225,215,177,0.30),
-            transparent 35%
-        ),
-        radial-gradient(
-            ellipse at 75% 90%,
-            rgba(174,204,178,0.30),
-            transparent 38%
-        ),
-        linear-gradient(
-            135deg,
-            #e7eee2 0%,
-            #dce8d9 48%,
-            #e9eadf 100%
-        ) !important;
-
-    background-attachment: fixed !important;
-    color: var(--ios-text);
-    font-family: inherit;
-    -webkit-font-smoothing: antialiased;
-}
-
-
-/* Keep application layouts transparent */
-
-main,
-.main-content,
-.page-content,
-#appContainer,
-#mainContent,
-.app-container {
-    background: transparent !important;
-}
-
-
-/* ==========================================================
+                                
+                                html {
+                                    scroll-behavior: smooth;
+                                    color-scheme: light;
+                                }
+                                
+                                body {
+                                    background: radial-gradient( ellipse at 12% 8%, rgba(179, 210, 174, 0.48), transparent 36%), radial-gradient( ellipse at 88% 18%, rgba(225, 215, 177, 0.30), transparent 35%), radial-gradient( ellipse at 75% 90%, rgba(174, 204, 178, 0.30), transparent 38%), linear-gradient( 135deg, #e7eee2 0%, #dce8d9 48%, #e9eadf 100%) !important;
+                                    background-attachment: fixed !important;
+                                    color: var(--ios-text);
+                                    font-family: inherit;
+                                    -webkit-font-smoothing: antialiased;
+                                }
+                                /* Keep application layouts transparent */
+                                
+                                main,
+                                .main-content,
+                                .page-content,
+                                #appContainer,
+                                #mainContent,
+                                .app-container {
+                                    background: transparent !important;
+                                }
+                                /* ==========================================================
    03. GLOBAL TYPOGRAPHY
 ========================================================== */
-
-body {
-    color: var(--ios-text);
-}
-
-h1, h2, h3, h4, h5, h6 {
-    color: var(--ios-heading) !important;
-    font-weight: 750;
-    letter-spacing: -0.45px;
-}
-
-h1 {
-    letter-spacing: -0.8px;
-}
-
-p {
-    color: var(--ios-text);
-    line-height: 1.7;
-}
-
-label {
-    color: var(--ios-forest) !important;
-    font-weight: 650;
-}
-
-small,
-.subtitle,
-.description,
-.text-muted,
-.muted {
-    color: var(--ios-secondary) !important;
-}
-
-strong,
-b {
-    color: var(--ios-forest-dark);
-}
-
-a {
-    color: var(--ios-green);
-    text-decoration: none;
-    transition: color 0.2s ease;
-}
-
-a:hover {
-    color: var(--ios-gold);
-}
-
-
-/* ==========================================================
+                                
+                                body {
+                                    color: var(--ios-text);
+                                }
+                                
+                                h1,
+                                h2,
+                                h3,
+                                h4,
+                                h5,
+                                h6 {
+                                    color: var(--ios-heading) !important;
+                                    font-weight: 750;
+                                    letter-spacing: -0.45px;
+                                }
+                                
+                                h1 {
+                                    letter-spacing: -0.8px;
+                                }
+                                
+                                p {
+                                    color: var(--ios-text);
+                                    line-height: 1.7;
+                                }
+                                
+                                label {
+                                    color: var(--ios-forest) !important;
+                                    font-weight: 650;
+                                }
+                                
+                                small,
+                                .subtitle,
+                                .description,
+                                .text-muted,
+                                .muted {
+                                    color: var(--ios-secondary) !important;
+                                }
+                                
+                                strong,
+                                b {
+                                    color: var(--ios-forest-dark);
+                                }
+                                
+                                a {
+                                    color: var(--ios-green);
+                                    text-decoration: none;
+                                    transition: color 0.2s ease;
+                                }
+                                
+                                a:hover {
+                                    color: var(--ios-gold);
+                                }
+                                /* ==========================================================
    04. LIQUID GLASS CARDS
 ========================================================== */
-
-.card,
-.glass-card,
-.dashboard-card,
-.stat-card,
-.panel,
-.result-card,
-.history-card,
-.tracker-card,
-.analytics-card,
-.profile-card,
-.chat-card,
-.report-card {
-    background:
-        linear-gradient(
-            145deg,
-            rgba(255,255,255,0.76),
-            rgba(255,255,255,0.38)
-        ) !important;
-
-    border: 1px solid var(--ios-border) !important;
-    border-radius: var(--ios-radius) !important;
-
-    backdrop-filter: blur(28px) saturate(165%);
-    -webkit-backdrop-filter: blur(28px) saturate(165%);
-
-    box-shadow:
-        0 2px 5px rgba(255,255,255,0.85) inset,
-        0 -1px 3px rgba(74,105,76,0.04) inset,
-        var(--ios-shadow);
-
-    transition:
-        transform 0.25s ease,
-        box-shadow 0.25s ease,
-        border-color 0.25s ease;
-}
-
-.card:hover,
-.glass-card:hover,
-.dashboard-card:hover,
-.stat-card:hover,
-.panel:hover {
-    border-color: rgba(255,255,255,0.95) !important;
-    box-shadow:
-        0 2px 8px rgba(255,255,255,0.9) inset,
-        var(--ios-shadow-hover);
-}
-
-
-/* ==========================================================
+                                
+                                .card,
+                                .glass-card,
+                                .dashboard-card,
+                                .stat-card,
+                                .panel,
+                                .result-card,
+                                .history-card,
+                                .tracker-card,
+                                .analytics-card,
+                                .profile-card,
+                                .chat-card,
+                                .report-card {
+                                    background: linear-gradient( 145deg, rgba(255, 255, 255, 0.76), rgba(255, 255, 255, 0.38)) !important;
+                                    border: 1px solid var(--ios-border) !important;
+                                    border-radius: var(--ios-radius) !important;
+                                    backdrop-filter: blur(28px) saturate(165%);
+                                    -webkit-backdrop-filter: blur(28px) saturate(165%);
+                                    box-shadow: 0 2px 5px rgba(255, 255, 255, 0.85) inset, 0 -1px 3px rgba(74, 105, 76, 0.04) inset, var(--ios-shadow);
+                                    transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+                                }
+                                
+                                .card:hover,
+                                .glass-card:hover,
+                                .dashboard-card:hover,
+                                .stat-card:hover,
+                                .panel:hover {
+                                    border-color: rgba(255, 255, 255, 0.95) !important;
+                                    box-shadow: 0 2px 8px rgba(255, 255, 255, 0.9) inset, var(--ios-shadow-hover);
+                                }
+                                /* ==========================================================
    05. PREMIUM HEADER
 ========================================================== */
-
-header,
-.app-header,
-.main-header {
-    background: rgba(255,255,255,0.48) !important;
-
-    backdrop-filter: blur(30px) saturate(170%);
-    -webkit-backdrop-filter: blur(30px) saturate(170%);
-
-    border-bottom: 1px solid rgba(255,255,255,0.75);
-
-    box-shadow:
-        0 5px 25px rgba(43,76,49,0.06);
-}
-
-
-/* ==========================================================
+                                
+                                header,
+                                .app-header,
+                                .main-header {
+                                    background: rgba(255, 255, 255, 0.48) !important;
+                                    backdrop-filter: blur(30px) saturate(170%);
+                                    -webkit-backdrop-filter: blur(30px) saturate(170%);
+                                    border-bottom: 1px solid rgba(255, 255, 255, 0.75);
+                                    box-shadow: 0 5px 25px rgba(43, 76, 49, 0.06);
+                                }
+                                /* ==========================================================
    06. PREMIUM NAVIGATION
 ========================================================== */
-
-#appNavigation,
-.app-navigation,
-nav {
-    background: rgba(255,255,255,0.48) !important;
-
-    backdrop-filter: blur(28px) saturate(170%);
-    -webkit-backdrop-filter: blur(28px) saturate(170%);
-
-    border: 1px solid rgba(255,255,255,0.75);
-
-    box-shadow:
-        0 8px 28px rgba(43,76,49,0.07);
-}
-
-#appNavigation button,
-#appNavigation a,
-.app-navigation button,
-.app-navigation a {
-    color: var(--ios-forest) !important;
-    font-weight: 650;
-
-    border-radius: 15px !important;
-    transition: all 0.25s ease;
-}
-
-#appNavigation button:hover,
-#appNavigation a:hover,
-.app-navigation button:hover,
-.app-navigation a:hover {
-    background: rgba(255,255,255,0.70) !important;
-    border: 1px solid rgba(255,255,255,0.9);
-
-    box-shadow:
-        0 5px 16px rgba(49,95,67,0.10);
-
-    transform: translateY(-2px);
-}
-
-#appNavigation .active,
-#appNavigation button.active,
-#appNavigation a.active,
-.app-navigation .active {
-    background: rgba(91,139,98,0.17) !important;
-    border: 1px solid rgba(91,139,98,0.25) !important;
-
-    color: var(--ios-forest-dark) !important;
-    font-weight: 750 !important;
-}
-
-
-/* ==========================================================
+                                
+                                #appNavigation,
+                                .app-navigation,
+                                nav {
+                                    background: rgba(255, 255, 255, 0.48) !important;
+                                    backdrop-filter: blur(28px) saturate(170%);
+                                    -webkit-backdrop-filter: blur(28px) saturate(170%);
+                                    border: 1px solid rgba(255, 255, 255, 0.75);
+                                    box-shadow: 0 8px 28px rgba(43, 76, 49, 0.07);
+                                }
+                                
+                                #appNavigation button,
+                                #appNavigation a,
+                                .app-navigation button,
+                                .app-navigation a {
+                                    color: var(--ios-forest) !important;
+                                    font-weight: 650;
+                                    border-radius: 15px !important;
+                                    transition: all 0.25s ease;
+                                }
+                                
+                                #appNavigation button:hover,
+                                #appNavigation a:hover,
+                                .app-navigation button:hover,
+                                .app-navigation a:hover {
+                                    background: rgba(255, 255, 255, 0.70) !important;
+                                    border: 1px solid rgba(255, 255, 255, 0.9);
+                                    box-shadow: 0 5px 16px rgba(49, 95, 67, 0.10);
+                                    transform: translateY(-2px);
+                                }
+                                
+                                #appNavigation .active,
+                                #appNavigation button.active,
+                                #appNavigation a.active,
+                                .app-navigation .active {
+                                    background: rgba(91, 139, 98, 0.17) !important;
+                                    border: 1px solid rgba(91, 139, 98, 0.25) !important;
+                                    color: var(--ios-forest-dark) !important;
+                                    font-weight: 750 !important;
+                                }
+                                /* ==========================================================
    07. BUTTONS
 ========================================================== */
-
-button,
-.btn,
-.primary-btn,
-.secondary-btn {
-    border-radius: 15px;
-    font-weight: 650;
-    transition: all 0.23s ease;
-}
-
-button:not(:disabled),
-.btn,
-.primary-btn {
-    cursor: pointer;
-}
-
-button:focus-visible,
-a:focus-visible {
-    outline: 3px solid rgba(72,121,87,0.35);
-    outline-offset: 3px;
-}
-
-.primary-btn,
-.btn-primary {
-    background:
-        linear-gradient(
-            135deg,
-            #477b56,
-            #315f43
-        ) !important;
-
-    color: #ffffff !important;
-    border: 1px solid rgba(255,255,255,0.35) !important;
-
-    box-shadow:
-        0 5px 15px rgba(49,95,67,0.18);
-}
-
-.primary-btn:hover,
-.btn-primary:hover {
-    background:
-        linear-gradient(
-            135deg,
-            #568b64,
-            #376c49
-        ) !important;
-
-    transform: translateY(-2px);
-    box-shadow: 0 9px 22px rgba(49,95,67,0.22);
-}
-
-.secondary-btn,
-.btn-secondary {
-    background: rgba(255,255,255,0.65) !important;
-    color: var(--ios-forest) !important;
-    border: 1px solid rgba(255,255,255,0.9) !important;
-}
-
-.secondary-btn:hover,
-.btn-secondary:hover {
-    background: rgba(220,233,217,0.85) !important;
-}
-
-button:disabled {
-    opacity: 0.55;
-    cursor: not-allowed;
-}
-
-
-/* ==========================================================
+                                
+                                button,
+                                .btn,
+                                .primary-btn,
+                                .secondary-btn {
+                                    border-radius: 15px;
+                                    font-weight: 650;
+                                    transition: all 0.23s ease;
+                                }
+                                
+                                button:not(:disabled),
+                                .btn,
+                                .primary-btn {
+                                    cursor: pointer;
+                                }
+                                
+                                button:focus-visible,
+                                a:focus-visible {
+                                    outline: 3px solid rgba(72, 121, 87, 0.35);
+                                    outline-offset: 3px;
+                                }
+                                
+                                .primary-btn,
+                                .btn-primary {
+                                    background: linear-gradient( 135deg, #477b56, #315f43) !important;
+                                    color: #ffffff !important;
+                                    border: 1px solid rgba(255, 255, 255, 0.35) !important;
+                                    box-shadow: 0 5px 15px rgba(49, 95, 67, 0.18);
+                                }
+                                
+                                .primary-btn:hover,
+                                .btn-primary:hover {
+                                    background: linear-gradient( 135deg, #568b64, #376c49) !important;
+                                    transform: translateY(-2px);
+                                    box-shadow: 0 9px 22px rgba(49, 95, 67, 0.22);
+                                }
+                                
+                                .secondary-btn,
+                                .btn-secondary {
+                                    background: rgba(255, 255, 255, 0.65) !important;
+                                    color: var(--ios-forest) !important;
+                                    border: 1px solid rgba(255, 255, 255, 0.9) !important;
+                                }
+                                
+                                .secondary-btn:hover,
+                                .btn-secondary:hover {
+                                    background: rgba(220, 233, 217, 0.85) !important;
+                                }
+                                
+                                button:disabled {
+                                    opacity: 0.55;
+                                    cursor: not-allowed;
+                                }
+                                /* ==========================================================
    08. INPUTS AND FORMS
 ========================================================== */
-
-input,
-select,
-textarea {
-    background: rgba(255,255,255,0.62) !important;
-    color: var(--ios-text) !important;
-
-    border: 1px solid rgba(255,255,255,0.90) !important;
-    border-radius: 15px !important;
-
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-
-    box-shadow:
-        0 2px 7px rgba(49,95,67,0.04) inset;
-
-    transition:
-        border-color 0.2s ease,
-        box-shadow 0.2s ease;
-}
-
-input::placeholder,
-textarea::placeholder {
-    color: var(--ios-muted) !important;
-    opacity: 1;
-}
-
-input:focus,
-select:focus,
-textarea:focus {
-    outline: none !important;
-
-    border-color: rgba(72,121,87,0.55) !important;
-
-    box-shadow:
-        0 0 0 4px rgba(72,121,87,0.12),
-        0 2px 8px rgba(49,95,67,0.04) inset !important;
-}
-
-
-/* ==========================================================
+                                
+                                input,
+                                select,
+                                textarea {
+                                    background: rgba(255, 255, 255, 0.62) !important;
+                                    color: var(--ios-text) !important;
+                                    border: 1px solid rgba(255, 255, 255, 0.90) !important;
+                                    border-radius: 15px !important;
+                                    backdrop-filter: blur(16px);
+                                    -webkit-backdrop-filter: blur(16px);
+                                    box-shadow: 0 2px 7px rgba(49, 95, 67, 0.04) inset;
+                                    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+                                }
+                                
+                                input::placeholder,
+                                textarea::placeholder {
+                                    color: var(--ios-muted) !important;
+                                    opacity: 1;
+                                }
+                                
+                                input:focus,
+                                select:focus,
+                                textarea:focus {
+                                    outline: none !important;
+                                    border-color: rgba(72, 121, 87, 0.55) !important;
+                                    box-shadow: 0 0 0 4px rgba(72, 121, 87, 0.12), 0 2px 8px rgba(49, 95, 67, 0.04) inset !important;
+                                }
+                                /* ==========================================================
    09. DASHBOARD
 ========================================================== */
-
-#dashboardPage .card,
-#dashboardPage .stat-card,
-#dashboardPage .dashboard-card,
-#dashboardPage .panel {
-    background:
-        linear-gradient(
-            145deg,
-            rgba(255,255,255,0.78),
-            rgba(230,240,226,0.48)
-        ) !important;
-
-    border: 1px solid rgba(255,255,255,0.9) !important;
-    border-radius: 25px !important;
-
-    backdrop-filter: blur(26px) saturate(160%);
-    -webkit-backdrop-filter: blur(26px) saturate(160%);
-
-    box-shadow:
-        0 3px 8px rgba(255,255,255,0.8) inset,
-        0 12px 32px rgba(49,95,67,0.09);
-}
-
-#dashboardPage h1,
-#dashboardPage h2,
-#dashboardPage h3 {
-    color: var(--ios-heading) !important;
-}
-
-#dashboardPage .stat-value,
-#dashboardPage .metric-value,
-#dashboardPage .stat-card h2,
-#dashboardPage .stat-card h3 {
-    color: var(--ios-green) !important;
-    font-weight: 800;
-}
-
-
-/* ==========================================================
+                                
+                                #dashboardPage .card,
+                                #dashboardPage .stat-card,
+                                #dashboardPage .dashboard-card,
+                                #dashboardPage .panel {
+                                    background: linear-gradient( 145deg, rgba(255, 255, 255, 0.78), rgba(230, 240, 226, 0.48)) !important;
+                                    border: 1px solid rgba(255, 255, 255, 0.9) !important;
+                                    border-radius: 25px !important;
+                                    backdrop-filter: blur(26px) saturate(160%);
+                                    -webkit-backdrop-filter: blur(26px) saturate(160%);
+                                    box-shadow: 0 3px 8px rgba(255, 255, 255, 0.8) inset, 0 12px 32px rgba(49, 95, 67, 0.09);
+                                }
+                                
+                                #dashboardPage h1,
+                                #dashboardPage h2,
+                                #dashboardPage h3 {
+                                    color: var(--ios-heading) !important;
+                                }
+                                
+                                #dashboardPage .stat-value,
+                                #dashboardPage .metric-value,
+                                #dashboardPage .stat-card h2,
+                                #dashboardPage .stat-card h3 {
+                                    color: var(--ios-green) !important;
+                                    font-weight: 800;
+                                }
+                                /* ==========================================================
    10. SCANNER PAGE
 ========================================================== */
-
-#scannerPage .upload-area,
-#scannerPage .drop-zone,
-#scannerPage .file-upload,
-#scannerPage .upload-container {
-    background:
-        linear-gradient(
-            145deg,
-            rgba(255,255,255,0.75),
-            rgba(220,233,217,0.48)
-        ) !important;
-
-    border: 2px dashed rgba(72,121,87,0.42) !important;
-    border-radius: 27px !important;
-
-    backdrop-filter: blur(26px) saturate(155%);
-    -webkit-backdrop-filter: blur(26px) saturate(155%);
-
-    box-shadow:
-        0 3px 8px rgba(255,255,255,0.8) inset,
-        0 12px 30px rgba(49,95,67,0.08);
-
-    transition: all 0.25s ease;
-}
-
-#scannerPage .upload-area:hover,
-#scannerPage .drop-zone:hover,
-#scannerPage .file-upload:hover,
-#scannerPage .upload-container:hover {
-    background: rgba(255,255,255,0.85) !important;
-    border-color: var(--ios-green) !important;
-}
-
-#scannerPage h1,
-#scannerPage h2,
-#scannerPage h3 {
-    color: var(--ios-heading) !important;
-}
-
-
-/* ==========================================================
+                                
+                                #scannerPage .upload-area,
+                                #scannerPage .drop-zone,
+                                #scannerPage .file-upload,
+                                #scannerPage .upload-container {
+                                    background: linear-gradient( 145deg, rgba(255, 255, 255, 0.75), rgba(220, 233, 217, 0.48)) !important;
+                                    border: 2px dashed rgba(72, 121, 87, 0.42) !important;
+                                    border-radius: 27px !important;
+                                    backdrop-filter: blur(26px) saturate(155%);
+                                    -webkit-backdrop-filter: blur(26px) saturate(155%);
+                                    box-shadow: 0 3px 8px rgba(255, 255, 255, 0.8) inset, 0 12px 30px rgba(49, 95, 67, 0.08);
+                                    transition: all 0.25s ease;
+                                }
+                                
+                                #scannerPage .upload-area:hover,
+                                #scannerPage .drop-zone:hover,
+                                #scannerPage .file-upload:hover,
+                                #scannerPage .upload-container:hover {
+                                    background: rgba(255, 255, 255, 0.85) !important;
+                                    border-color: var(--ios-green) !important;
+                                }
+                                
+                                #scannerPage h1,
+                                #scannerPage h2,
+                                #scannerPage h3 {
+                                    color: var(--ios-heading) !important;
+                                }
+                                /* ==========================================================
    11. AI DIAGNOSIS AND GRAD-CAM
 ========================================================== */
-
-#scannerPage .result-card,
-#scannerPage .diagnosis-result,
-#scannerPage .result-panel,
-#scannerPage .prediction-card {
-    background:
-        linear-gradient(
-            145deg,
-            rgba(255,255,255,0.82),
-            rgba(225,239,221,0.55)
-        ) !important;
-
-    border: 1px solid rgba(255,255,255,0.92) !important;
-    border-radius: 26px !important;
-
-    backdrop-filter: blur(28px) saturate(165%);
-    -webkit-backdrop-filter: blur(28px) saturate(165%);
-
-    box-shadow:
-        0 3px 9px rgba(255,255,255,0.85) inset,
-        0 15px 36px rgba(49,95,67,0.11);
-}
-
-#scannerPage .result-card h2,
-#scannerPage .diagnosis-result h2,
-#scannerPage .result-panel h2 {
-    color: var(--ios-forest-dark) !important;
-}
-
-#scannerPage .confidence,
-#scannerPage .confidence-score {
-    color: var(--ios-green) !important;
-    font-weight: 800;
-}
-
-#scannerPage .gradcam-image,
-#scannerPage .heatmap-image {
-    border-radius: 20px !important;
-
-    border: 1px solid rgba(255,255,255,0.9);
-
-    box-shadow:
-        0 10px 25px rgba(49,95,67,0.12);
-}
-
-
-/* ==========================================================
+                                
+                                #scannerPage .result-card,
+                                #scannerPage .diagnosis-result,
+                                #scannerPage .result-panel,
+                                #scannerPage .prediction-card {
+                                    background: linear-gradient( 145deg, rgba(255, 255, 255, 0.82), rgba(225, 239, 221, 0.55)) !important;
+                                    border: 1px solid rgba(255, 255, 255, 0.92) !important;
+                                    border-radius: 26px !important;
+                                    backdrop-filter: blur(28px) saturate(165%);
+                                    -webkit-backdrop-filter: blur(28px) saturate(165%);
+                                    box-shadow: 0 3px 9px rgba(255, 255, 255, 0.85) inset, 0 15px 36px rgba(49, 95, 67, 0.11);
+                                }
+                                
+                                #scannerPage .result-card h2,
+                                #scannerPage .diagnosis-result h2,
+                                #scannerPage .result-panel h2 {
+                                    color: var(--ios-forest-dark) !important;
+                                }
+                                
+                                #scannerPage .confidence,
+                                #scannerPage .confidence-score {
+                                    color: var(--ios-green) !important;
+                                    font-weight: 800;
+                                }
+                                
+                                #scannerPage .gradcam-image,
+                                #scannerPage .heatmap-image {
+                                    border-radius: 20px !important;
+                                    border: 1px solid rgba(255, 255, 255, 0.9);
+                                    box-shadow: 0 10px 25px rgba(49, 95, 67, 0.12);
+                                }
+                                /* ==========================================================
    12. HISTORY PAGE
 ========================================================== */
-
-#historyPage .card,
-#historyPage .history-card,
-#historyPage .panel {
-    background: var(--ios-glass) !important;
-
-    border: 1px solid var(--ios-border) !important;
-    border-radius: 22px !important;
-
-    backdrop-filter: blur(24px) saturate(155%);
-    -webkit-backdrop-filter: blur(24px) saturate(155%);
-
-    box-shadow: var(--ios-shadow);
-}
-
-#historyPage h1,
-#historyPage h2,
-#historyPage h3 {
-    color: var(--ios-heading) !important;
-}
-
-
-/* ==========================================================
+                                
+                                #historyPage .card,
+                                #historyPage .history-card,
+                                #historyPage .panel {
+                                    background: var(--ios-glass) !important;
+                                    border: 1px solid var(--ios-border) !important;
+                                    border-radius: 22px !important;
+                                    backdrop-filter: blur(24px) saturate(155%);
+                                    -webkit-backdrop-filter: blur(24px) saturate(155%);
+                                    box-shadow: var(--ios-shadow);
+                                }
+                                
+                                #historyPage h1,
+                                #historyPage h2,
+                                #historyPage h3 {
+                                    color: var(--ios-heading) !important;
+                                }
+                                /* ==========================================================
    13. ANALYTICS PAGE
 ========================================================== */
-
-#analyticsPage .card,
-#analyticsPage .analytics-card,
-#analyticsPage .panel {
-    background: rgba(255,255,255,0.57) !important;
-
-    border: 1px solid var(--ios-border) !important;
-    border-radius: 23px !important;
-
-    backdrop-filter: blur(25px) saturate(160%);
-    -webkit-backdrop-filter: blur(25px) saturate(160%);
-
-    box-shadow: var(--ios-shadow);
-}
-
-#analyticsPage h1,
-#analyticsPage h2,
-#analyticsPage h3 {
-    color: var(--ios-heading) !important;
-}
-
-
-/* ==========================================================
+                                
+                                #analyticsPage .card,
+                                #analyticsPage .analytics-card,
+                                #analyticsPage .panel {
+                                    background: rgba(255, 255, 255, 0.57) !important;
+                                    border: 1px solid var(--ios-border) !important;
+                                    border-radius: 23px !important;
+                                    backdrop-filter: blur(25px) saturate(160%);
+                                    -webkit-backdrop-filter: blur(25px) saturate(160%);
+                                    box-shadow: var(--ios-shadow);
+                                }
+                                
+                                #analyticsPage h1,
+                                #analyticsPage h2,
+                                #analyticsPage h3 {
+                                    color: var(--ios-heading) !important;
+                                }
+                                /* ==========================================================
    14. PLANT TRACKER PAGE
 ========================================================== */
-
-#trackerPage .card,
-#trackerPage .tracker-card,
-#trackerPage .panel {
-    background:
-        linear-gradient(
-            145deg,
-            rgba(255,255,255,0.76),
-            rgba(224,237,220,0.50)
-        ) !important;
-
-    border: 1px solid var(--ios-border) !important;
-    border-radius: 23px !important;
-
-    backdrop-filter: blur(25px) saturate(160%);
-    -webkit-backdrop-filter: blur(25px) saturate(160%);
-
-    box-shadow: var(--ios-shadow);
-}
-
-#trackerPage h1,
-#trackerPage h2,
-#trackerPage h3 {
-    color: var(--ios-heading) !important;
-}
-
-
-/* ==========================================================
+                                
+                                #trackerPage .card,
+                                #trackerPage .tracker-card,
+                                #trackerPage .panel {
+                                    background: linear-gradient( 145deg, rgba(255, 255, 255, 0.76), rgba(224, 237, 220, 0.50)) !important;
+                                    border: 1px solid var(--ios-border) !important;
+                                    border-radius: 23px !important;
+                                    backdrop-filter: blur(25px) saturate(160%);
+                                    -webkit-backdrop-filter: blur(25px) saturate(160%);
+                                    box-shadow: var(--ios-shadow);
+                                }
+                                
+                                #trackerPage h1,
+                                #trackerPage h2,
+                                #trackerPage h3 {
+                                    color: var(--ios-heading) !important;
+                                }
+                                /* ==========================================================
    15. PROFILE PAGE
 ========================================================== */
-
-#profilePage .card,
-#profilePage .profile-card,
-#profilePage .panel {
-    background: rgba(255,255,255,0.60) !important;
-
-    border: 1px solid var(--ios-border) !important;
-    border-radius: 25px !important;
-
-    backdrop-filter: blur(26px) saturate(160%);
-    -webkit-backdrop-filter: blur(26px) saturate(160%);
-
-    box-shadow: var(--ios-shadow);
-}
-
-#profilePage h1,
-#profilePage h2,
-#profilePage h3 {
-    color: var(--ios-heading) !important;
-}
-
-
-/* ==========================================================
+                                
+                                #profilePage .card,
+                                #profilePage .profile-card,
+                                #profilePage .panel {
+                                    background: rgba(255, 255, 255, 0.60) !important;
+                                    border: 1px solid var(--ios-border) !important;
+                                    border-radius: 25px !important;
+                                    backdrop-filter: blur(26px) saturate(160%);
+                                    -webkit-backdrop-filter: blur(26px) saturate(160%);
+                                    box-shadow: var(--ios-shadow);
+                                }
+                                
+                                #profilePage h1,
+                                #profilePage h2,
+                                #profilePage h3 {
+                                    color: var(--ios-heading) !important;
+                                }
+                                /* ==========================================================
    16. CHATBOT PAGE
 ========================================================== */
-
-#chatbotPage .card,
-#chatbotPage .chat-card,
-#chatbotPage .chat-container,
-#chatbotPage .panel {
-    background: rgba(255,255,255,0.56) !important;
-
-    border: 1px solid var(--ios-border) !important;
-    border-radius: 24px !important;
-
-    backdrop-filter: blur(25px) saturate(160%);
-    -webkit-backdrop-filter: blur(25px) saturate(160%);
-
-    box-shadow: var(--ios-shadow);
-}
-
-#chatbotPage h1,
-#chatbotPage h2,
-#chatbotPage h3 {
-    color: var(--ios-heading) !important;
-}
-
-
-/* ==========================================================
+                                
+                                #chatbotPage .card,
+                                #chatbotPage .chat-card,
+                                #chatbotPage .chat-container,
+                                #chatbotPage .panel {
+                                    background: rgba(255, 255, 255, 0.56) !important;
+                                    border: 1px solid var(--ios-border) !important;
+                                    border-radius: 24px !important;
+                                    backdrop-filter: blur(25px) saturate(160%);
+                                    -webkit-backdrop-filter: blur(25px) saturate(160%);
+                                    box-shadow: var(--ios-shadow);
+                                }
+                                
+                                #chatbotPage h1,
+                                #chatbotPage h2,
+                                #chatbotPage h3 {
+                                    color: var(--ios-heading) !important;
+                                }
+                                /* ==========================================================
    17. TABLES
 ========================================================== */
-
-table {
-    border-collapse: separate;
-    border-spacing: 0;
-    width: 100%;
-}
-
-table th {
-    color: var(--ios-forest-dark) !important;
-    font-weight: 750;
-
-    background: rgba(220,233,217,0.62);
-}
-
-table td {
-    color: var(--ios-text) !important;
-}
-
-table th,
-table td {
-    border-color: rgba(87,133,95,0.13) !important;
-}
-
-
-/* ==========================================================
+                                
+                                table {
+                                    border-collapse: separate;
+                                    border-spacing: 0;
+                                    width: 100%;
+                                }
+                                
+                                table th {
+                                    color: var(--ios-forest-dark) !important;
+                                    font-weight: 750;
+                                    background: rgba(220, 233, 217, 0.62);
+                                }
+                                
+                                table td {
+                                    color: var(--ios-text) !important;
+                                }
+                                
+                                table th,
+                                table td {
+                                    border-color: rgba(87, 133, 95, 0.13) !important;
+                                }
+                                /* ==========================================================
    18. STATUS BADGES
 ========================================================== */
-
-.badge,
-.status-badge,
-.status-label {
-    border-radius: 999px;
-    font-weight: 700;
-}
-
-.success,
-.success-text {
-    color: var(--ios-success) !important;
-}
-
-.warning,
-.warning-text {
-    color: var(--ios-warning) !important;
-}
-
-.error,
-.error-text {
-    color: var(--ios-danger) !important;
-}
-
-.info,
-.info-text {
-    color: var(--ios-info) !important;
-}
-
-
-/* ==========================================================
+                                
+                                .badge,
+                                .status-badge,
+                                .status-label {
+                                    border-radius: 999px;
+                                    font-weight: 700;
+                                }
+                                
+                                .success,
+                                .success-text {
+                                    color: var(--ios-success) !important;
+                                }
+                                
+                                .warning,
+                                .warning-text {
+                                    color: var(--ios-warning) !important;
+                                }
+                                
+                                .error,
+                                .error-text {
+                                    color: var(--ios-danger) !important;
+                                }
+                                
+                                .info,
+                                .info-text {
+                                    color: var(--ios-info) !important;
+                                }
+                                /* ==========================================================
    19. FOOTER — PERFECT CENTER ALIGNMENT
 ========================================================== */
-
-footer,
-.app-footer,
-.site-footer {
-    display: flex !important;
-
-    justify-content: center !important;
-    align-items: center !important;
-
-    width: 100% !important;
-    max-width: 100% !important;
-
-    margin-left: auto !important;
-    margin-right: auto !important;
-
-    padding: 20px !important;
-    box-sizing: border-box !important;
-
-    text-align: center !important;
-
-    background: rgba(255,255,255,0.35);
-
-    border-top: 1px solid rgba(255,255,255,0.6);
-
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
-}
-
-footer p,
-.app-footer p,
-.site-footer p {
-    width: 100% !important;
-    margin: 0 auto !important;
-
-    color: var(--ios-secondary) !important;
-    text-align: center !important;
-    line-height: 1.7;
-}
-
-
-/* ==========================================================
+                                
+                                footer,
+                                .app-footer,
+                                .site-footer {
+                                    display: flex !important;
+                                    justify-content: center !important;
+                                    align-items: center !important;
+                                    width: 100% !important;
+                                    max-width: 100% !important;
+                                    margin-left: auto !important;
+                                    margin-right: auto !important;
+                                    padding: 20px !important;
+                                    box-sizing: border-box !important;
+                                    text-align: center !important;
+                                    background: rgba(255, 255, 255, 0.35);
+                                    border-top: 1px solid rgba(255, 255, 255, 0.6);
+                                    backdrop-filter: blur(20px);
+                                    -webkit-backdrop-filter: blur(20px);
+                                }
+                                
+                                footer p,
+                                .app-footer p,
+                                .site-footer p {
+                                    width: 100% !important;
+                                    margin: 0 auto !important;
+                                    color: var(--ios-secondary) !important;
+                                    text-align: center !important;
+                                    line-height: 1.7;
+                                }
+                                /* ==========================================================
    20. IMAGES AND PREVIEWS
 ========================================================== */
-
-#scannerPage img,
-#profilePage img,
-#dashboardPage img {
-    border-radius: 20px;
-    max-width: 100%;
-}
-
-img {
-    transition: box-shadow 0.25s ease;
-}
-
-
-/* ==========================================================
+                                
+                                #scannerPage img,
+                                #profilePage img,
+                                #dashboardPage img {
+                                    border-radius: 20px;
+                                    max-width: 100%;
+                                }
+                                
+                                img {
+                                    transition: box-shadow 0.25s ease;
+                                }
+                                /* ==========================================================
    21. SCROLLBAR
 ========================================================== */
-
-::-webkit-scrollbar {
-    width: 9px;
-    height: 9px;
-}
-
-::-webkit-scrollbar-track {
-    background: rgba(220,233,217,0.35);
-    border-radius: 20px;
-}
-
-::-webkit-scrollbar-thumb {
-    background: rgba(72,121,87,0.40);
-    border-radius: 20px;
-    border: 2px solid rgba(255,255,255,0.55);
-}
-
-::-webkit-scrollbar-thumb:hover {
-    background: rgba(49,95,67,0.65);
-}
-
-
-/* ==========================================================
+                                
+                                 ::-webkit-scrollbar {
+                                    width: 9px;
+                                    height: 9px;
+                                }
+                                
+                                 ::-webkit-scrollbar-track {
+                                    background: rgba(220, 233, 217, 0.35);
+                                    border-radius: 20px;
+                                }
+                                
+                                 ::-webkit-scrollbar-thumb {
+                                    background: rgba(72, 121, 87, 0.40);
+                                    border-radius: 20px;
+                                    border: 2px solid rgba(255, 255, 255, 0.55);
+                                }
+                                
+                                 ::-webkit-scrollbar-thumb:hover {
+                                    background: rgba(49, 95, 67, 0.65);
+                                }
+                                /* ==========================================================
    22. SELECTION COLOUR
 ========================================================== */
-
-::selection {
-    background: rgba(169,197,170,0.55);
-    color: #20452f;
-}
-
-
-/* ==========================================================
+                                
+                                 ::selection {
+                                    background: rgba(169, 197, 170, 0.55);
+                                    color: #20452f;
+                                }
+                                /* ==========================================================
    23. RESPONSIVE DESIGN
 ========================================================== */
-
-@media (max-width: 768px) {
-
-    .card,
-    .glass-card,
-    .dashboard-card,
-    .stat-card,
-    .panel,
-    .result-card {
-        border-radius: 19px !important;
-
-        backdrop-filter: blur(20px) saturate(150%);
-        -webkit-backdrop-filter: blur(20px) saturate(150%);
-    }
-
-    footer,
-    .app-footer,
-    .site-footer {
-        padding: 16px !important;
-    }
-}
-
-
-/* ==========================================================
+                                
+                                @media (max-width: 768px) {
+                                    .card,
+                                    .glass-card,
+                                    .dashboard-card,
+                                    .stat-card,
+                                    .panel,
+                                    .result-card {
+                                        border-radius: 19px !important;
+                                        backdrop-filter: blur(20px) saturate(150%);
+                                        -webkit-backdrop-filter: blur(20px) saturate(150%);
+                                    }
+                                    footer,
+                                    .app-footer,
+                                    .site-footer {
+                                        padding: 16px !important;
+                                    }
+                                }
+                                /* ==========================================================
    24. ACCESSIBILITY AND MOTION
 ========================================================== */
-
-@media (prefers-reduced-motion: reduce) {
-    *,
-    *::before,
-    *::after {
-        scroll-behavior: auto !important;
-        transition-duration: 0.01ms !important;
-        animation-duration: 0.01ms !important;
-    }
-}
-
-/* END OF PLANTAI LIQUID GLASS THEME */
+                                
+                                @media (prefers-reduced-motion: reduce) {
+                                    *,
+                                    *::before,
+                                    *::after {
+                                        scroll-behavior: auto !important;
+                                        transition-duration: 0.01ms !important;
+                                        animation-duration: 0.01ms !important;
+                                    }
+                                }
+                                /* END OF PLANTAI LIQUID GLASS THEME */
+                                /* ==========================================
+   PLANTAI MODERN FARMER THEME — V1
+   Global colours and readable typography
+========================================== */
+                                
+                                 :root {
+                                    --ios-bg: #F3F7EF;
+                                    --ios-bg-light: #FAFCF7;
+                                    --ios-forest: #245B3D;
+                                    --ios-forest-dark: #173F2A;
+                                    --ios-green: #318653;
+                                    --ios-sage: #B8D7B5;
+                                    --ios-mint: #E8F4E8;
+                                    --ios-gold: #E8A832;
+                                    --ios-gold-light: #FFF0CC;
+                                    --ios-heading: #183B29;
+                                    --ios-text: #304638;
+                                    --ios-secondary: #586F60;
+                                    --ios-muted: #718477;
+                                    --ios-danger: #C44545;
+                                    --ios-warning: #A86B12;
+                                    --ios-success: #267548;
+                                    --ios-info: #2878A5;
+                                    --ios-glass: rgba(255, 255, 255, 0.88);
+                                    --ios-glass-strong: #FFFFFF;
+                                    --ios-glass-soft: rgba(255, 255, 255, 0.72);
+                                    --ios-border: rgba(52, 111, 70, 0.14);
+                                    --ios-border-green: rgba(52, 111, 70, 0.20);
+                                    --ios-shadow: 0 8px 28px rgba(35, 75, 47, 0.08);
+                                    --ios-shadow-hover: 0 14px 34px rgba(35, 75, 47, 0.14);
+                                    --ios-radius: 22px;
+                                    --ios-radius-small: 14px;
+                                }
+                                /* Main background */
+                                
+                                html {
+                                    background: #F3F7EF !important;
+                                }
+                                
+                                body {
+                                    background: radial-gradient( circle at 10% 5%, rgba(190, 225, 181, 0.35), transparent 35%), linear-gradient( 135deg, #F7FAF3, #EDF5E9, #F8F5E9) !important;
+                                    color: #304638 !important;
+                                    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", sans-serif !important;
+                                    font-size: 15px;
+                                    line-height: 1.65;
+                                    -webkit-font-smoothing: antialiased;
+                                }
+                                /* Readable headings */
+                                
+                                h1,
+                                h2,
+                                h3,
+                                h4,
+                                h5,
+                                h6 {
+                                    color: #183B29 !important;
+                                    font-weight: 750;
+                                    letter-spacing: -0.35px;
+                                }
+                                
+                                p,
+                                li,
+                                td {
+                                    color: #304638;
+                                    line-height: 1.7;
+                                }
+                                
+                                label,
+                                strong {
+                                    color: #245B3D !important;
+                                }
+                                
+                                small {
+                                    color: #586F60 !important;
+                                }
+                                /* Clear form controls */
+                                
+                                input,
+                                select,
+                                textarea {
+                                    color: #243D2E !important;
+                                    background: #FFFFFF !important;
+                                    border: 1px solid #D5E4D3 !important;
+                                    border-radius: 13px !important;
+                                    font-size: 14px !important;
+                                }
+                                
+                                input::placeholder,
+                                textarea::placeholder {
+                                    color: #788B7C !important;
+                                    opacity: 1;
+                                }
+                                
+                                input:focus,
+                                select:focus,
+                                textarea:focus {
+                                    border-color: #318653 !important;
+                                    outline: 3px solid rgba(49, 134, 83, 0.13) !important;
+                                }
+                                /* Accessible links */
+                                
+                                a {
+                                    color: #267548;
+                                }
+                                
+                                a:hover {
+                                    color: #173F2A;
+                                }
+                                /* Buttons */
+                                
+                                button {
+                                    font-family: inherit;
+                                    font-weight: 650;
+                                }
+                                
+                                button:focus-visible,
+                                a:focus-visible {
+                                    outline: 3px solid #E8A832 !important;
+                                    outline-offset: 3px;
+                                }
+                                /* Respect reduced-motion preferences */
+                                
+                                @media (prefers-reduced-motion: reduce) {
+                                    *,
+                                    *::before,
+                                    *::after {
+                                        animation-duration: 0.01ms !important;
+                                        transition-duration: 0.01ms !important;
+                                    }
+                                }
+                                /* END GLOBAL FARMER THEME V1 */
+                                /* ==========================================
+   PLANTAI — RECENTLY CHECKED PANEL FIX
+========================================== */
+                                
+                                #dashboardPage #recentHistory,
+                                #dashboardPage .dashboard-panel:has(#recentHistory) {
+                                    background: #FFFFFF !important;
+                                    background-image: none !important;
+                                    color: #304638 !important;
+                                    border: 1px solid #DFEADF !important;
+                                    border-radius: 20px !important;
+                                    box-shadow: 0 8px 28px rgba(35, 75, 47, 0.08) !important;
+                                }
+                                
+                                #dashboardPage #recentHistory h2,
+                                #dashboardPage .dashboard-panel:has(#recentHistory) h2 {
+                                    color: #245B3D !important;
+                                }
+                                
+                                #dashboardPage #recentHistory .recent-history-row {
+                                    background: transparent !important;
+                                    border-bottom: 1px solid #E7EEE6 !important;
+                                    padding: 18px 0 !important;
+                                }
+                                
+                                #dashboardPage #recentHistory .recent-history-details strong {
+                                    color: #183B29 !important;
+                                    font-size: 14px !important;
+                                }
+                                
+                                #dashboardPage #recentHistory .recent-history-details small {
+                                    color: #65796A !important;
+                                    font-size: 12px !important;
+                                }
+                                
+                                #dashboardPage #recentHistory .history-confidence {
+                                    color: #267548 !important;
+                                    font-weight: 750 !important;
+                                }
+                                
+                                #dashboardPage #recentHistory button {
+                                    background: #E8F4E8 !important;
+                                    color: #245B3D !important;
+                                    border: 1px solid #CFE3CE !important;
+                                    border-radius: 12px !important;
+                                }
+                                /* END RECENT HISTORY FIX */
+                                /* PLANTAI — FORCE LIGHT DASHBOARD PANELS */
+                                
+                                #dashboardPage .dashboard-panel,
+                                #dashboardPage #recentHistory,
+                                #dashboardPage .dashboard-panel #recentHistory {
+                                    background: #FFFFFF !important;
+                                    background-color: #FFFFFF !important;
+                                    background-image: none !important;
+                                    color: #304638 !important;
+                                    border: 1px solid #DFEADF !important;
+                                    border-radius: 20px !important;
+                                    box-shadow: 0 8px 28px rgba(35, 75, 47, 0.08) !important;
+                                }
+                                
+                                #dashboardPage .dashboard-panel h2,
+                                #dashboardPage #recentHistory h2 {
+                                    color: #245B3D !important;
+                                }
+                                
+                                #dashboardPage .dashboard-panel strong,
+                                #dashboardPage #recentHistory strong {
+                                    color: #183B29 !important;
+                                }
+                                
+                                #dashboardPage .dashboard-panel small,
+                                #dashboardPage #recentHistory small {
+                                    color: #65796A !important;
+                                }
+                                
+                                #dashboardPage .dashboard-panel .history-confidence,
+                                #dashboardPage #recentHistory .history-confidence {
+                                    color: #267548 !important;
+                                }
+                                
+                                #dashboardPage .dashboard-panel .recent-history-row,
+                                #dashboardPage #recentHistory .recent-history-row {
+                                    background: transparent !important;
+                                    border-bottom: 1px solid #E7EEE6 !important;
+                                }
+                                /* END LIGHT PANEL OVERRIDE */
+                                /* PLANTAI — RECENTLY CHECKED LIGHT DESIGN */
+                                
+                                #dashboardPage .dashboard-panel:has(#recentHistory) {
+                                    background: #FFFFFF !important;
+                                    background-color: #FFFFFF !important;
+                                    background-image: none !important;
+                                    color: #294735 !important;
+                                    border: 1px solid #DCEBDD !important;
+                                    border-radius: 22px !important;
+                                    padding: 24px !important;
+                                    box-shadow: 0 10px 30px rgba(30, 80, 45, 0.08) !important;
+                                }
+                                /* Section heading */
+                                
+                                #dashboardPage .dashboard-panel:has(#recentHistory) h2 {
+                                    color: #205C3B !important;
+                                    font-weight: 750 !important;
+                                }
+                                /* Recent diagnosis rows */
+                                
+                                #dashboardPage #recentHistory .recent-history-row {
+                                    background: #F8FCF7 !important;
+                                    border-bottom: 1px solid #E4EEE3 !important;
+                                    border-radius: 12px !important;
+                                    padding: 17px !important;
+                                    margin-bottom: 8px !important;
+                                }
+                                /* Diagnosis name */
+                                
+                                #dashboardPage #recentHistory .recent-history-details strong {
+                                    color: #244B32 !important;
+                                    font-size: 14px !important;
+                                    font-weight: 700 !important;
+                                }
+                                /* Plant name and date */
+                                
+                                #dashboardPage #recentHistory .recent-history-details small {
+                                    color: #65796A !important;
+                                    font-size: 12px !important;
+                                }
+                                /* Confidence percentage */
+                                
+                                #dashboardPage #recentHistory .history-confidence {
+                                    color: #21834B !important;
+                                    font-weight: 750 !important;
+                                }
+                                /* View all button */
+                                
+                                #dashboardPage .dashboard-panel:has(#recentHistory) .text-action {
+                                    background: #E7F4E8 !important;
+                                    color: #205C3B !important;
+                                    border: 1px solid #D2E7D3 !important;
+                                    border-radius: 12px !important;
+                                }
+                                /* END RECENTLY CHECKED DESIGN */
+                                /* ===================================
+   PLANTAI — COLOURFUL DASHBOARD CARDS
+=================================== */
+                                
+                                #dashboardPage .dashboard-stats {
+                                    display: grid;
+                                    grid-template-columns: repeat(4, minmax(0, 1fr));
+                                    gap: 18px;
+                                }
+                                
+                                #dashboardPage .dashboard-stats .metric-card {
+                                    padding: 25px 22px !important;
+                                    border-radius: 20px !important;
+                                    border: 1px solid transparent !important;
+                                    box-shadow: 0 6px 20px rgba(30, 65, 40, 0.06) !important;
+                                    transition: transform 0.2s ease, box-shadow 0.2s ease;
+                                }
+                                
+                                #dashboardPage .dashboard-stats .metric-card:hover {
+                                    transform: translateY(-4px);
+                                    box-shadow: 0 12px 25px rgba(30, 65, 40, 0.12) !important;
+                                }
+                                /* 1. Total Diagnoses — Green */
+                                
+                                #dashboardPage .dashboard-stats .metric-card:nth-child(1) {
+                                    background: #E5F4E9 !important;
+                                    border-color: #CDE8D4 !important;
+                                }
+                                /* 2. Confident Diagnoses — Blue */
+                                
+                                #dashboardPage .dashboard-stats .metric-card:nth-child(2) {
+                                    background: #E8F0FE !important;
+                                    border-color: #D2E1FC !important;
+                                }
+                                /* 3. Inconclusive — Yellow */
+                                
+                                #dashboardPage .dashboard-stats .metric-card:nth-child(3) {
+                                    background: #FFF3D9 !important;
+                                    border-color: #F5E2B8 !important;
+                                }
+                                /* 4. Average Confidence — Purple */
+                                
+                                #dashboardPage .dashboard-stats .metric-card:nth-child(4) {
+                                    background: #F1EAFE !important;
+                                    border-color: #E0D2F6 !important;
+                                }
+                                /* Card labels */
+                                
+                                #dashboardPage .dashboard-stats .metric-card span {
+                                    display: block;
+                                    color: #405747 !important;
+                                    font-size: 14px !important;
+                                    font-weight: 650 !important;
+                                    margin-bottom: 12px;
+                                }
+                                /* Card numbers */
+                                
+                                #dashboardPage .dashboard-stats .metric-card strong {
+                                    display: block;
+                                    font-size: 30px !important;
+                                    font-weight: 800 !important;
+                                    line-height: 1.2;
+                                }
+                                /* Individual number colours */
+                                
+                                #dashboardPage .dashboard-stats .metric-card:nth-child(1) strong {
+                                    color: #247448 !important;
+                                }
+                                
+                                #dashboardPage .dashboard-stats .metric-card:nth-child(2) strong {
+                                    color: #2865B0 !important;
+                                }
+                                
+                                #dashboardPage .dashboard-stats .metric-card:nth-child(3) strong {
+                                    color: #A86A13 !important;
+                                }
+                                
+                                #dashboardPage .dashboard-stats .metric-card:nth-child(4) strong {
+                                    color: #7650AD !important;
+                                }
+                                /* Supporting descriptions */
+                                
+                                #dashboardPage .dashboard-stats .metric-card small {
+                                    display: block;
+                                    color: #657568 !important;
+                                    font-size: 12px !important;
+                                    margin-top: 8px;
+                                }
+                                /* Mobile and tablet layout */
+                                
+                                @media (max-width: 900px) {
+                                    #dashboardPage .dashboard-stats {
+                                        grid-template-columns: repeat(2, minmax(0, 1fr));
+                                    }
+                                }
+                                
+                                @media (max-width: 480px) {
+                                    #dashboardPage .dashboard-stats {
+                                        grid-template-columns: 1fr;
+                                    }
+                                }
+                                /* END COLOURFUL DASHBOARD CARDS */
+                                /* =========================================
+   PLANTAI - MODERN FARMER FRIENDLY UPLOAD UI
+   ========================================= */
+                                
+                                #scannerPage .workspace {
+                                    max-width: 1400px;
+                                    margin: 0 auto;
+                                }
+                                
+                                #scannerPage .left-col>.glass-card {
+                                    background: #ffffff;
+                                    border: 1px solid #dcebdc;
+                                    border-radius: 24px;
+                                    padding: 24px;
+                                    box-shadow: 0 12px 35px rgba(34, 90, 53, 0.08);
+                                }
+                                
+                                #scannerPage .card-header h2 {
+                                    color: #174c32;
+                                    font-size: 21px;
+                                    font-weight: 750;
+                                }
+                                
+                                #scannerPage .viewport {
+                                    min-height: 340px;
+                                    border: 2px dashed #9bcba5;
+                                    border-radius: 22px;
+                                    background: linear-gradient(145deg, #f0faf1, #e5f5e8);
+                                    overflow: hidden;
+                                }
+                                
+                                #scannerPage .dropzone {
+                                    min-height: 340px;
+                                    padding: 35px 24px;
+                                    display: flex;
+                                    flex-direction: column;
+                                    justify-content: center;
+                                    align-items: center;
+                                    text-align: center;
+                                    gap: 15px;
+                                }
+                                
+                                #scannerPage .dropzone-icon {
+                                    width: 78px;
+                                    height: 78px;
+                                    display: grid;
+                                    place-items: center;
+                                    border-radius: 24px;
+                                    background: #d5f1dc;
+                                    color: #167443;
+                                    font-size: 38px;
+                                    font-weight: 800;
+                                }
+                                
+                                #scannerPage .dropzone-title {
+                                    margin: 0;
+                                    color: #174c32;
+                                    font-size: 23px;
+                                    font-weight: 800;
+                                }
+                                
+                                #scannerPage .dropzone-sub {
+                                    max-width: 440px;
+                                    margin: 0;
+                                    color: #526b5b;
+                                    font-size: 15px;
+                                    line-height: 1.7;
+                                }
+                                
+                                #scannerPage .upload-actions {
+                                    display: flex;
+                                    justify-content: center;
+                                    align-items: center;
+                                    flex-wrap: wrap;
+                                    gap: 14px;
+                                    margin-top: 12px;
+                                }
+                                
+                                #scannerPage .btn-upload,
+                                #scannerPage .btn-camera {
+                                    min-height: 52px;
+                                    padding: 14px 23px;
+                                    border-radius: 14px;
+                                    font-size: 15px;
+                                    font-weight: 750;
+                                    cursor: pointer;
+                                    transition: all 0.2s ease;
+                                }
+                                
+                                #scannerPage .btn-upload {
+                                    background: #167447;
+                                    color: #ffffff;
+                                    border: 1px solid #167447;
+                                }
+                                
+                                #scannerPage .btn-camera {
+                                    background: #ffffff;
+                                    color: #167447;
+                                    border: 1px solid #a9d5b2;
+                                }
+                                
+                                #scannerPage .btn-upload:hover {
+                                    background: #105b36;
+                                    transform: translateY(-2px);
+                                }
+                                
+                                #scannerPage .btn-camera:hover {
+                                    background: #e7f6e9;
+                                    transform: translateY(-2px);
+                                }
+                                
+                                #scannerPage .samples-section {
+                                    margin-top: 25px;
+                                    padding: 18px;
+                                    background: #f5faf5;
+                                    border: 1px solid #e0eee1;
+                                    border-radius: 18px;
+                                }
+                                
+                                #scannerPage .samples-label {
+                                    color: #315d40;
+                                    font-size: 13px;
+                                    font-weight: 750;
+                                }
+                                
+                                #scannerPage #btnAnalyze {
+                                    min-height: 54px;
+                                    border-radius: 15px;
+                                    font-size: 16px;
+                                    font-weight: 800;
+                                    background: linear-gradient(135deg, #16804b, #2caa68);
+                                    color: #ffffff;
+                                }
+                                
+                                #scannerPage #btnAnalyze:hover {
+                                    filter: brightness(0.95);
+                                    transform: translateY(-2px);
+                                }
+                                /* Mobile-friendly upload layout */
+                                
+                                @media (max-width: 600px) {
+                                    #scannerPage .left-col>.glass-card {
+                                        padding: 14px;
+                                    }
+                                    #scannerPage .dropzone {
+                                        padding: 25px 14px;
+                                    }
+                                    #scannerPage .dropzone-title {
+                                        font-size: 19px;
+                                    }
+                                    #scannerPage .upload-actions {
+                                        width: 100%;
+                                        flex-direction: column;
+                                    }
+                                    #scannerPage .btn-upload,
+                                    #scannerPage .btn-camera {
+                                        width: 100%;
+                                        text-align: center;
+                                    }
+                                }

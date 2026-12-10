@@ -143,6 +143,45 @@ class PlantDiseaseClassifier:
         exp_scores = np.exp(scores)
         return exp_scores / np.sum(exp_scores)
 
+    def _estimate_leaf_health_score(self, pil_image):
+        """
+        Estimate visual greenness of the leaf.
+        This is a heuristic score, not a clinical recovery measurement.
+        """
+        import cv2
+
+        image = np.array(pil_image.convert("RGB"))
+        hsv = cv2.cvtColor(image, cv2.COLOR_RGB2HSV)
+
+        # Identify green and yellow-green vegetation
+        vegetation_mask = cv2.inRange(
+            hsv,
+            np.array([15, 35, 25]),
+            np.array([100, 255, 255])
+        )
+
+        # Identify green pixels
+        green_mask = cv2.inRange(
+            hsv,
+            np.array([35, 35, 25]),
+            np.array([85, 255, 255])
+        )
+
+        vegetation_pixels = np.count_nonzero(vegetation_mask)
+
+        if vegetation_pixels == 0:
+            return 0.0
+
+        green_pixels = np.count_nonzero(
+            cv2.bitwise_and(green_mask, vegetation_mask)
+        )
+
+        health_score = (
+            green_pixels / vegetation_pixels
+        ) * 100
+
+        return round(float(health_score), 2)
+
     def predict(
         self,
         pil_image,
@@ -246,6 +285,7 @@ class PlantDiseaseClassifier:
 
         response = {
             "is_confident": bool(is_confident),
+            "health_score": self._estimate_leaf_health_score(pil_image),
             "raw_class": str(predicted_class),
             "confidence_score": float(confidence_pct),
             "threshold": float(confidence_threshold),

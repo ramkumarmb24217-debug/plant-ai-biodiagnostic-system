@@ -1755,6 +1755,35 @@ function renderHistoryTable() {
             downloadDiagnosisPDF(record.id);
         });
 
+        const trackButton = createTextElement(
+            "button",
+            "history-action-btn",
+            "Track"
+        );
+
+        trackButton.type = "button";
+
+        trackButton.addEventListener("click", async() => {
+            trackButton.disabled = true;
+
+            try {
+                await authenticatedFetch(
+                    `/tracker/start/${record.id}`, { method: "POST" }
+                );
+
+                alert("Plant tracking started successfully!");
+
+                openPlantAIPage("tracker");
+
+            } catch (error) {
+                alert(error.message);
+
+            } finally {
+                trackButton.disabled = false;
+            }
+        });
+
+
         const deleteButton = createTextElement(
             "button",
             "history-action-btn delete-action",
@@ -1766,7 +1795,7 @@ function renderHistoryTable() {
             deleteDiagnosis(record.id);
         });
 
-        actions.append(pdfButton, deleteButton);
+        actions.append(pdfButton, trackButton, deleteButton);
         tr.appendChild(actions);
         tbody.appendChild(tr);
     });
@@ -2351,6 +2380,7 @@ async function fetchPlantProgress(plantId) {
 
         renderPlantDetail(data);
         renderTrackerTimeline(data.timeline || []);
+        await loadPlantCareTracker(plantId);
 
     } catch (error) {
         console.error("Error loading plant progress:", error);
@@ -2376,18 +2406,290 @@ function renderPlantDetail(data) {
     document.getElementById("trackerDetailLatestDiseaseVal").textContent = latestDisease;
     document.getElementById("trackerDetailSeverityVal").textContent =
         severityScore !== null && severityScore !== undefined ? severityScore : "-";
-    if (severityScore !== null && severityScore !== undefined && severityScore !== "-") {
+    if (severityScore !== null && severityScore !== undefined) {
         const score = Number(severityScore);
-        if (score <= 0.2) {
-            document.getElementById("trackerDetailSeverityVal").textContent = `${(score * 100).toFixed(0)}% (Low)`;
-        } else if (score <= 0.5) {
-            document.getElementById("trackerDetailSeverityVal").textContent = `${(score * 100).toFixed(0)}% (Moderate)`;
-        } else {
-            document.getElementById("trackerDetailSeverityVal").textContent = `${(score * 100).toFixed(0)}% (High)`;
-        }
+
+        document.getElementById("trackerDetailSeverityVal").textContent =
+            score.toFixed(1) + "%";
     }
 
     document.getElementById("trackerDetailTotalUpdates").textContent = data.total_records || 0;
+}
+async function renderTrackerPhotoComparison(timeline, container) {
+    const photos = timeline.filter(record =>
+        record.image_path && record.id
+    );
+
+    if (photos.length === 0) return;
+
+    const section = document.createElement("div");
+    section.style.cssText =
+        "background:#fff;padding:18px;border-radius:12px;margin:16px 0;border:1px solid #ddd;";
+
+    const heading = document.createElement("h3");
+    heading.textContent = "Before vs After Leaf Comparison";
+    section.appendChild(heading);
+
+    const grid = document.createElement("div");
+    grid.style.cssText =
+        "display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;";
+
+    section.appendChild(grid);
+    container.appendChild(section);
+
+    const selectedPhotos = [photos[0]];
+
+    if (photos.length > 1) {
+        selectedPhotos.push(photos[photos.length - 1]);
+    }
+
+    for (let i = 0; i < selectedPhotos.length; i++) {
+        const record = selectedPhotos[i];
+
+        const card = document.createElement("div");
+        const title = document.createElement("h4");
+        title.textContent = i === 0 ? "Before – First Scan" : "After – Latest Scan";
+
+        const image = document.createElement("img");
+        image.alt = title.textContent;
+        image.style.cssText =
+            "width:100%;height:220px;object-fit:contain;background:#f3f4f6;border-radius:8px;";
+
+        const date = document.createElement("p");
+        date.textContent = formatScanDate(record.recorded_at);
+
+        card.append(title, image, date);
+        grid.appendChild(card);
+
+        try {
+            const response = await authenticatedFetch(
+                `/tracker/progress/${record.id}/image`
+            );
+
+            const blob = await response.blob();
+            image.src = URL.createObjectURL(blob);
+
+        } catch (error) {
+            console.error("Photo loading error:", error);
+            image.alt = "Unable to load leaf photo";
+        }
+    }
+
+    if (photos.length === 1) {
+        const note = document.createElement("p");
+        note.textContent = "Upload another scan to compare before and after.";
+        section.appendChild(note);
+    }
+}
+
+function renderTrackerRecoveryGraph(timeline, container) {
+    const records = timeline.filter(record =>
+        record.severity_score !== null &&
+        record.severity_score !== undefined &&
+        Number.isFinite(Number(record.severity_score))
+    );
+
+    if (records.length === 0) return;
+
+    const section = document.createElement("div");
+    section.className = "tracker-recovery-graph";
+    section.style.cssText =
+        "background:#fff;padding:18px;border-radius:12px;margin:16px 0;border:1px solid #ddd;";
+
+    const heading = document.createElement("h3");
+    heading.textContent = "Plant Visual Health Progress";
+    heading.style.marginBottom = "6px";
+
+    const description = document.createElement("p");
+    description.textContent =
+        "Estimated leaf greenness score from recorded AI scans.";
+    description.style.fontSize = "13px";
+    description.style.color = "#666";
+
+    const firstScore = Number(records[0].severity_score);
+    const latestScore = Number(
+        records[records.length - 1].severity_score
+    );
+
+    const hasComparison = records.length >= 2;
+    const change = latestScore - firstScore;
+
+    let trend = "Need another scan";
+
+    if (hasComparison) {
+        if (change > 2) {
+            trend = "Improving";
+        } else if (change < -2) {
+            trend = "Declining";
+        } else {
+            trend = "Stable";
+        }
+    }
+
+    const summary = document.createElement("div");
+    summary.style.cssText =
+        "display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin:18px 0;";
+
+    function addMetric(label, value) {
+        const card = document.createElement("div");
+        card.style.cssText =
+            "background:#f0fdf4;padding:14px;border-radius:10px;";
+
+        const title = document.createElement("p");
+        title.textContent = label;
+        title.style.cssText = "font-size:13px;color:#555;";
+
+        const result = document.createElement("h3");
+        result.textContent = value;
+        result.style.cssText = "margin-top:6px;color:#166534;";
+
+        card.appendChild(title);
+        card.appendChild(result);
+        summary.appendChild(card);
+    }
+
+    addMetric("Initial Health", firstScore.toFixed(1) + "%");
+    addMetric("Latest Health", latestScore.toFixed(1) + "%");
+
+    addMetric(
+        "Change",
+        hasComparison ?
+        (change > 0 ? "+" : "") + change.toFixed(1) + " points" :
+        "Awaiting next scan"
+    );
+
+    addMetric("Visual Trend", trend);
+    const improvementSummary = document.createElement("p");
+
+    if (!hasComparison) {
+        improvementSummary.textContent =
+            "Upload another leaf scan to measure visual changes.";
+    } else if (change > 0) {
+        improvementSummary.textContent =
+            `Visual greenness increased by ${change.toFixed(1)} percentage points since the first scan.`;
+    } else if (change < 0) {
+        improvementSummary.textContent =
+            `Visual greenness decreased by ${Math.abs(change).toFixed(1)} percentage points since the first scan.`;
+    } else {
+        improvementSummary.textContent =
+            "Visual greenness has not changed since the first scan.";
+    }
+
+    improvementSummary.style.cssText =
+        "font-size:14px;color:#166534;margin:12px 0;font-weight:600;";
+
+    summary.appendChild(improvementSummary);
+
+
+    const canvas = document.createElement("canvas");
+    canvas.width = 700;
+    canvas.height = 260;
+    canvas.style.width = "100%";
+    canvas.style.maxWidth = "700px";
+    canvas.style.display = "block";
+
+    section.appendChild(heading);
+    section.appendChild(description);
+    section.appendChild(summary);
+    section.appendChild(canvas);
+    container.appendChild(section);
+
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    const width = canvas.width;
+    const height = canvas.height;
+    const left = 48;
+    const right = 20;
+    const top = 20;
+    const bottom = 48;
+
+    const chartWidth = width - left - right;
+    const chartHeight = height - top - bottom;
+
+    ctx.clearRect(0, 0, width, height);
+    ctx.font = "12px Arial";
+    ctx.textAlign = "right";
+    ctx.textBaseline = "middle";
+
+    // Draw horizontal grid and percentage labels.
+    for (let value = 0; value <= 100; value += 20) {
+        const y = top + chartHeight -
+            (value / 100) * chartHeight;
+
+        ctx.beginPath();
+        ctx.strokeStyle = "#e5e7eb";
+        ctx.moveTo(left, y);
+        ctx.lineTo(width - right, y);
+        ctx.stroke();
+
+        ctx.fillStyle = "#555";
+        ctx.fillText(value + "%", left - 8, y);
+    }
+
+    const firstDate = new Date(records[0].recorded_at);
+
+    const points = records.map((record, index) => {
+        const score = Math.max(
+            0,
+            Math.min(100, Number(record.severity_score))
+        );
+
+        const x = records.length === 1 ?
+            left + chartWidth / 2 :
+            left + (index / (records.length - 1)) * chartWidth;
+
+        const scanDate = new Date(record.recorded_at);
+        const day = Math.max(
+            1,
+            Math.floor(
+                (scanDate - firstDate) / 86400000
+            ) + 1
+        );
+
+        const y = top + chartHeight -
+            (score / 100) * chartHeight;
+
+        return { x, y, score, day };
+    });
+
+    // Draw connecting line.
+    ctx.beginPath();
+    ctx.strokeStyle = "#16a34a";
+    ctx.lineWidth = 3;
+
+    points.forEach((point, index) => {
+        if (index === 0) {
+            ctx.moveTo(point.x, point.y);
+        } else {
+            ctx.lineTo(point.x, point.y);
+        }
+    });
+
+    ctx.stroke();
+
+    // Draw scan points and labels.
+    points.forEach(point => {
+        ctx.beginPath();
+        ctx.fillStyle = "#16a34a";
+        ctx.arc(point.x, point.y, 5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#222";
+        ctx.textAlign = "center";
+        ctx.fillText(
+            point.score.toFixed(1) + "%",
+            point.x,
+            point.y - 14
+        );
+
+        ctx.fillStyle = "#555";
+        ctx.fillText(
+            "Day " + point.day,
+            point.x,
+            height - 20
+        );
+    });
 }
 
 function renderTrackerTimeline(timeline) {
@@ -2401,6 +2703,10 @@ function renderTrackerTimeline(timeline) {
         container.appendChild(emptyMsg);
         return;
     }
+    // Display plant visual health graph
+    renderTrackerRecoveryGraph(timeline, container);
+    renderTrackerPhotoComparison(timeline, container);
+
 
     const timelineList = document.createElement("div");
     timelineList.className = "tracker-timeline";
@@ -2467,18 +2773,12 @@ function renderTrackerTimeline(timeline) {
 
             const severityLabel = document.createElement("span");
             severityLabel.className = "tracker-label";
-            severityLabel.textContent = "Severity: ";
+            severityLabel.textContent = "Leaf Health: ";
 
             const severityValue = document.createElement("span");
             severityValue.className = "tracker-value";
             const score = Number(record.severity_score);
-            if (score <= 0.2) {
-                severityValue.textContent = `${(score * 100).toFixed(0)}% (Low)`;
-            } else if (score <= 0.5) {
-                severityValue.textContent = `${(score * 100).toFixed(0)}% (Moderate)`;
-            } else {
-                severityValue.textContent = `${(score * 100).toFixed(0)}% (High)`;
-            }
+            severityValue.textContent = `${score.toFixed(1)}%`;
 
             severityRow.appendChild(severityLabel);
             severityRow.appendChild(severityValue);
@@ -3763,3 +4063,785 @@ async function sendChatImage() {
     }
 }
 if (chatImageButton) chatImageButton.disabled = false;
+
+// =============================================
+// AUTOMATIC AI PLANT TRACKING SCAN
+// =============================================
+
+function createTrackerScanControls() {
+    const detail = document.getElementById("trackerPlantDetail");
+
+    if (!detail || document.getElementById("trackerScanButton")) {
+        return;
+    }
+
+    const toolbar = document.createElement("div");
+    toolbar.id = "trackerScanToolbar";
+    toolbar.style.margin = "16px 0";
+    toolbar.style.display = "flex";
+    toolbar.style.gap = "12px";
+    toolbar.style.alignItems = "center";
+    toolbar.style.flexWrap = "wrap";
+
+    const scanButton = document.createElement("button");
+    scanButton.id = "trackerScanButton";
+    scanButton.type = "button";
+    scanButton.className = "btn-analyze btn-small";
+    scanButton.textContent = "📷 Scan New Leaf Photo";
+
+    const fileInput = document.createElement("input");
+    fileInput.id = "trackerScanFile";
+    fileInput.type = "file";
+    fileInput.accept = "image/jpeg,image/png,image/webp";
+    fileInput.hidden = true;
+    fileInput.capture = "environment";
+
+    scanButton.addEventListener("click", () => {
+        fileInput.click();
+    });
+
+    fileInput.addEventListener("change", async() => {
+        const file = fileInput.files[0];
+        const plantId = trackerState.selectedPlantId;
+
+        if (!file || !plantId) return;
+
+        if (!file.type.startsWith("image/")) {
+            showError("Please select a valid leaf image.");
+            fileInput.value = "";
+            return;
+        }
+
+        if (file.size > 10 * 1024 * 1024) {
+            showError("Image must be smaller than 10 MB.");
+            fileInput.value = "";
+            return;
+        }
+
+        const formData = new FormData();
+        formData.append("file", file);
+
+        scanButton.disabled = true;
+        scanButton.textContent = "⏳ Analysing leaf...";
+
+        try {
+            const response = await authenticatedFetch(
+                `/tracker/scan/${plantId}`, {
+                    method: "POST",
+                    body: formData
+                }
+            );
+
+            const result = await response.json();
+
+            console.log("PlantAI tracker scan:", result);
+
+            // Refresh plant summary without leaving detail view
+            const plantsResponse = await authenticatedFetch(
+                "/tracker/plants"
+            );
+
+            const plantsData = await plantsResponse.json();
+
+            trackerState.plants = plantsData.plants || [];
+
+            updateTrackerStats();
+            renderTrackerPlantsList();
+
+            // Refresh selected plant timeline
+            await fetchPlantProgress(plantId);
+
+            showSuccess(
+                "AI scan completed! Plant progress has been updated."
+            );
+
+        } catch (error) {
+            console.error("Tracker scan failed:", error);
+            showError(error.message || "Unable to analyse plant photo.");
+
+        } finally {
+            scanButton.disabled = false;
+            scanButton.textContent = "📷 Scan New Leaf Photo";
+            fileInput.value = "";
+        }
+    });
+
+    toolbar.appendChild(scanButton);
+    toolbar.appendChild(fileInput);
+
+    detail.insertBefore(toolbar, detail.firstChild);
+}
+
+// Add scan controls whenever plant details are opened
+const originalShowPlantDetail = showPlantDetail;
+
+showPlantDetail = function(plantId) {
+    originalShowPlantDetail(plantId);
+    createTrackerScanControls();
+};
+
+// =====================================================
+// PLANT CARE TRACKER FRONTEND
+// =====================================================
+
+async function loadPlantCareTracker(plantId) {
+    const timeline = document.getElementById("trackerTimelineList");
+    if (!timeline) return;
+
+    let section = document.getElementById("plantCareSection");
+
+    if (!section) {
+        section = document.createElement("section");
+        section.id = "plantCareSection";
+        section.style.cssText =
+            "background:#fff;padding:20px;border-radius:12px;margin:20px 0;border:1px solid #ddd;";
+
+        section.innerHTML = `
+            <h2>🌱 Plant Care Tracker</h2>
+            <p>Record your daily plant care activities.</p>
+
+            <form id="plantCareForm">
+                <label>Care Activity</label>
+                <select id="careType" required>
+                    <option value="watering">Watering</option>
+                    <option value="fertilizer">Fertilizer</option>
+                    <option value="sunlight">Sunlight</option>
+                    <option value="treatment">Disease Treatment</option>
+                    <option value="other">Other</option>
+                </select>
+
+                <label>Description</label>
+                <input id="careDescription" type="text"
+                    placeholder="Enter activity description">
+
+                <label>Quantity</label>
+                <input id="careQuantity" type="text"
+                    placeholder="Example: 500 ml">
+
+                <label>Notes</label>
+                <textarea id="careNotes"
+                    placeholder="Additional notes"></textarea>
+
+                <button type="submit" class="btn-analyze">
+                    Save Care Activity
+                </button>
+            </form>
+
+            <p id="careStatus"></p>
+
+            <h3>Care History</h3>
+            <div id="plantCareHistory">
+                Loading care history...
+            </div>
+        `;
+
+        timeline.insertAdjacentElement("afterend", section);
+
+        document.getElementById("plantCareForm")
+            .addEventListener("submit", async function(event) {
+                event.preventDefault();
+
+                const status = document.getElementById("careStatus");
+                const button = this.querySelector("button");
+
+                const payload = {
+                    care_type: document.getElementById("careType").value,
+                    description: document.getElementById("careDescription").value.trim(),
+                    quantity: document.getElementById("careQuantity").value.trim(),
+                    notes: document.getElementById("careNotes").value.trim()
+                };
+
+                button.disabled = true;
+                status.textContent = "Saving care activity...";
+
+                try {
+                    await authenticatedFetch(
+                        `/tracker/care/${trackerState.selectedPlantId}`, {
+                            method: "POST",
+                            headers: {
+                                "Content-Type": "application/json"
+                            },
+                            body: JSON.stringify(payload)
+                        }
+                    );
+
+                    status.textContent = "Care activity saved successfully!";
+                    this.reset();
+
+                    await loadPlantCareHistory(
+                        trackerState.selectedPlantId
+                    );
+
+                } catch (error) {
+                    status.textContent = error.message;
+                } finally {
+                    button.disabled = false;
+                }
+            });
+    }
+
+    await loadPlantCareHistory(plantId);
+    await loadPlantCareSummary(plantId);
+    await loadPlantCareReminders(plantId);
+    await loadSmartPlantCareSuggestions(plantId);
+}
+
+
+// LOAD CARE HISTORY
+
+async function loadPlantCareHistory(plantId) {
+    const container = document.getElementById("plantCareHistory");
+    if (!container) return;
+
+    container.textContent = "Loading care history...";
+
+    try {
+        const response = await authenticatedFetch(
+            `/tracker/care/${plantId}`
+        );
+
+        const data = await response.json();
+
+        container.replaceChildren();
+        // Care History Filter
+        const filter = document.createElement("select");
+
+        filter.innerHTML = `
+    <option value="all">All Activities</option>
+    <option value="watering">Watering</option>
+    <option value="fertilizer">Fertilizer</option>
+    <option value="sunlight">Sunlight</option>
+    <option value="treatment">Disease Treatment</option>
+    <option value="other">Other</option>
+`;
+
+        filter.style.cssText =
+            "padding:10px;margin-bottom:15px;border-radius:8px;border:1px solid #ccc;";
+
+        container.appendChild(filter);
+
+        if (!data.care_history || data.care_history.length === 0) {
+            container.textContent = "No care activities recorded yet.";
+            return;
+        }
+
+        data.care_history.forEach(record => {
+            const card = document.createElement("div");
+            card.dataset.careType = record.care_type;
+
+            card.style.cssText =
+                "padding:12px;margin:10px 0;background:#f0fdf4;border-radius:8px;border:1px solid #ddd;";
+
+            const heading = document.createElement("h4");
+            heading.textContent =
+                record.care_type.charAt(0).toUpperCase() +
+                record.care_type.slice(1);
+
+            const description = document.createElement("p");
+            description.textContent = record.description || "No description";
+
+            const quantity = document.createElement("p");
+            quantity.textContent = "Quantity: " + (record.quantity || "-");
+
+            const notes = document.createElement("p");
+            notes.textContent = "Notes: " + (record.notes || "-");
+
+            const date = document.createElement("small");
+            date.textContent = formatScanDate(record.recorded_at);
+
+            card.append(heading, description, quantity, notes, date);
+
+            const deleteButton = document.createElement("button");
+            deleteButton.textContent = "🗑️ Delete";
+
+            deleteButton.style.cssText =
+                "background:#dc2626;color:white;padding:8px 14px;border:none;border-radius:6px;cursor:pointer;margin-top:10px;";
+
+            deleteButton.addEventListener("click", async() => {
+                const confirmed = confirm(
+                    "Are you sure you want to delete this care activity?"
+                );
+
+                if (!confirmed) return;
+
+                try {
+                    const response = await authenticatedFetch(
+                        `/tracker/care/${plantId}/${record.id}`, { method: "DELETE" }
+                    );
+
+                    if (!response.ok) {
+                        throw new Error("Unable to delete care activity.");
+                    }
+
+                    alert("Care activity deleted successfully!");
+
+                    await loadPlantCareHistory(plantId);
+                    await loadPlantCareSummary(plantId);
+
+                } catch (error) {
+                    alert(error.message);
+                }
+            });
+
+            card.appendChild(deleteButton);
+
+            container.appendChild(card);
+        });
+        filter.addEventListener("change", () => {
+            const selectedType = filter.value;
+
+            container.querySelectorAll("[data-care-type]").forEach(card => {
+                card.style.display =
+                    selectedType === "all" ||
+                    card.dataset.careType === selectedType ?
+                    "" :
+                    "none";
+            });
+        });
+
+    } catch (error) {
+        container.textContent = error.message;
+    }
+}
+// =====================================================
+// PLANT CARE SUMMARY DASHBOARD
+// =====================================================
+
+async function loadPlantCareSummary(plantId) {
+    try {
+        const response = await authenticatedFetch(
+            `/tracker/care/${plantId}/summary`
+        );
+
+        if (!response.ok) {
+            throw new Error("Unable to load care summary.");
+        }
+
+        const data = await response.json();
+
+        let dashboard = document.getElementById("careSummaryDashboard");
+
+        if (!dashboard) {
+            dashboard = document.createElement("section");
+            dashboard.id = "careSummaryDashboard";
+
+            dashboard.style.cssText =
+                "background:#fff;padding:20px;border-radius:12px;margin:20px 0;border:1px solid #ddd;";
+
+            const careSection = document.getElementById("plantCareSection");
+
+            if (!careSection) return;
+
+            careSection.insertBefore(dashboard, careSection.firstChild);
+        }
+
+        const summary = data.activity_summary;
+
+        const cards = [
+            ["Total Activities", data.total_activities],
+            ["Watering", summary.watering],
+            ["Fertilizer", summary.fertilizer],
+            ["Sunlight", summary.sunlight],
+            ["Treatment", summary.treatment]
+        ];
+
+        dashboard.innerHTML = `
+            <h3>📊 Plant Care Summary</h3>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px;">
+                ${cards.map(([name, value]) => `
+                    <div style="background:#f0fdf4;padding:16px;border-radius:10px;text-align:center;">
+                        <h4>${name}</h4>
+                        <h2>${value}</h2>
+                    </div>
+                `).join("")}
+            </div>
+            <p style="margin-top:15px;">
+                Last Care Activity:
+                ${data.last_care_date
+                    ? new Date(data.last_care_date).toLocaleString()
+                    : "No activities yet"}
+            </p>
+        `;
+
+    } catch (error) {
+        console.error("Care summary error:", error);
+    }
+}
+
+// =====================================================
+// PLANT CARE REMINDER DASHBOARD
+// =====================================================
+
+async function loadPlantCareReminders(plantId) {
+    try {
+        const response = await authenticatedFetch(
+            `/tracker/reminders/${plantId}`
+        );
+
+        if (!response.ok) {
+            throw new Error("Unable to load reminders.");
+        }
+
+        const data = await response.json();
+
+        let section = document.getElementById(
+            "plantCareReminderSection"
+        );
+
+        if (!section) {
+            section = document.createElement("section");
+            section.id = "plantCareReminderSection";
+
+            section.style.cssText =
+                "background:#fff;padding:20px;border-radius:12px;margin:20px 0;border:1px solid #ddd;";
+
+            const careSection = document.getElementById(
+                "plantCareSection"
+            );
+
+            if (!careSection) return;
+
+            careSection.after(section);
+        }
+
+        section.innerHTML = `
+            <h2>🔔 Plant Care Reminders</h2>
+            <p>Schedule your next plant care activity.</p>
+
+            <form id="plantReminderForm">
+                <label>Care Activity</label>
+                <select id="reminderCareType" required
+                    style="display:block;width:100%;padding:10px;margin:8px 0 15px;">
+                    <option value="watering">Watering</option>
+                    <option value="fertilizer">Fertilizer</option>
+                    <option value="sunlight">Sunlight</option>
+                    <option value="treatment">Disease Treatment</option>
+                    <option value="other">Other</option>
+                </select>
+
+                <label>Reminder Date and Time</label>
+                <input
+                    type="datetime-local"
+                    id="reminderDate"
+                    required
+                    style="display:block;width:100%;padding:10px;margin:8px 0 15px;"
+                >
+
+                <label>Notes</label>
+                <textarea
+                    id="reminderNotes"
+                    placeholder="Enter reminder notes"
+                    style="display:block;width:100%;padding:10px;margin:8px 0 15px;"
+                ></textarea>
+
+                <button type="submit"
+                    style="background:#166534;color:white;padding:12px 20px;border:0;border-radius:8px;cursor:pointer;">
+                    Save Reminder
+                </button>
+
+                <p id="reminderStatus"></p>
+            </form>
+
+            <hr style="margin:20px 0;">
+
+            <h3>📅 Scheduled Reminders</h3>
+            <div id="plantReminderList"></div>
+        `;
+
+        const list = document.getElementById("plantReminderList");
+
+        if (!data.reminders || data.reminders.length === 0) {
+            list.textContent = "No reminders scheduled yet.";
+        } else {
+            data.reminders.forEach(reminder => {
+                const card = document.createElement("div");
+
+                const reminderDate = new Date(reminder.reminder_at);
+                const isOverdue =
+                    !reminder.is_completed &&
+                    reminderDate < new Date();
+
+                const status = reminder.is_completed
+                    ? "Completed"
+                    : isOverdue
+                        ? "Overdue"
+                        : "Upcoming";
+
+                card.style.cssText =
+                    "padding:14px;margin:10px 0;background:#f0fdf4;border-radius:10px;border:1px solid #ddd;";
+
+                const heading = document.createElement("h4");
+                heading.textContent =
+                    reminder.care_type.charAt(0).toUpperCase() +
+                    reminder.care_type.slice(1);
+
+                const date = document.createElement("p");
+                date.textContent = reminderDate.toLocaleString();
+
+                const notes = document.createElement("p");
+                notes.textContent = reminder.notes || "No notes";
+
+                const statusText = document.createElement("strong");
+                statusText.textContent = "Status: " + status;
+                statusText.style.color = reminder.is_completed
+                    ? "#15803d"
+                    : isOverdue
+                        ? "#dc2626"
+                        : "#2563eb";
+
+                card.append(heading, date, notes, statusText);
+
+const deleteButton = document.createElement("button");
+
+deleteButton.textContent = "🗑️ Delete Reminder";
+
+deleteButton.style.cssText =
+    "background:#dc2626;color:white;padding:9px 14px;border:0;border-radius:7px;cursor:pointer;margin-top:10px;";
+
+deleteButton.addEventListener("click", async () => {
+    if (!confirm("Are you sure you want to delete this reminder?")) {
+        return;
+    }
+
+    try {
+        const response = await authenticatedFetch(
+            `/tracker/reminders/${plantId}/${reminder.id}`,
+            { method: "DELETE" }
+        );
+
+        if (!response.ok) {
+            throw new Error("Unable to delete reminder.");
+        }
+
+        await loadPlantCareReminders(plantId);
+
+    } catch (error) {
+        alert(error.message);
+    }
+});
+
+card.appendChild(deleteButton);
+
+
+if (!reminder.is_completed) {
+    const completeButton = document.createElement("button");
+
+    completeButton.textContent = "✓ Mark as Completed";
+
+    completeButton.style.cssText =
+        "background:#15803d;color:white;padding:9px 14px;border:0;border-radius:7px;cursor:pointer;margin-top:10px;";
+
+    completeButton.addEventListener("click", async () => {
+        if (!confirm("Mark this reminder as completed?")) {
+            return;
+        }
+
+        try {
+            const response = await authenticatedFetch(
+                `/tracker/reminders/${plantId}/${reminder.id}/complete`,
+                { method: "PATCH" }
+            );
+
+            if (!response.ok) {
+                throw new Error("Unable to complete reminder.");
+            }
+
+            await loadPlantCareReminders(plantId);
+
+        } catch (error) {
+            alert(error.message);
+        }
+    });
+
+    card.appendChild(completeButton);
+}
+
+                list.appendChild(card);
+            });
+        }
+
+        document.getElementById("plantReminderForm")
+            .addEventListener("submit", async function(event) {
+                event.preventDefault();
+
+                const status = document.getElementById(
+                    "reminderStatus"
+                );
+
+                const dateValue = document.getElementById(
+                    "reminderDate"
+                ).value;
+
+                if (!dateValue) return;
+
+                status.textContent = "Saving reminder...";
+
+                try {
+                    const saveResponse = await authenticatedFetch(
+                        `/tracker/reminders/${plantId}`,
+                        {
+                            method: "POST",
+                            headers: {
+                                "Content-Type": "application/json"
+                            },
+                            body: JSON.stringify({
+                                care_type: document.getElementById(
+                                    "reminderCareType"
+                                ).value,
+                                reminder_at: new Date(
+                                    dateValue
+                                ).toISOString(),
+                                notes: document.getElementById(
+                                    "reminderNotes"
+                                ).value
+                            })
+                        }
+                    );
+
+                    if (!saveResponse.ok) {
+                        throw new Error("Unable to save reminder.");
+                    }
+
+                    status.textContent =
+                        "Reminder saved successfully!";
+
+                    await loadPlantCareReminders(plantId);
+
+                } catch (error) {
+                    status.textContent = error.message;
+                }
+            });
+
+    } catch (error) {
+        console.error("Plant reminder error:", error);
+    }
+}
+
+// SMART PLANT CARE SUGGESTIONS
+
+async function loadSmartPlantCareSuggestions(plantId) {
+    const escapeHtml = (value) => {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[char]);
+};
+    const timeline = document.getElementById("trackerTimelineList");
+    if (!timeline) return;
+
+    let section = document.getElementById("smartPlantCareSection");
+
+    if (!section) {
+        section = document.createElement("section");
+        section.id = "smartPlantCareSection";
+        section.style.cssText =
+            "background:#fff;padding:20px;border-radius:12px;margin:20px 0;";
+
+        timeline.after(section);
+    }
+
+    section.innerHTML = `
+        <h2>Smart Plant Care Suggestions</h2>
+        <p>Loading personalized plant care suggestions...</p>
+    `;
+
+    try {
+        const response = await authenticatedFetch(
+            `/tracker/suggestions/${plantId}`
+        );
+
+        if (!response.ok) {
+            throw new Error("Unable to load plant care suggestions.");
+        }
+
+        const data = await response.json();
+
+        const suggestions = data.suggestions || {};
+
+        const categories = [
+            ["causes", "Possible Causes"],
+            ["symptoms", "Symptoms to Check"],
+            ["organic_treatment", "Organic Treatment"],
+            ["fertilizers", "Fertilizer Guidance"],
+            ["prevention", "Prevention"]
+        ];
+
+        let html = `
+            <h2>Smart Plant Care Suggestions</h2>
+            <p><strong>Plant:</strong> ${escapeHtml(data.plant_name || "Unknown")}</p>
+            <p><strong>Diagnosis:</strong> ${escapeHtml(data.diagnosis || "Not available")}</p>
+            <p><strong>Confidence:</strong> ${
+                Number.isFinite(Number(data.confidence_score))
+                    ? Number(data.confidence_score).toFixed(2) + "%"
+                    : "Not available"
+            }</p>
+        `;
+
+        if (data.message) {
+            html += `<p>${escapeHtml(data.message)}</p>`;
+        }
+
+        for (const [key, title] of categories) {
+            const items = suggestions[key];
+
+            if (Array.isArray(items) && items.length > 0) {
+                html += `
+                    <div style="margin-top:15px;">
+                        <h3>${title}</h3>
+                        <ul>
+                            ${items.map(item =>
+                                `<li>${escapeHtml(String(item))}</li>`
+                            ).join("")}
+                        </ul>
+                    </div>
+                `;
+            }
+        }
+
+        if (suggestions.guidance_note) {
+            html += `
+                <p><strong>Guidance note:</strong>
+                ${escapeHtml(suggestions.guidance_note)}</p>
+            `;
+        }
+
+        if (Array.isArray(data.suggestions) && data.suggestions.length > 0) {
+            html += `
+                <h3>Additional Recommendations</h3>
+                <ul>
+                    ${data.suggestions.map(item =>
+                        `<li>${escapeHtml(String(item))}</li>`
+                    ).join("")}
+                </ul>
+            `;
+        }
+
+        if (data.care_history?.length) {
+            html += `
+                <h3>Recent Care Activity</h3>
+                <ul>
+                    ${data.care_history.map(record => `
+                        <li>
+                            ${escapeHtml(record.care_type || "Care")}
+                            ${record.description
+                                ? " — " + escapeHtml(record.description)
+                                : ""}
+                        </li>
+                    `).join("")}
+                </ul>
+            `;
+        }
+
+        section.innerHTML = html;
+
+    } catch (error) {
+        section.innerHTML = `
+            <h2>Smart Plant Care Suggestions</h2>
+            <p>${escapeHtml(error.message)}</p>
+        `;
+        console.error("Smart suggestions error:", error);
+    }
+}

@@ -42,3 +42,4 @@ backups/
 gradcam_result.jpg
 *.bak
 *.code-workspace
+backend/tracker_uploads/

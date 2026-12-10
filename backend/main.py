@@ -30,7 +30,9 @@ from backend.models import (
     User,
     DiagnosisHistory,
     TrackedPlant,
-    PlantProgress
+    PlantProgress,
+    PlantCareLog,
+    PlantCareReminder
 )
 from backend.dependencies import get_current_user
 
@@ -166,6 +168,7 @@ def startup_application():
     classifier = PlantDiseaseClassifier(
         architecture="keras_cnn"
     )
+    app.state.classifier = classifier
 
     print("[+] PlantAI Keras CNN Ready!")
     print(

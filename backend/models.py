@@ -8,7 +8,8 @@ from sqlalchemy import (
     Float,
     DateTime,
     ForeignKey,
-    Text
+    Text,
+    Boolean
 )
 from sqlalchemy.orm import relationship
 
@@ -244,3 +245,85 @@ class PlantProgress(Base):
         "TrackedPlant",
         back_populates="progress_records"
     )
+
+# ============================================================
+# PLANT CARE TRACKING MODEL
+# ============================================================
+
+class PlantCareLog(Base):
+    __tablename__ = "plant_care_logs"
+
+    id = Column(Integer, primary_key=True, index=True)
+
+    plant_id = Column(
+        Integer,
+        ForeignKey("tracked_plants.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True
+    )
+
+    care_type = Column(
+        String(100),
+        nullable=False
+    )
+
+    description = Column(
+        Text,
+        nullable=True
+    )
+
+    quantity = Column(
+        String(100),
+        nullable=True
+    )
+
+    notes = Column(
+        Text,
+        nullable=True
+    )
+
+    recorded_at = Column(
+        DateTime(timezone=True),
+        default=lambda: datetime.now(timezone.utc),
+        nullable=False,
+        index=True
+    )
+
+    plant = relationship("TrackedPlant")
+
+class PlantCareReminder(Base):
+    __tablename__ = "plant_care_reminders"
+
+    id = Column(Integer, primary_key=True, index=True)
+
+    plant_id = Column(
+        Integer,
+        ForeignKey("tracked_plants.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True
+    )
+
+    care_type = Column(String(100), nullable=False)
+
+    reminder_at = Column(
+        DateTime(timezone=True),
+        nullable=False,
+        index=True
+    )
+
+    notes = Column(Text, nullable=True)
+
+    is_completed = Column(
+        Boolean,
+        default=False,
+        nullable=False
+    )
+
+    created_at = Column(
+        DateTime(timezone=True),
+        default=lambda: datetime.now(timezone.utc),
+        nullable=False
+    )
+
+    plant = relationship("TrackedPlant")
+
