@@ -10,6 +10,31 @@
 
     const translations = {
 
+        // FARMER COMMUNITY
+        "🌾 Farmer Community": { kn: "🌾 ರೈತರ ಸಮುದಾಯ", hi: "🌾 किसान समुदाय" },
+        "Farmer Community": { kn: "ರೈತರ ಸಮುದಾಯ", hi: "किसान समुदाय" },
+        "GROW TOGETHER": { kn: "ಒಟ್ಟಿಗೆ ಬೆಳೆಯೋಣ", hi: "मिलकर आगे बढ़ें" },
+        "Share your field stories, learn from other farmers and build local connections.": { kn: "ನಿಮ್ಮ ಹೊಲದ ಅನುಭವ ಹಂಚಿಕೊಳ್ಳಿ, ಇತರ ರೈತರಿಂದ ಕಲಿಯಿರಿ ಮತ್ತು ಸಂಪರ್ಕ ಬೆಳೆಸಿಕೊಳ್ಳಿ.", hi: "अपने खेत के अनुभव साझा करें, दूसरे किसानों से सीखें और संपर्क बनाएँ।" },
+        "📰 Feed": { kn: "📰 ಪೋಸ್ಟ್‌ಗಳು", hi: "📰 पोस्ट" },
+        "🤝 Find Farmers": { kn: "🤝 ರೈತರನ್ನು ಹುಡುಕಿ", hi: "🤝 किसान खोजें" },
+        "💬 Messages": { kn: "💬 ಸಂದೇಶಗಳು", hi: "💬 संदेश" },
+        "Share something with farmers": { kn: "ರೈತರೊಂದಿಗೆ ಏನಾದರೂ ಹಂಚಿಕೊಳ್ಳಿ", hi: "किसानों के साथ कुछ साझा करें" },
+        "Ask a question, share a crop update or tell other farmers what worked in your field...": { kn: "ಪ್ರಶ್ನೆ ಕೇಳಿ, ಬೆಳೆಯ ಮಾಹಿತಿ ಹಂಚಿಕೊಳ್ಳಿ ಅಥವಾ ನಿಮ್ಮ ಹೊಲದಲ್ಲಿ ಕೆಲಸ ಮಾಡಿದ ವಿಧಾನವನ್ನು ತಿಳಿಸಿ...", hi: "सवाल पूछें, फसल की जानकारी साझा करें या दूसरे किसानों को अपना अनुभव बताएँ..." },
+        "📷 Add crop photo": { kn: "📷 ಬೆಳೆಯ ಫೋಟೋ ಸೇರಿಸಿ", hi: "📷 फसल की फोटो जोड़ें" },
+        "No photo selected": { kn: "ಯಾವುದೇ ಫೋಟೋ ಆಯ್ಕೆಮಾಡಿಲ್ಲ", hi: "कोई फोटो नहीं चुनी गई" },
+        "Share post": { kn: "ಪೋಸ್ಟ್ ಹಂಚಿಕೊಳ್ಳಿ", hi: "पोस्ट साझा करें" },
+        "All farmers": { kn: "ಎಲ್ಲಾ ರೈತರು", hi: "सभी किसान" },
+        "People I follow": { kn: "ನಾನು ಅನುಸರಿಸುವವರು", hi: "जिन्हें मैं फ़ॉलो करता/करती हूँ" },
+        "Search farmers by name...": { kn: "ಹೆಸರಿನಿಂದ ರೈತರನ್ನು ಹುಡುಕಿ...", hi: "नाम से किसान खोजें..." },
+        "Search": { kn: "ಹುಡುಕಿ", hi: "खोजें" },
+        "Follow": { kn: "ಅನುಸರಿಸಿ", hi: "फ़ॉलो करें" },
+        "Following": { kn: "ಅನುಸರಿಸುತ್ತಿದ್ದೀರಿ", hi: "फ़ॉलो कर रहे हैं" },
+        "Message": { kn: "ಸಂದೇಶ", hi: "संदेश" },
+        "Your connections": { kn: "ನಿಮ್ಮ ಸಂಪರ್ಕಗಳು", hi: "आपके कनेक्शन" },
+        "Choose a connected farmer to chat": { kn: "ಚಾಟ್ ಮಾಡಲು ಸಂಪರ್ಕಿತ ರೈತರನ್ನು ಆಯ್ಕೆಮಾಡಿ", hi: "चैट के लिए जुड़े किसान को चुनें" },
+        "Write a message...": { kn: "ಸಂದೇಶ ಬರೆಯಿರಿ...", hi: "संदेश लिखें..." },
+        "Send": { kn: "ಕಳುಹಿಸಿ", hi: "भेजें" },
+
         // AUTHENTICATION
         // FARMER USER MANUAL
         "📘 Farmer Help": { kn: "📘 ರೈತರ ಸಹಾಯ", hi: "📘 किसान सहायता" },
