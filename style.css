@@ -12901,3 +12901,69 @@ label { color:#52675a; font-weight:650; }
     margin-top:6px !important;
   }
 }
+
+
+/* Recovery chart v2 — readable, spacious trend visual */
+#trackerPage .tracker-recovery-graph {
+  padding:26px 28px 20px !important;
+  border-radius:22px !important;
+  background:linear-gradient(160deg,#ffffff 0%,#fbfefb 100%) !important;
+}
+#trackerPage .tracker-recovery-graph > h3 {
+  font-size:21px !important;
+  letter-spacing:-.35px !important;
+  margin:0 0 6px !important;
+}
+#trackerPage .tracker-recovery-graph > p:first-of-type {
+  font-size:13px !important;
+  margin:0 0 18px !important;
+  color:#7a897e !important;
+}
+#trackerPage .tracker-recovery-graph > div {
+  grid-template-columns:repeat(4,minmax(0,1fr)) !important;
+  gap:12px !important;
+  align-items:stretch !important;
+}
+#trackerPage .tracker-recovery-graph > div > div {
+  min-width:0 !important;
+  padding:15px 16px !important;
+  border:1px solid #e1efe3 !important;
+  border-radius:14px !important;
+  background:#f0faf2 !important;
+}
+#trackerPage .tracker-recovery-graph > div > div p {
+  color:#718477 !important;
+  font-size:11px !important;
+  font-weight:650 !important;
+  margin:0 0 8px !important;
+}
+#trackerPage .tracker-recovery-graph > div > div h3 {
+  color:#246b43 !important;
+  font-size:21px !important;
+  line-height:1.2 !important;
+  margin:0 !important;
+}
+#trackerPage .tracker-recovery-graph > div > p {
+  grid-column:1 / -1 !important;
+  padding:12px 15px !important;
+  margin:0 !important;
+  border-radius:12px !important;
+  background:#f7faf6 !important;
+  color:#637568 !important;
+  font-size:12px !important;
+  line-height:1.55 !important;
+}
+#trackerPage .tracker-recovery-graph canvas {
+  width:100% !important;
+  max-width:none !important;
+  height:auto !important;
+  margin:12px 0 0 !important;
+  overflow:visible !important;
+}
+@media (max-width:700px) {
+  #trackerPage .tracker-recovery-graph { padding:18px 14px !important; }
+  #trackerPage .tracker-recovery-graph > div {
+    grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+  }
+  #trackerPage .tracker-recovery-graph > div > p { grid-column:1 / -1 !important; }
+}
