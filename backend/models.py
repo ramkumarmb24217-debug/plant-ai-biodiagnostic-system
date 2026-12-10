@@ -24,6 +24,8 @@ class User(Base):
     email = Column(String(255), unique=True, index=True, nullable=False)
     hashed_password = Column(String(255), nullable=False)
     profile_photo = Column(Text, nullable=True)
+    district = Column(String(100), nullable=True, index=True)
+    state = Column(String(100), nullable=True, index=True)
 
     created_at = Column(
         DateTime(timezone=True),
